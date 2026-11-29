@@ -35,6 +35,10 @@ func take_fight_xp_messages() -> Array[Dictionary]:
 ## Общий ресурс с формулой физического урона.
 @export var rules: CombatRules
 
+@export_group("Personal Talents")
+@export var enable_hero_talents: bool = true
+@export var debug_talents: bool = false
+
 @export_group("Experience and Loot")
 ## The shared XP balance preset. Edit the .tres file, not combat scripts.
 @export var experience_rules: ExperienceRules = preload("res://data/battle_rules/ExperienceRules.tres")
@@ -168,6 +172,7 @@ var _result_previous_process_mode: ProcessMode = Node.PROCESS_MODE_INHERIT
 var _return_transition_started: bool = false
 var _pending_exchange: Dictionary = {}
 var _magic_committing: bool = false
+var _talent_engine: TalentEngine = TalentEngine.new()
 
 
 
@@ -343,6 +348,15 @@ func _plan_strike(source: Node2D, victim: Node2D, kind: String, virtual_hp: Dict
 	if not missed:
 		var attack_value: int = _stat(source, "attack")
 		var defense_value: int = _stat(victim, "defense")
+		var attack_talent_bonus: int = 0
+		var defense_talent_bonus: int = 0
+		if enable_hero_talents:
+			attack_talent_bonus = _talent_stat_bonus(source, HeroTalentRule.Effect.ATTACK_BONUS)
+			defense_talent_bonus = _talent_stat_bonus(victim, HeroTalentRule.Effect.DEFENSE_BONUS)
+			attack_value += attack_talent_bonus
+			defense_value += defense_talent_bonus
+		if debug_talents:
+			_debug_talent_strike(source, victim, attack_value, defense_value, attack_talent_bonus, defense_talent_bonus)
 		damage = maxi(rules.minimum_damage, roundi(float(attack_value - defense_value) * rules.physical_multiplier))
 		if rules.damage_variation_percent > 0.0:
 			var delta: float = rules.damage_variation_percent / 100.0
@@ -353,6 +367,9 @@ func _plan_strike(source: Node2D, victim: Node2D, kind: String, virtual_hp: Dict
 			damage = mini(damage, before)
 	var after: int = maxi(0, before - damage)
 	virtual_hp[victim_id] = after
+	# Keep a killer reference through FightScene and the later death commit.
+	if after <= 0 and _is_enemy(victim) and not _is_enemy(source):
+		victim.set_meta("s7_talent_killer_unit", source)
 	actions.append({
 		"kind": kind, "source_is_enemy": _is_enemy(source),
 		"source_name": _unit_name(source), "target_name": _unit_name(victim),
@@ -371,6 +388,23 @@ func _unit_name(unit: Node2D) -> String:
 	return str(unit.name)
 
 
+## Preview the real cost without consuming the once-per-battle talent.
+## Called by BattleTurn for spell selection, targeting, and confirmation.
+func get_spell_mp_cost(attacker: Node2D, spell: SpellData) -> int:
+	if spell == null:
+		return 0
+	var base_cost: int = maxi(0, spell.mp_cost)
+	if not enable_hero_talents or base_cost == 0 or not is_instance_valid(attacker):
+		return base_cost
+	var hero: Resource = _hero_data(attacker)
+	if hero == null:
+		return base_cost
+	var discount: int = _talent_engine.peek_spell_discount(
+		hero, attacker, _units, _hero_hp_percent(attacker), base_cost
+	)
+	return maxi(1, base_cost - discount)
+
+
 ## Применяется ровно один раз после завершения FightScene.
 ## Умирающие ноды не удаляются до этого момента.
 ## Stage 3: plan all targets before changing HP or MP.
@@ -386,7 +420,8 @@ func plan_magic_damage(attacker: Node2D, spell: SpellData, targets: Array[Node2D
 	if hero == null or get_current_hp(attacker) <= 0 or spell == null or spell.effect_type != SpellData.EffectType.DAMAGE:
 		return failure
 	var mp_before: int = get_current_mp(attacker)
-	var cost: int = maxi(0, spell.mp_cost)
+	var base_cost: int = maxi(0, spell.mp_cost)
+	var cost: int = get_spell_mp_cost(attacker, spell)
 	if mp_before < cost:
 		failure["reason"] = "Недостаточно MP."
 		return failure
@@ -423,6 +458,7 @@ func plan_magic_damage(attacker: Node2D, spell: SpellData, targets: Array[Node2D
 		else:
 			xp = maxi(0, magic_xp_per_hit) if damage > 0 else 0
 		if defeated:
+			target.set_meta("s7_talent_killer_unit", attacker)
 			defeated_count += 1
 			if magic_use_enemy_experience:
 				var kill_exp: int = maxi(0, _resource_int(enemy_resource, "experience"))
@@ -442,6 +478,10 @@ func plan_magic_damage(attacker: Node2D, spell: SpellData, targets: Array[Node2D
 	if actions.is_empty():
 		failure["reason"] = "Нет доступных противников."
 		return failure
+	if enable_hero_talents and base_cost > cost:
+		_talent_engine.consume_spell_discount(hero, base_cost - cost)
+		if debug_talents:
+			print("S7 TALENT: MP saved ", base_cost - cost, " for ", hero.get("hero_name"))
 	var result: Dictionary = {
 		"ok": true, "kind": "magic_damage", "reason": "", "spell_name": spell.title,
 		"mp_before": mp_before, "mp_after": mp_before - cost, "mp_cost": cost,
@@ -633,6 +673,81 @@ func _set_current_hp(unit: Node2D, value: int) -> void:
 		if hero != null:
 			hero.set("hp_current", new_value)
 
+func _hero_hp_percent(unit: Node2D) -> float:
+	var maximum: int = get_max_hp(unit)
+	if maximum <= 0:
+		return 0.0
+	return 100.0 * float(get_current_hp(unit)) / float(maximum)
+
+
+func _talent_stat_bonus(unit: Node2D, effect: int) -> int:
+	if not is_instance_valid(unit) or _is_enemy(unit):
+		return 0
+	var own_bonus: int = _talent_engine.get_stat_bonus(
+		_hero_data(unit), unit, _units, effect, _hero_hp_percent(unit)
+	)
+	if effect != HeroTalentRule.Effect.DEFENSE_BONUS or _units == null:
+		return own_bonus
+
+	# Auras are sourced from OTHER living heroes, not the defender.
+	# Multiple auras use the strongest value rather than stacking infinitely.
+	var best_aura: int = 0
+	for child in _units.get_children():
+		var ally: Node2D = child as Node2D
+		if ally == null or ally == unit or _is_enemy(ally):
+			continue
+		if not ally.is_inside_tree() or get_current_hp(ally) <= 0:
+			continue
+		var ally_hero: Resource = _hero_data(ally)
+		if ally_hero == null:
+			continue
+		var aura: int = _talent_engine.get_defense_aura_for_ally(
+			ally_hero, ally, unit, _units
+		)
+		if aura > best_aura:
+			best_aura = aura
+			if debug_talents:
+				print("TALENT TEST | ", ally.name, " grants +", aura, " DEF to ", unit.name)
+	return own_bonus + best_aura
+
+
+func _debug_talent_strike(source: Node2D, victim: Node2D, atk: int, defense: int, atk_bonus: int, def_bonus: int) -> void:
+	print("TALENT TEST | ", source.name, " -> ", victim.name,
+		" | ATK=", atk, " (talent +", atk_bonus, ")",
+		" | DEF=", defense, " (talent +", def_bonus, ")",
+		" | multiplier=", rules.physical_multiplier, " | minimum=", rules.minimum_damage)
+	if not _is_enemy(victim):
+		_debug_talent_owner(victim)
+
+
+func _debug_talent_owner(unit: Node2D) -> void:
+	var hero: Resource = _hero_data(unit)
+	if hero == null:
+		print("TALENT TEST | ", unit.name, ": NO HERO DATA found in BattleTurn.Party (check hero_name vs unit name).")
+		return
+	var talent: HeroTalentRule = _talent_engine._rule_for(hero)
+	if talent == null:
+		print("TALENT TEST | ", unit.name, ": NO ENABLED Talent Rule on runtime hero. Check BattleTurn.Party.Heroes and Talent Rule.")
+		return
+	var condition_ok: bool = _talent_engine._conditions_met(talent, unit, _units, _hero_hp_percent(unit))
+	print("TALENT TEST | ", unit.name, ": ", talent.title,
+		" | effect=", int(talent.effect), " (DEFENSE_BONUS=", int(HeroTalentRule.Effect.DEFENSE_BONUS), ")",
+		" | power=", talent.power, " | condition=", int(talent.condition),
+		" | condition_met=", condition_ok,
+		" | radius=", talent.radius_cells, " | diagonals=", talent.count_diagonals,
+		" | cell_size=", talent.cell_size)
+	if _units != null:
+		var c: Vector2i = Vector2i(floori(unit.global_position.x / float(maxi(1, talent.cell_size))), floori(unit.global_position.y / float(maxi(1, talent.cell_size))))
+		for child in _units.get_children():
+			var other: Node2D = child as Node2D
+			if other == null or other == unit or not other.is_inside_tree():
+				continue
+			var oc: Vector2i = Vector2i(floori(other.global_position.x / float(maxi(1, talent.cell_size))), floori(other.global_position.y / float(maxi(1, talent.cell_size))))
+			print("TALENT TEST | neighbour ", other.name, " cell=", oc, " owner_cell=", c,
+				" distance=", (maxi(absi(oc.x-c.x), absi(oc.y-c.y)) if talent.count_diagonals else absi(oc.x-c.x)+absi(oc.y-c.y)),
+				" enemy=", other.is_in_group("battle_enemies"))
+
+
 func _stat(unit: Node2D, key: String) -> int:
 	if _is_enemy(unit):
 		return _resource_int(unit.get_meta("enemy_data", null) as Resource, key)
@@ -786,6 +901,22 @@ func _grant_enemy_loot(enemy_unit: Node2D) -> Dictionary:
 		var maximum: int = maxi(minimum, int(enemy_data.get("bonus_gold_max")))
 		bonus_gold = _rng.randi_range(minimum, maximum)
 	var gold_amount: int = guaranteed_gold + bonus_gold
+	var talent_gold_percent: int = 0
+	var talent_drop_points: int = 0
+	var talent_bonus_gold_flat: int = 0
+	if enable_hero_talents:
+		var killer_unit: Node2D = enemy_unit.get_meta("s7_talent_killer_unit", null) as Node2D
+		if is_instance_valid(killer_unit) and not _is_enemy(killer_unit):
+			var killer_hero: Resource = _hero_data(killer_unit)
+			var hp_percent: float = _hero_hp_percent(killer_unit)
+			talent_gold_percent = _talent_engine.gold_bonus_percent(killer_hero, killer_unit, _units, hp_percent)
+			talent_drop_points = _talent_engine.drop_bonus_points(killer_hero, killer_unit, _units, hp_percent)
+			talent_bonus_gold_flat = _talent_engine.roll_bonus_gold(killer_hero, killer_unit, _units, hp_percent)
+	if talent_gold_percent > 0:
+		gold_amount += roundi(float(gold_amount) * float(talent_gold_percent) / 100.0)
+	gold_amount += talent_bonus_gold_flat
+	if debug_talents and (talent_gold_percent > 0 or talent_drop_points > 0):
+		print("S7 TALENT LOOT: +", talent_gold_percent, "% gold, +", talent_drop_points, " drop points.")
 	if gold_amount > 0 and service.has_method("add_gold"):
 		service.call("add_gold", gold_amount)
 	var gained_items: Array = []
@@ -794,7 +925,7 @@ func _grant_enemy_loot(enemy_unit: Node2D) -> Dictionary:
 		for entry in drops:
 			if not (entry is EnemyDropEntry):
 				continue
-			if entry.item == null or _rng.randf() >= clampf(entry.chance, 0.0, 1.0):
+			if entry.item == null or _rng.randf() >= clampf(entry.chance + float(talent_drop_points) / 100.0, 0.0, 1.0):
 				continue
 			var lower: int = maxi(1, entry.minimum_amount)
 			var upper: int = maxi(lower, entry.maximum_amount)
@@ -804,7 +935,7 @@ func _grant_enemy_loot(enemy_unit: Node2D) -> Dictionary:
 				gained_items.append(entry.item)
 		# Support old enemy cards using the original one-item drop fields.
 		var old_item: Resource = enemy_data.get("drop_item") as Resource
-		var old_chance: float = clampf(float(enemy_data.get("drop_chance")), 0.0, 1.0)
+		var old_chance: float = clampf(float(enemy_data.get("drop_chance")) + float(talent_drop_points) / 100.0, 0.0, 1.0)
 		if old_item != null and _rng.randf() < old_chance:
 			service.call("add_item", old_item)
 			gained_items.append(old_item)

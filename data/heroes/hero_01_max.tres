@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://drif5nqii2jwo" path="res://script/player/HeroData.gd" id="3_8dbka"]
 [ext_resource type="Texture2D" uid="uid://ibapw8a653xx" path="res://art/Portrait/Heroes/Max/MaxHit2.png" id="4_bltfu"]
 [ext_resource type="Texture2D" uid="uid://wr4id2jb22q3" path="res://art/Portrait/Heroes/Max/MaxVictory.png" id="5_0yvdg"]
+[ext_resource type="Resource" uid="uid://b43u342xb6605" path="res://data/talents/talent_leadership.tres" id="7_0lt7l"]
+[ext_resource type="Texture2D" uid="uid://8o1l3kfm6odj" path="res://art/talents/talentLeadership.png" id="7_bltfu"]
 
 [sub_resource type="Resource" id="Resource_tkf0n"]
 script = ExtResource("1_wh0gk")
@@ -17,9 +19,6 @@ speed = 2
 luck = 8
 metadata/_custom_type_script = "uid://crdx2krqtdpx"
 
-[sub_resource type="Resource" id="Resource_3b4md"]
-metadata/__load_path__ = "res://data/battle_animations/max_battle.tres"
-
 [resource]
 script = ExtResource("3_8dbka")
 hero_name = "Max"
@@ -29,11 +28,12 @@ portrait_attack = ExtResource("3_0lt7l")
 portrait_hit = ExtResource("4_bltfu")
 portrait_victory = ExtResource("5_0yvdg")
 allowed_profs_mask = 386
-battle_sprite_frames = SubResource("Resource_3b4md")
 base_stats = SubResource("Resource_tkf0n")
 base_movement = 6
 xp = 97
 hp_current = 10
-talent_name = "Аннигиляция"
-talent_desc = "Уничтожает всё вокруг"
+talent_icon = ExtResource("7_bltfu")
+talent_name = "Лидерство"
+talent_desc = "Все союзные герои вблизи своего лидера получают повыщенную защиту"
+talent_rule = ExtResource("7_0lt7l")
 metadata/_custom_type_script = "uid://drif5nqii2jwo"

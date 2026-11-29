@@ -17,16 +17,6 @@ class_name HeroData
 @export_flags("AXE","SWORD","MACE","BOW","STAFF","DAGGER","ROBE","LIGHT_ARMOR","HEAVY_ARMOR")
 var allowed_profs_mask: int = 0
 
-@export_group("Battle Animations")
-## Кадры крупного плана FightScene: idle, attack, evasion.
-## Пустой ресурс оставляет прежний механизм отображения.
-@export var battle_sprite_frames: SpriteFrames
-
-@export_group("Magic Attachment Points")
-## Local pixels relative to the battle sprite offset. Zero preserves the previous trajectory.
-@export var magic_cast_point: Vector2 = Vector2.ZERO
-@export var magic_impact_point: Vector2 = Vector2.ZERO
-
 @export_group("Base Stats")
 @export var base_stats: StatsBonus = StatsBonus.new()
 
@@ -45,6 +35,8 @@ var allowed_profs_mask: int = 0
 @export var talent_icon: Texture2D
 @export var talent_name: String = ""
 @export_multiline var talent_desc: String = ""
+## Runtime talent card; independent of the text/icon placeholders.
+@export var talent_rule: HeroTalentRule
 
 @export_group("Magic")
 @export var magic_tree: HeroMagicTree

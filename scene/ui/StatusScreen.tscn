@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://rnlmndtxb2ld" path="res://art/BG11.jpeg" id="2_t6er3"]
 [ext_resource type="Texture2D" uid="uid://6kd22wuv7ltx" path="res://art/Portrait/slot_empty.jpg" id="3_1my0q"]
 [ext_resource type="FontFile" uid="uid://b8rlu1ajapsuk" path="res://font/TagesschriftCyrillic-Regular.ttf" id="4_1my0q"]
+[ext_resource type="Texture2D" uid="uid://hr6mi1b6he4e" path="res://art/Pics/Preview_Frame.png" id="6_gq6sn"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_gq6sn"]
 texture = ExtResource("2_t6er3")
@@ -149,7 +150,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-stretch_mode = 5
+expand_mode = 1
 
 [node name="Portrait" type="TextureRect" parent="Background" unique_id=1680652405]
 layout_mode = 1
@@ -165,6 +166,13 @@ offset_bottom = 0.055999756
 texture = ExtResource("3_1my0q")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Frame" type="TextureRect" parent="Background/Portrait" unique_id=1134106223]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("6_gq6sn")
 
 [node name="NameLabel" type="Label" parent="Background" unique_id=1731607476]
 layout_mode = 1

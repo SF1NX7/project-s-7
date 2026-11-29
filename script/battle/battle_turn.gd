@@ -265,9 +265,19 @@ func _open_battle_magic() -> void:
 	screen.closed.connect(_on_battle_magic_closed)
 	screen.open_battle(party, active_hero)
 
+## Battle-only cost preview. The talent is consumed by BattleCombat after
+## a valid attack has been planned; cancelling target selection is free.
+func _spell_mp_cost_for_turn(spell: SpellData) -> int:
+	if spell == null:
+		return 0
+	if is_instance_valid(_combat) and _combat.has_method("get_spell_mp_cost"):
+		return int(_combat.call("get_spell_mp_cost", active_unit, spell))
+	return maxi(0, spell.mp_cost)
+
+
 func _on_battle_spell_selected(spell: SpellData) -> void:
 	if _battle_magic_open and active_hero != null and spell != null:
-		if active_hero.mp_current >= maxi(0, spell.mp_cost):
+		if active_hero.mp_current >= _spell_mp_cost_for_turn(spell):
 			_battle_spell_chosen = spell
 
 func _on_battle_magic_closed() -> void:
@@ -350,7 +360,7 @@ func _start_spell_targeting(spell: SpellData) -> void:
 		_show_attack_notice("Пока доступен выбор атакующей магии")
 		_restore_after_attack_cancel()
 		return
-	if active_hero.mp_current < maxi(0, spell.mp_cost):
+	if active_hero.mp_current < _spell_mp_cost_for_turn(spell):
 		_show_attack_notice("Недостаточно MP")
 		_restore_after_attack_cancel()
 		return
@@ -565,7 +575,7 @@ func _confirm_spell_targeting() -> void:
 		return
 	if not _spell_centers.has(_spell_center):
 		return
-	if active_hero.mp_current < maxi(0, _pending_spell.mp_cost):
+	if active_hero.mp_current < _spell_mp_cost_for_turn(_pending_spell):
 		_show_attack_notice("Недостаточно MP")
 		return
 	var targets: Array[Node2D] = _spell_targets_at(_spell_center)

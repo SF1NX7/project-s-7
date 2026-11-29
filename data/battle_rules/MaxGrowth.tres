@@ -8,9 +8,6 @@ script = ExtResource("2")
 display_name = "New Growth Stage"
 start_level = 10
 end_level = 99
-mp_every_levels = null
-mp_add_per_step = null
-mp_max_extra = null
 
 [resource]
 script = ExtResource("1")

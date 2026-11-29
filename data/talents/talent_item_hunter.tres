@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HeroTalentRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://script/system/HeroTalentRule.gd" id="1_talent"]
+
+[resource]
+resource_name = "Охотник за трофеями"
+script = ExtResource("1_talent")
+title = "Охотник за трофеями"
+description = "Если герой добил врага, все указанные в карточке врага шансы выпадения предметов увеличиваются на 5 процентных пунктов."
+effect = 4
+power = 5

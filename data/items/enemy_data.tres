@@ -26,6 +26,7 @@ portrait_hit = ExtResource("4_4ciye")
 battle_sprite_frames = ExtResource("2_o5mil")
 magic_impact_point = Vector2(-10.870605, 39.918716)
 max_hp = 10
+attack = 7
 luck = 1
 base_movement = 3
 ai_style = 1
