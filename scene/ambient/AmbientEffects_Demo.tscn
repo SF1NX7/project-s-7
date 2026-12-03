@@ -21,17 +21,20 @@ mouse_filter = 2
 color = Color(0.13, 0.34, 0.27, 1)
 
 [node name="AmbientEffects" parent="." unique_id=537588324 instance=ExtResource("1_ambient")]
-cloud_opacity = 0.12
-cloud_coverage = 0.66
-cloud_scale = 1.2
-cloud_softness = 0.01
-cloud_pixel_size = 24.0
+cloud_color = Color(0.45611143, 0.58378, 1, 1)
+cloud_opacity = 0.59
+cloud_coverage = 0.46
+cloud_scale = 10.100000000000001
+cloud_softness = 0.18000000000000002
+cloud_pixel_size = 1.0
+cloud_edge_blur = null
+cloud_warp_strength = null
+cloud_speed = 0.1
 random_strength = 0.3
 random_frequency = 0.01
 birds_enabled = true
 bird_count = 5
 bird_size = 10.0
-dust_enabled = true
 dust_count = 35
 stars_enabled = true
 star_count = 14

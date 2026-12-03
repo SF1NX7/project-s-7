@@ -1,15 +1,64 @@
 @tool
 extends Control
-## Screen-space decorative marks. No collision, input, navigation or gameplay changes.
+## Decorative screen-space objects. No collision, navigation or input.
 
 var ambient_root: Node
-
 var _birds: Array[Dictionary] = []
 var _dust: Array[Dictionary] = []
 var _stars: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
 var _size := Vector2(640.0, 360.0)
 var _clock: float = 0.0
+
+
+func _ready() -> void:
+    mouse_filter = Control.MOUSE_FILTER_IGNORE
+    texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+func _base_direction(mode: int) -> Vector2:
+    match mode:
+        0:
+            return Vector2.RIGHT
+        1:
+            return Vector2.LEFT
+        2:
+            return Vector2.UP
+        3:
+            return Vector2.DOWN
+        _:
+            return Vector2.ZERO
+
+
+func _random_heading(t: float, phase: float, frequency: float) -> Vector2:
+    var angle: float = sin(t * frequency * 0.82 + phase) * PI
+    angle += cos(t * frequency * 0.43 + phase * 1.53) * PI
+    return Vector2(cos(angle), sin(angle))
+
+
+func _direction(mode: int, random_enabled: bool, strength: float, freq: float, phase: float) -> Vector2:
+    var direction: Vector2 = _base_direction(mode)
+    if mode == 4:
+        direction = _random_heading(_clock, phase, freq)
+    if random_enabled:
+        direction += Vector2(
+            sin(_clock * freq * 1.17 + phase),
+            cos(_clock * freq * 0.87 + phase * 1.4)
+        ) * strength
+    if direction.length_squared() < 0.00001:
+        return Vector2.ZERO
+    return direction.normalized()
+
+
+func _new_particle() -> Dictionary:
+    return {
+        "pos": Vector2(_rng.randf_range(0.0, _size.x), _rng.randf_range(0.0, _size.y)),
+        "phase": _rng.randf_range(0.0, TAU),
+        "speed": _rng.randf_range(0.6, 1.4),
+        "opacity": _rng.randf_range(0.5, 1.0),
+        "wing": _rng.randf_range(0.0, TAU),
+        "twinkle": _rng.randf_range(0.5, 1.6)
+    }
 
 
 func reset(seed_value: int, viewport_size: Vector2) -> void:
@@ -21,80 +70,67 @@ func reset(seed_value: int, viewport_size: Vector2) -> void:
     if ambient_root == null:
         return
     for i in range(int(ambient_root.get("bird_count"))):
-        _birds.append(_spawn_bird(true))
+        _birds.append(_new_particle())
     for i in range(int(ambient_root.get("dust_count"))):
-        _dust.append(_spawn_dust(true))
+        _dust.append(_new_particle())
     for i in range(int(ambient_root.get("star_count"))):
-        _stars.append({
-            "pos": Vector2(_rng.randf_range(0.0, _size.x), _rng.randf_range(0.0, _size.y)),
-            "phase": _rng.randf_range(0.0, TAU),
-            "speed": _rng.randf_range(0.5, 1.6)
-        })
+        _stars.append(_new_particle())
     queue_redraw()
 
 
-func _spawn_bird(anywhere: bool) -> Dictionary:
-    var x: float = _rng.randf_range(0.0, _size.x) if anywhere else -40.0
-    var from_left: bool = _rng.randf() > 0.5
-    if not anywhere:
-        x = -40.0 if from_left else _size.x + 40.0
-    return {
-        "pos": Vector2(x, _rng.randf_range(8.0, maxf(12.0, _size.y - 8.0))),
-        "dir": 1.0 if from_left else -1.0,
-        "phase": _rng.randf_range(0.0, TAU),
-        "speed": _rng.randf_range(0.55, 1.35),
-        "wing": _rng.randf_range(0.0, TAU)
-    }
+func _wrap(p: Vector2, margin: float) -> Vector2:
+    var w: float = maxf(1.0, _size.x + margin * 2.0)
+    var h: float = maxf(1.0, _size.y + margin * 2.0)
+    return Vector2(
+        fposmod(p.x + margin, w) - margin,
+        fposmod(p.y + margin, h) - margin
+    )
 
 
-func _spawn_dust(anywhere: bool) -> Dictionary:
-    return {
-        "pos": Vector2(
-            _rng.randf_range(0.0, _size.x),
-            _rng.randf_range(0.0, _size.y) if anywhere else _size.y + 10.0
-        ),
-        "phase": _rng.randf_range(0.0, TAU),
-        "speed": _rng.randf_range(0.3, 1.5),
-        "alpha": _rng.randf_range(0.35, 1.0)
-    }
+func _advance_group(items: Array[Dictionary], prefix: String, delta: float, margin: float) -> void:
+    if ambient_root == null:
+        return
+    var mode: int = int(ambient_root.get(prefix + "_direction_mode"))
+    var random_enabled: bool = bool(ambient_root.get(prefix + "_random_movement"))
+    var strength: float = float(ambient_root.get(prefix + "_random_strength"))
+    var frequency: float = float(ambient_root.get(prefix + "_random_frequency"))
+    var speed: float = float(ambient_root.get(prefix + "_speed"))
+    for i in range(items.size()):
+        var item: Dictionary = items[i]
+        var v: Vector2 = _direction(mode, random_enabled, strength, frequency, float(item["phase"]))
+        var p: Vector2 = item["pos"]
+        p += v * speed * float(item["speed"]) * delta
+        item["pos"] = _wrap(p, margin)
+        items[i] = item
 
 
 func advance(delta: float, elapsed: float, view_size: Vector2) -> void:
     if ambient_root == null:
         return
-    _size = view_size
     _clock = elapsed
-    var scatter: bool = bool(ambient_root.get("random_movement"))
-    var power: float = float(ambient_root.get("random_strength")) if scatter else 0.0
-    var frequency: float = float(ambient_root.get("random_frequency"))
-    var b_speed: float = float(ambient_root.get("bird_speed"))
-    for i in range(_birds.size()):
-        var b: Dictionary = _birds[i]
-        var p: Vector2 = b["pos"]
-        var direction: float = b["dir"]
-        var v: float = b_speed * float(b["speed"])
-        p.x += direction * v * delta
-        p.y += (sin(elapsed * frequency * 1.8 + float(b["phase"])) * power * v * 0.65) * delta
-        b["pos"] = p
-        if p.x < -60.0 or p.x > _size.x + 60.0 or p.y < -40.0 or p.y > _size.y + 40.0:
-            _birds[i] = _spawn_bird(false)
+    _size = view_size
+    if bool(ambient_root.get("birds_enabled")):
+        _advance_group(_birds, "bird", delta, 40.0)
+    if bool(ambient_root.get("dust_enabled")):
+        _advance_group(_dust, "dust", delta, 20.0)
+    if bool(ambient_root.get("stars_enabled")):
+        _advance_group(_stars, "star", delta, 20.0)
 
-    var base_direction: Vector2 = ambient_root.get("cloud_direction")
-    if base_direction.length_squared() < 0.0001:
-        base_direction = Vector2(1.0, 0.0)
-    base_direction = base_direction.normalized()
-    var d_speed: float = float(ambient_root.get("dust_speed"))
-    for i in range(_dust.size()):
-        var d: Dictionary = _dust[i]
-        var dp: Vector2 = d["pos"]
-        var drift := Vector2(
-            sin(elapsed * frequency + float(d["phase"])),
-            cos(elapsed * frequency * 1.31 + float(d["phase"]))
-        ) * power
-        dp += (base_direction + drift) * d_speed * float(d["speed"]) * delta
-        dp.x = fposmod(dp.x, _size.x + 20.0) - 10.0
-        dp.y = fposmod(dp.y, _size.y + 20.0) - 10.0
-        d["pos"] = dp
+
+func _quantize(p: Vector2, pixel_size: float) -> Vector2:
+    var block: float = maxf(1.0, roundf(pixel_size))
+    return (p / block).round() * block
+
+
+func _draw_textured(tex: Texture2D, pos: Vector2, size_px: float, col: Color, pixel_size: float) -> void:
+    if tex == null:
+        return
+    var block: float = maxf(1.0, roundf(pixel_size))
+    var w: float = maxf(block, roundf(size_px / block) * block)
+    var ratio: float = float(tex.get_height()) / maxf(1.0, float(tex.get_width()))
+    var h: float = maxf(block, roundf((w * ratio) / block) * block)
+    var at: Vector2 = _quantize(pos, block)
+    draw_texture_rect(tex, Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h)), false, col)
 
 
 func _draw() -> void:
@@ -103,61 +139,56 @@ func _draw() -> void:
     var amount: float = float(ambient_root.get("intensity"))
 
     if bool(ambient_root.get("stars_enabled")):
-        var star_col: Color = ambient_root.get("star_color")
-        var star_px: float = maxf(1.0, roundf(float(ambient_root.get("star_size"))))
+        var tint: Color = ambient_root.get("star_color")
+        var star_size: float = maxf(1.0, float(ambient_root.get("star_size")))
+        var tex: Texture2D = ambient_root.get("star_texture")
+        var pix: float = float(ambient_root.get("star_pixel_size"))
         var twinkle: float = float(ambient_root.get("star_twinkle_speed"))
-        for s in _stars:
-            var a: float = 0.55 + 0.45 * sin(_clock * twinkle * float(s["speed"]) + float(s["phase"]))
-            var c: Color = star_col
-            c.a = clampf(star_col.a * amount * (0.3 + a * 0.7), 0.0, 1.0)
-            var sp: Vector2 = Vector2(s["pos"])
-            if bool(ambient_root.get("random_movement")):
-                var sway_power: float = float(ambient_root.get("random_strength"))
-                var sway_freq: float = float(ambient_root.get("random_frequency"))
-                sp += Vector2(
-                    sin(_clock * sway_freq + float(s["phase"])),
-                    cos(_clock * sway_freq * 0.83 + float(s["phase"]))
-                ) * sway_power * star_px * 3.0
-            draw_rect(Rect2(sp.round(), Vector2(star_px, star_px)), c)
+        for star in _stars:
+            var alpha: float = 0.55 + 0.45 * sin(_clock * twinkle * float(star["twinkle"]) + float(star["phase"]))
+            var col: Color = tint
+            col.a = clampf(tint.a * amount * (0.3 + 0.7 * alpha), 0.0, 1.0)
+            var pos: Vector2 = _quantize(star["pos"], pix)
+            if tex != null:
+                _draw_textured(tex, pos, star_size, col, pix)
+            else:
+                draw_rect(Rect2(pos, Vector2.ONE * maxf(pix, star_size)), col)
 
     if bool(ambient_root.get("dust_enabled")):
-        var dust_col: Color = ambient_root.get("dust_color")
-        var dust_px: float = maxf(1.0, roundf(float(ambient_root.get("dust_size"))))
-        var dust_tex: Texture2D = ambient_root.get("dust_texture")
-        for d in _dust:
-            var dc: Color = dust_col
-            dc.a = clampf(dust_col.a * amount * float(d["alpha"]), 0.0, 1.0)
-            var dp: Vector2 = Vector2(d["pos"]).round()
-            if dust_tex != null:
-                var rect := Rect2(dp, Vector2(dust_px * 3.0, dust_px * 3.0))
-                draw_texture_rect(dust_tex, rect, false, dc)
+        var tint: Color = ambient_root.get("dust_color")
+        var dust_size: float = maxf(1.0, float(ambient_root.get("dust_size")))
+        var tex: Texture2D = ambient_root.get("dust_texture")
+        var pix: float = float(ambient_root.get("dust_pixel_size"))
+        for dust in _dust:
+            var col: Color = tint
+            col.a = clampf(tint.a * amount * float(dust["opacity"]), 0.0, 1.0)
+            var pos: Vector2 = _quantize(dust["pos"], pix)
+            if tex != null:
+                _draw_textured(tex, pos, dust_size * 3.0, col, pix)
             else:
-                draw_rect(Rect2(dp, Vector2(dust_px, dust_px)), dc)
+                draw_rect(Rect2(pos, Vector2.ONE * maxf(pix, dust_size)), col)
 
     if bool(ambient_root.get("birds_enabled")):
-        var bird_col: Color = ambient_root.get("bird_color")
-        bird_col.a = clampf(bird_col.a * amount, 0.0, 1.0)
-        var size_value: float = maxf(4.0, float(ambient_root.get("bird_size")))
+        var tint: Color = ambient_root.get("bird_color")
+        tint.a = clampf(tint.a * amount, 0.0, 1.0)
+        var bird_size: float = maxf(4.0, float(ambient_root.get("bird_size")))
+        var pix: float = float(ambient_root.get("bird_pixel_size"))
         var frames: SpriteFrames = ambient_root.get("bird_sprite_frames")
         var animation: StringName = ambient_root.get("bird_animation")
         var bird_fps: float = float(ambient_root.get("bird_fps"))
+        var image_tex: Texture2D = ambient_root.get("bird_texture")
         var use_frames: bool = frames != null and frames.has_animation(animation) and frames.get_frame_count(animation) > 0
-        for b in _birds:
-            var bp: Vector2 = Vector2(b["pos"]).round()
+        for bird in _birds:
+            var pos: Vector2 = _quantize(bird["pos"], pix)
             if use_frames:
                 var count: int = frames.get_frame_count(animation)
-                var frame_index: int = int(floor(_clock * bird_fps + float(b["wing"]))) % count
-                var tex: Texture2D = frames.get_frame_texture(animation, frame_index)
-                if tex != null:
-                    var aspect: float = float(tex.get_height()) / maxf(1.0, float(tex.get_width()))
-                    var rect := Rect2(bp - Vector2(size_value * 0.5, size_value * aspect * 0.5),
-                        Vector2(size_value, size_value * aspect))
-                    draw_texture_rect(tex, rect, false, bird_col)
+                var idx: int = int(floor(_clock * bird_fps + float(bird["wing"]))) % count
+                var frame: Texture2D = frames.get_frame_texture(animation, idx)
+                _draw_textured(frame, pos, bird_size, tint, pix)
+            elif image_tex != null:
+                _draw_textured(image_tex, pos, bird_size, tint, pix)
             else:
-                # Minimal pixel-bird silhouette. Wing flaps without requiring textures.
-                var half: float = maxf(2.0, roundf(size_value * 0.5))
-                var flap: float = sin(_clock * bird_fps + float(b["wing"])) * half * 0.48
-                var left := bp + Vector2(-half, -flap)
-                var right := bp + Vector2(half, -flap)
-                draw_line(left.round(), bp, bird_col, 2.0, false)
-                draw_line(bp, right.round(), bird_col, 2.0, false)
+                var half: float = maxf(pix * 2.0, roundf(bird_size * 0.5 / pix) * pix)
+                var flap: float = roundf((sin(_clock * bird_fps + float(bird["wing"])) * half * 0.48) / pix) * pix
+                draw_line(pos + Vector2(-half, -flap), pos, tint, maxf(1.0, pix), false)
+                draw_line(pos, pos + Vector2(half, -flap), tint, maxf(1.0, pix), false)

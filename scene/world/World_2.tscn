@@ -1877,15 +1877,6 @@ metadata/_custom_type_script = "uid://bmojo4bqyiu5y"
 [node name="World_2" type="Node2D" unique_id=269618916]
 script = ExtResource("1_7xd1l")
 
-[node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("2_rdyk4")]
-cloud_opacity = 0.17
-cloud_coverage = 1.0
-cloud_scale = 5.1
-cloud_softness = 0.41000000000000003
-cloud_pixel_size = 6.0
-cloud_speed = 0.42
-dust_enabled = false
-
 [node name="Water" type="TileMapLayer" parent="." unique_id=926406091]
 tile_map_data = PackedByteArray("AADz/wMABgAAAAAAAADz/wIABgAAAAAAAADz/wEABgAAAAAAAADz/wAABgAAAAAAAADz////BgAAAAAAAAD0/wMABgAAAAAAAAD1/wMABgAAAAAAAAD2/wMABgAAAAAAAAD3/wMABgAAAAAAAAD4/wMABgAAAAAAAAD5/wMABgAAAAAAAAD6/wMABgAAAAAAAAD7/wMABgAAAAAAAAD8/wMABgAAAAAAAAD9/wMABgAAAAAAAAD+/wMABgAAAAAAAAD//wMABgAAAAAAAAAAAAMABgAAAAAAAAABAAMABgAAAAAAAAACAAMABgAAAAAAAAADAAMABgAAAAAAAAAEAAMABgAAAAAAAAAFAAMABgAAAAAAAAAGAAMABgAAAAAAAAAHAAMABgAAAAAAAAAIAAMABgAAAAAAAAAJAAMABgAAAAAAAAAJAAIABgAAAAAAAAAJAAEABgAAAAAAAAAJAAAABgAAAAAAAAAJAP//BgAAAAAAAAAIAP//BgAAAAAAAAAHAP//BgAAAAAAAAAGAP//BgAAAAAAAAAFAP//BgAAAAAAAAAEAP//BgAAAAAAAAADAP//BgAAAAAAAAACAP//BgAAAAAAAAABAP//BgAAAAAAAAAAAP//BgAAAAAAAAD/////BgAAAAAAAAD+////BgAAAAAAAAD9////BgAAAAAAAAD8////BgAAAAAAAAD7////BgAAAAAAAAD6////BgAAAAAAAAD5////BgAAAAAAAAD4////BgAAAAAAAAD3////BgAAAAAAAAD2////BgAAAAAAAAD1////BgAAAAAAAAD0////BgAAAAAAAAAKAAAABgAAAAAAAAAKAAEABgAAAAAAAAA=")
 tile_set = SubResource("TileSet_gdht7")
@@ -1948,3 +1939,40 @@ gizmo_extents = 16.0
 [node name="BattleTrigger" parent="." unique_id=1166232213 instance=ExtResource("17_5tkp4")]
 position = Vector2(240, 16)
 pre_battle_dialogue = ExtResource("18_xo6f8")
+
+[node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("2_rdyk4")]
+cloud_color = Color(0.8467425, 0.8890603, 0.9828387, 1)
+cloud_opacity = 0.71
+cloud_coverage = 0.06
+cloud_scale = 10.200000000000001
+cloud_softness = 0.24000000000000002
+cloud_pixel_size = 4.0
+cloud_edge_blur = 1.0
+cloud_warp_strength = 0.45
+cloud_speed = 0.56
+cloud_direction_mode = 1
+cloud_random_movement = false
+cloud_random_strength = 0.0
+cloud_random_frequency = null
+cloud_texture_tiles = 0.2
+cloud_texture_alpha_cutoff = 0.0
+bird_count = 1
+bird_size = 28.0
+bird_speed = 66.0
+bird_direction_mode = null
+bird_random_movement = null
+bird_random_strength = null
+bird_random_frequency = null
+bird_pixel_size = null
+dust_count = 7
+dust_direction_mode = null
+dust_random_movement = null
+dust_random_strength = null
+dust_random_frequency = null
+dust_pixel_size = null
+star_direction_mode = null
+star_speed = null
+star_random_movement = null
+star_random_strength = null
+star_random_frequency = null
+star_pixel_size = null
