@@ -901,6 +901,28 @@ func _exit_tree() -> void:
 	_cleanup_preview()
 
 
+## Visual MP update inside FightScene. Never writes to HeroData.
+## Uses BattleCombat's already planned mp_after, including personal talents.
+func _show_magic_mp_cost_in_fight(panel: Node, caster: Node2D, result: Dictionary) -> void:
+	if not is_instance_valid(panel) or not panel.has_method("set_side_data"):
+		return
+	if not is_instance_valid(_combat) or not is_instance_valid(caster):
+		return
+	if not result.has("mp_after"):
+		return
+	var resource: Resource = _unit_visual_data(caster)
+	var level: int = 1
+	if resource != null and _has_property(resource, "level"):
+		level = int(resource.get("level"))
+	var hp: int = int(_combat.call("get_current_hp", caster))
+	var hp_max: int = int(_combat.call("get_max_hp", caster))
+	var mp_max: int = int(_combat.call("get_max_mp", caster))
+	var after: int = clampi(int(result["mp_after"]), 0, maxi(0, mp_max))
+	# Do not call _configure_heal_panel_side: that could reset portraits.
+	# Hero is always shown on the left in the magic presentation.
+	panel.call("set_side_data", true, _unit_display_name(caster), level, hp, hp_max, after, mp_max)
+
+
 ## Stage 4: visual-only presentation. BattleTurn commits the plan afterwards.
 func present_magic(caster: Node2D, spell: SpellData, result: Dictionary) -> void:
 	if not preview_enabled or fight_scene == null or _showing or not is_instance_valid(caster):
@@ -992,6 +1014,9 @@ func present_magic(caster: Node2D, spell: SpellData, result: Dictionary) -> void
 		if not cast_started:
 			_set_portrait_emotion(panel, &"trigger_attack", true)
 			await _magic_cast_to_release(hero, panel, tree)
+			# The real MP change is deferred until commit_pending_magic().
+			# Display the ALREADY planned amount as soon as the spell is released.
+			_show_magic_mp_cost_in_fight(panel, caster, result)
 			cast_started = true
 		var cast_point: Vector2 = preload("res://script/battle/magic_spell_visual.gd").attachment(hero, _unit_visual_data(caster), "magic_cast_point", spell.cast_offset)
 		var hit_point: Vector2 = preload("res://script/battle/magic_spell_visual.gd").attachment(enemy, _unit_visual_data(target), "magic_impact_point", spell.impact_offset)

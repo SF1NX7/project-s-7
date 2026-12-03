@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="PreBattleDialogueSequence" format=3 uid="uid://d1xplibyccict"]
+
+[ext_resource type="Script" uid="uid://pbxitodfrqy2" path="res://script/battle/pre_battle_dialogue_sequence.gd" id="1"]
+[ext_resource type="Script" uid="uid://cbun7qi4g1j6l" path="res://script/battle/pre_battle_event.gd" id="2"]
+[ext_resource type="Resource" uid="uid://cfspmqlral7bh" path="res://data/heroes/hero_01_max.tres" id="3"]
+[ext_resource type="Texture2D" uid="uid://bs45h2jkh2hdp" path="res://art/Portrait/Enemies/goblin1/GoblinIdle.png" id="3_1jq57"]
+[ext_resource type="Resource" uid="uid://p5q720spptl6" path="res://data/heroes/hero_02_sara.tres" id="4"]
+[ext_resource type="Texture2D" uid="uid://dwcvpgum5gqum" path="res://art/background 1.png" id="5"]
+[ext_resource type="Script" uid="uid://dt8r1sqnc1aqb" path="res://script/battle/pre_battle_dialogue_line.gd" id="5_jurys"]
+
+[sub_resource type="Resource" id="SceneImage"]
+script = ExtResource("2")
+kind = 1
+image = ExtResource("5")
+
+[sub_resource type="Resource" id="Narrator"]
+script = ExtResource("2")
+speaker_name = "Рассказчик"
+show_portrait = false
+show_speaker_name = false
+text = "Тропа замерла в тишине. Впереди кто-то прятался в темноте..."
+
+[sub_resource type="Resource" id="Goblin"]
+script = ExtResource("2")
+speaker_name = "Гоблин"
+speaker_portrait = ExtResource("3_1jq57")
+show_speaker_name = false
+text = "Дальше не пройдёте!"
+
+[sub_resource type="Resource" id="Max"]
+script = ExtResource("2")
+kind = 2
+speaker_data = ExtResource("3")
+show_speaker_name = false
+text = "Сара, приготовься! Нас ждёт бой."
+
+[sub_resource type="Resource" id="Sara"]
+script = ExtResource("2")
+speaker_data = ExtResource("4")
+show_speaker_name = false
+text = "Я готова, Макс."
+
+[sub_resource type="Resource" id="Pause"]
+script = ExtResource("2")
+kind = 4
+wait_seconds = 0.8
+
+[sub_resource type="Resource" id="StartBattle"]
+script = ExtResource("2")
+kind = 5
+
+[resource]
+resource_name = "Пример: иллюстрация, рассказчик, диалог и бой"
+script = ExtResource("1")
+events = Array[ExtResource("2")]([SubResource("SceneImage"), SubResource("Narrator"), SubResource("Goblin"), SubResource("Max"), SubResource("Sara"), SubResource("Pause"), SubResource("StartBattle")])
+background_color = Color(0.08, 0.13, 0.17, 1)

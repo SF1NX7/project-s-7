@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b38rcuyqblun3" path="res://script/world/world.gd" id="1_7xd1l"]
 [ext_resource type="Texture2D" uid="uid://cx28vqpn3bpr" path="res://art/Tiles/PropsCollections.png" id="2_7xd1l"]
+[ext_resource type="PackedScene" uid="uid://c257qt5bqo264" path="res://scene/ambient/AmbientEffects.tscn" id="2_rdyk4"]
 [ext_resource type="Texture2D" uid="uid://cqb3gbx87r7c1" path="res://art/Tiles/Trees collection.png" id="3_rdyk4"]
 [ext_resource type="Texture2D" uid="uid://bqux3iffrclvm" path="res://art/stones (3).png" id="4_fihje"]
 [ext_resource type="PackedScene" uid="uid://dqi3adlgday0w" path="res://scene/characters/player.tscn" id="5_a2nyj"]
@@ -17,6 +18,7 @@
 [ext_resource type="Script" uid="uid://bmojo4bqyiu5y" path="res://script/dialogue/NPCDialogue.gd" id="13_my3u0"]
 [ext_resource type="Script" uid="uid://pwpwjeiayhhk" path="res://script/dialogue/DialogueVariant.gd" id="14_vc5p7"]
 [ext_resource type="PackedScene" uid="uid://bytoegbb3ende" path="res://scene/battle/BattleTrigger.tscn" id="17_5tkp4"]
+[ext_resource type="Resource" uid="uid://d1xplibyccict" path="res://data/pre_battle_dialogues/example_storyboard_intro.tres" id="18_xo6f8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k387j"]
 texture = ExtResource("2_7xd1l")
@@ -1875,6 +1877,15 @@ metadata/_custom_type_script = "uid://bmojo4bqyiu5y"
 [node name="World_2" type="Node2D" unique_id=269618916]
 script = ExtResource("1_7xd1l")
 
+[node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("2_rdyk4")]
+cloud_opacity = 0.17
+cloud_coverage = 1.0
+cloud_scale = 5.1
+cloud_softness = 0.41000000000000003
+cloud_pixel_size = 6.0
+cloud_speed = 0.42
+dust_enabled = false
+
 [node name="Water" type="TileMapLayer" parent="." unique_id=926406091]
 tile_map_data = PackedByteArray("AADz/wMABgAAAAAAAADz/wIABgAAAAAAAADz/wEABgAAAAAAAADz/wAABgAAAAAAAADz////BgAAAAAAAAD0/wMABgAAAAAAAAD1/wMABgAAAAAAAAD2/wMABgAAAAAAAAD3/wMABgAAAAAAAAD4/wMABgAAAAAAAAD5/wMABgAAAAAAAAD6/wMABgAAAAAAAAD7/wMABgAAAAAAAAD8/wMABgAAAAAAAAD9/wMABgAAAAAAAAD+/wMABgAAAAAAAAD//wMABgAAAAAAAAAAAAMABgAAAAAAAAABAAMABgAAAAAAAAACAAMABgAAAAAAAAADAAMABgAAAAAAAAAEAAMABgAAAAAAAAAFAAMABgAAAAAAAAAGAAMABgAAAAAAAAAHAAMABgAAAAAAAAAIAAMABgAAAAAAAAAJAAMABgAAAAAAAAAJAAIABgAAAAAAAAAJAAEABgAAAAAAAAAJAAAABgAAAAAAAAAJAP//BgAAAAAAAAAIAP//BgAAAAAAAAAHAP//BgAAAAAAAAAGAP//BgAAAAAAAAAFAP//BgAAAAAAAAAEAP//BgAAAAAAAAADAP//BgAAAAAAAAACAP//BgAAAAAAAAABAP//BgAAAAAAAAAAAP//BgAAAAAAAAD/////BgAAAAAAAAD+////BgAAAAAAAAD9////BgAAAAAAAAD8////BgAAAAAAAAD7////BgAAAAAAAAD6////BgAAAAAAAAD5////BgAAAAAAAAD4////BgAAAAAAAAD3////BgAAAAAAAAD2////BgAAAAAAAAD1////BgAAAAAAAAD0////BgAAAAAAAAAKAAAABgAAAAAAAAAKAAEABgAAAAAAAAA=")
 tile_set = SubResource("TileSet_gdht7")
@@ -1936,3 +1947,4 @@ gizmo_extents = 16.0
 
 [node name="BattleTrigger" parent="." unique_id=1166232213 instance=ExtResource("17_5tkp4")]
 position = Vector2(240, 16)
+pre_battle_dialogue = ExtResource("18_xo6f8")

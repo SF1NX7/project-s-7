@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://c53548n2xw7n1"]
+
+[ext_resource type="PackedScene" uid="uid://c257qt5bqo264" path="res://scene/ambient/AmbientEffects.tscn" id="1_ambient"]
+
+[node name="AmbientEffectsDemo" type="Control" unique_id=550977758]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GroundColor" type="ColorRect" parent="." unique_id=1495754546]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.13, 0.34, 0.27, 1)
+
+[node name="AmbientEffects" parent="." unique_id=537588324 instance=ExtResource("1_ambient")]
+cloud_opacity = 0.12
+cloud_coverage = 0.66
+cloud_scale = 1.2
+cloud_softness = 0.01
+cloud_pixel_size = 24.0
+random_strength = 0.3
+random_frequency = 0.01
+birds_enabled = true
+bird_count = 5
+bird_size = 10.0
+dust_enabled = true
+dust_count = 35
+stars_enabled = true
+star_count = 14

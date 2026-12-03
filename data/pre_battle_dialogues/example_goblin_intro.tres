@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PreBattleDialogueSequence" format=3 uid="uid://dfuf04qbqk67k"]
+
+[ext_resource type="Script" uid="uid://pbxitodfrqy2" path="res://script/battle/pre_battle_dialogue_sequence.gd" id="1"]
+[ext_resource type="Script" uid="uid://cbun7qi4g1j6l" path="res://script/battle/pre_battle_event.gd" id="1_uovmo"]
+[ext_resource type="Script" uid="uid://dt8r1sqnc1aqb" path="res://script/battle/pre_battle_dialogue_line.gd" id="2"]
+[ext_resource type="Resource" uid="uid://cfspmqlral7bh" path="res://data/heroes/hero_01_max.tres" id="3"]
+[ext_resource type="Texture2D" uid="uid://bs45h2jkh2hdp" path="res://art/Portrait/Enemies/goblin1/GoblinIdle.png" id="3_5ekem"]
+[ext_resource type="Resource" uid="uid://p5q720spptl6" path="res://data/heroes/hero_02_sara.tres" id="4"]
+[ext_resource type="Texture2D" uid="uid://cmcjai4ayyqfl" path="res://art/Portrait/Heroes/Sara/SaraAttack.png" id="5_uovmo"]
+
+[sub_resource type="Resource" id="LineMax"]
+script = ExtResource("2")
+speaker_data = ExtResource("3")
+text = "Кажется мы попали в засаду.!"
+
+[sub_resource type="Resource" id="LineGoblin"]
+script = ExtResource("2")
+speaker_name = "Гоблин"
+speaker_portrait = ExtResource("3_5ekem")
+text = "Ха! Не пройти вам дальше!"
+
+[sub_resource type="Resource" id="LineSara"]
+script = ExtResource("2")
+speaker_data = ExtResource("4")
+speaker_portrait = ExtResource("5_uovmo")
+text = "В бой , давай покажем им !!!"
+
+[resource]
+resource_name = "Пример: засада гоблина"
+script = ExtResource("1")
+lines = Array[ExtResource("2")]([SubResource("LineMax"), SubResource("LineGoblin"), SubResource("LineSara")])
+background_color = Color(0.08, 0.13, 0.17, 1)

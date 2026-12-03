@@ -17,6 +17,11 @@ class_name HeroData
 @export_flags("AXE","SWORD","MACE","BOW","STAFF","DAGGER","ROBE","LIGHT_ARMOR","HEAVY_ARMOR")
 var allowed_profs_mask: int = 0
 
+@export_group("Battle Animations")
+## Individual FightScene SpriteFrames: idle, attack, evasion.
+## Keep empty only if the hero has no battle animation resource.
+@export var battle_sprite_frames: SpriteFrames
+
 @export_group("Base Stats")
 @export var base_stats: StatsBonus = StatsBonus.new()
 

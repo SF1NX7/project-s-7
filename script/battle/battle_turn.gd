@@ -375,9 +375,14 @@ func _start_spell_targeting(spell: SpellData) -> void:
 			var cell := Vector2i(x, y)
 			if _spell_distance(origin, cell) <= maxi(0, spell.range_tiles):
 				_spell_centers.append(cell)
-				if spell.area_radius <= 0 and not _spell_targets_at(cell).is_empty():
-					_spell_single_cells.append(cell)
-	var choices: Array[Vector2i] = _spell_single_cells if spell.area_radius <= 0 else _spell_centers
+				# An enemy must occupy the centre for enemy-locked spells.
+				for candidate in _units.get_children():
+					var enemy_unit: Node2D = candidate as Node2D
+					if is_instance_valid(enemy_unit) and enemy_unit.is_in_group(&"battle_enemies") and _unit_is_alive(enemy_unit):
+						if _attack_world_to_cell(enemy_unit.global_position) == cell:
+							_spell_single_cells.append(cell)
+							break
+	var choices: Array[Vector2i] = _spell_centers if spell.free_targeting else _spell_single_cells
 	if choices.is_empty():
 		_pending_spell = null
 		_show_attack_notice("Нет целей в дальности магии")
@@ -392,7 +397,7 @@ func _start_spell_targeting(spell: SpellData) -> void:
 		if distance < best:
 			best = distance
 			initial = cell
-	if best == 2147483647 and spell.area_radius > 0 and _spell_centers.has(origin):
+	if best == 2147483647 and spell.free_targeting and _spell_centers.has(origin):
 		initial = origin
 	_spell_targeting = true
 	_spell_saved_menu_input = _menu.is_processing_input()
@@ -457,11 +462,14 @@ func _spell_target_input(key: Key) -> void:
 func _move_spell_center(step: Vector2i) -> void:
 	if _pending_spell == null:
 		return
-	if _pending_spell.area_radius > 0:
+	if _pending_spell.free_targeting:
 		var next_cell: Vector2i = _spell_center + step
 		if _spell_centers.has(next_cell):
 			_set_spell_center(next_cell)
 	else:
+		# Enemy-locked: cycle between occupied enemy cells in casting range.
+		if _spell_single_cells.is_empty():
+			return
 		var index: int = _spell_single_cells.find(_spell_center)
 		var increment: int = 1 if step.x + step.y > 0 else -1
 		_set_spell_center(_spell_single_cells[posmod(index + increment, _spell_single_cells.size())])
@@ -552,7 +560,7 @@ func _draw_spell_overlay() -> void:
 	for y in range(first.y, first.y + size.y):
 		for x in range(first.x, first.x + size.x):
 			var cell := Vector2i(x, y)
-			var in_range: bool = _spell_centers.has(cell)
+			var in_range: bool = _spell_centers.has(cell) if _pending_spell.free_targeting else _spell_single_cells.has(cell)
 			var in_area: bool = _spell_distance(cell, _spell_center) <= maxi(0, _pending_spell.area_radius)
 			if not in_range and not in_area:
 				continue
@@ -575,6 +583,19 @@ func _confirm_spell_targeting() -> void:
 		return
 	if not _spell_centers.has(_spell_center):
 		return
+	# For locked spells, the centre MUST still contain a living enemy.
+	# This catches targets dying while the player was choosing a spell.
+	if not _pending_spell.free_targeting:
+		var centre_enemy_alive: bool = false
+		for candidate in _units.get_children():
+			var enemy_unit: Node2D = candidate as Node2D
+			if is_instance_valid(enemy_unit) and enemy_unit.is_in_group(&"battle_enemies") and _unit_is_alive(enemy_unit):
+				if _attack_world_to_cell(enemy_unit.global_position) == _spell_center:
+					centre_enemy_alive = true
+					break
+		if not centre_enemy_alive:
+			_show_attack_notice("Выберите противника для заклинания")
+			return
 	if active_hero.mp_current < _spell_mp_cost_for_turn(_pending_spell):
 		_show_attack_notice("Недостаточно MP")
 		return

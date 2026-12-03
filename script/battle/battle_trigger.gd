@@ -1,8 +1,14 @@
 extends Area2D
 
 const PIXEL_TRANSITION: PackedScene = preload("res://scene/battle/PixelTransition.tscn")
+const PRE_BATTLE_SCENE: String = "res://scene/battle/PreBattleDialogue.tscn"
 
 @export_file("*.tscn") var battle_scene: String = "res://scene/battle/BattleTest.tscn"
+
+@export_group("Перед боем")
+## Assign a dialogue sequence ONLY to encounters that require an intro.
+@export var show_pre_battle_dialogue: bool = true
+@export var pre_battle_dialogue: PreBattleDialogueSequence
 
 @export_group("Pixel transition")
 @export_range(0.1, 3.0, 0.05, "suffix:s") var transition_duration: float = 0.5
@@ -68,6 +74,16 @@ func _on_body_entered(body: Node2D) -> void:
 	if "target_position" in body:
 		body.target_position = body.global_position
 
+	var next_scene: String = battle_scene
+	if show_pre_battle_dialogue and pre_battle_dialogue != null and (not pre_battle_dialogue.events.is_empty() or not pre_battle_dialogue.lines.is_empty()):
+		# Root metadata survives PixelTransition scene changes. The intro consumes
+		# and clears it on entry; no new Autoload is needed.
+		get_tree().root.set_meta("pre_battle_sequence", pre_battle_dialogue)
+		get_tree().root.set_meta("pre_battle_destination", battle_scene)
+		next_scene = PRE_BATTLE_SCENE
+	else:
+		get_tree().root.remove_meta("pre_battle_sequence")
+		get_tree().root.remove_meta("pre_battle_destination")
 	var transition: CanvasLayer = PIXEL_TRANSITION.instantiate()
 	get_tree().root.add_child(transition)
-	transition.call("play", battle_scene, transition_duration, pixel_size, dissolve_color)
+	transition.call("play", next_scene, transition_duration, pixel_size, dissolve_color)

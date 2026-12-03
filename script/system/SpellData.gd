@@ -49,6 +49,11 @@ enum EffectType {
 @export var range_tiles: int = 0
 @export var area_radius: int = 0
 
+@export_group("Targeting")
+## Off (default): select an enemy as the blast centre, even for area spells.
+## On: the blast centre can be a free cell within range.
+@export var free_targeting: bool = false
+
 @export_group("Magic Visual Effects")
 @export var projectile_sheet: Texture2D
 @export_range(1, 64, 1) var projectile_frames: int = 4

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="HeroData" format=3 uid="uid://p5q720spptl6"]
 
 [ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="1_68yjj"]
+[ext_resource type="SpriteFrames" uid="uid://dysf4d70bf0sj" path="res://data/battle_animations/sara_battle.tres" id="2_iivhf"]
 [ext_resource type="Resource" uid="uid://cahp85q1vhurl" path="res://data/items/Magic data/sara_magic_tree.tres" id="2_m3bw5"]
 [ext_resource type="Texture2D" uid="uid://badcel8w5m7dl" path="res://art/Portrait/Heroes/Sara/SaraIdle.png" id="3_b5xyd"]
 [ext_resource type="Texture2D" uid="uid://cmcjai4ayyqfl" path="res://art/Portrait/Heroes/Sara/SaraAttack.png" id="4_flgip"]
@@ -11,7 +12,7 @@
 
 [sub_resource type="Resource" id="Resource_wsnol"]
 script = ExtResource("1_68yjj")
-hp = 8
+hp = 80
 mp = 10
 attack = 1
 magic = 4
@@ -29,9 +30,10 @@ portrait = ExtResource("3_b5xyd")
 portrait_attack = ExtResource("4_flgip")
 portrait_hit = ExtResource("5_fhh2c")
 allowed_profs_mask = 80
+battle_sprite_frames = ExtResource("2_iivhf")
 base_stats = SubResource("Resource_wsnol")
 xp = 96
-hp_current = 8
+hp_current = 80
 mp_current = 10
 talent_icon = ExtResource("7_flgip")
 talent_name = "Резонанс"
