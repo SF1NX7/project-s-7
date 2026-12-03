@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://pwpwjeiayhhk" path="res://script/dialogue/DialogueVariant.gd" id="14_vc5p7"]
 [ext_resource type="PackedScene" uid="uid://bytoegbb3ende" path="res://scene/battle/BattleTrigger.tscn" id="17_5tkp4"]
 [ext_resource type="Resource" uid="uid://d1xplibyccict" path="res://data/pre_battle_dialogues/example_storyboard_intro.tres" id="18_xo6f8"]
+[ext_resource type="Texture2D" uid="uid://cm83cdgj7mvry" path="res://art/Tiles/Other/Clouds2.png" id="20_rdyk4"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k387j"]
 texture = ExtResource("2_7xd1l")
@@ -1874,6 +1875,9 @@ script = ExtResource("13_my3u0")
 variants = Array[ExtResource("14_vc5p7")]([SubResource("Resource_bev6x")])
 metadata/_custom_type_script = "uid://bmojo4bqyiu5y"
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rdyk4"]
+size = Vector2(72, 95)
+
 [node name="World_2" type="Node2D" unique_id=269618916]
 script = ExtResource("1_7xd1l")
 
@@ -1918,6 +1922,30 @@ tile_set = SubResource("TileSet_gdht7")
 [node name="Roof2" type="TileMapLayer" parent="." unique_id=1818014181]
 tile_set = SubResource("TileSet_gdht7")
 
+[node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("2_rdyk4")]
+process_mode = 3
+interface_canvas_names = PackedStringArray("menu_ui", "DialogueUI")
+cloud_color = Color(1, 1, 1, 0.933)
+cloud_opacity = 0.45
+cloud_coverage = 0.14
+cloud_scale = 1.4
+cloud_softness = 0.4
+cloud_pixel_size = 2.0
+cloud_edge_blur = 0.23
+cloud_warp_strength = 0.2
+cloud_speed = 0.08
+cloud_direction_mode = 1
+cloud_random_movement = false
+cloud_random_strength = 0.05
+cloud_random_frequency = 0.19
+cloud_texture = ExtResource("20_rdyk4")
+cloud_texture_tiles = 1.0
+cloud_texture_alpha_cutoff = 0.52
+bird_count = 1
+bird_size = 28.0
+bird_speed = 66.0
+dust_count = 7
+
 [node name="Menu_ui" parent="." unique_id=211641837 instance=ExtResource("10_p22p5")]
 
 [node name="DialogueUI" parent="." unique_id=203183458 groups=["dialogue_ui"] instance=ExtResource("9_7xd1l")]
@@ -1940,39 +1968,9 @@ gizmo_extents = 16.0
 position = Vector2(240, 16)
 pre_battle_dialogue = ExtResource("18_xo6f8")
 
-[node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("2_rdyk4")]
-cloud_color = Color(0.8467425, 0.8890603, 0.9828387, 1)
-cloud_opacity = 0.71
-cloud_coverage = 0.06
-cloud_scale = 10.200000000000001
-cloud_softness = 0.24000000000000002
-cloud_pixel_size = 4.0
-cloud_edge_blur = 1.0
-cloud_warp_strength = 0.45
-cloud_speed = 0.56
-cloud_direction_mode = 1
-cloud_random_movement = false
-cloud_random_strength = 0.0
-cloud_random_frequency = null
-cloud_texture_tiles = 0.2
-cloud_texture_alpha_cutoff = 0.0
-bird_count = 1
-bird_size = 28.0
-bird_speed = 66.0
-bird_direction_mode = null
-bird_random_movement = null
-bird_random_strength = null
-bird_random_frequency = null
-bird_pixel_size = null
-dust_count = 7
-dust_direction_mode = null
-dust_random_movement = null
-dust_random_strength = null
-dust_random_frequency = null
-dust_pixel_size = null
-star_direction_mode = null
-star_speed = null
-star_random_movement = null
-star_random_strength = null
-star_random_frequency = null
-star_pixel_size = null
+[node name="WanderArea_NPC1" type="Area2D" parent="." unique_id=728991181]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WanderArea_NPC1" unique_id=2027462684]
+visible = false
+position = Vector2(-188, 48.5)
+shape = SubResource("RectangleShape2D_rdyk4")

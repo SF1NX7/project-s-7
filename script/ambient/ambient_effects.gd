@@ -8,6 +8,19 @@ extends CanvasLayer
 @export var preview_in_editor: bool = true
 @export_range(0.0, 2.0, 0.05) var intensity: float = 1.0
 
+@export_group("Layering / UI")
+## Raise existing menu_ui / DialogueUI CanvasLayers above the atmosphere at runtime.
+@export var keep_interface_above_effects: bool = true
+@export var interface_canvas_names: PackedStringArray = PackedStringArray(["menu_ui", "DialogueUI"])
+
+@export_group("Blend Modes")
+## Normal (alpha), Add, Subtract, Multiply — independently per effect.
+@export_enum("Normal", "Add", "Subtract", "Multiply") var cloud_blend_mode: int = 0
+@export_enum("Normal", "Add", "Subtract", "Multiply") var bird_blend_mode: int = 0
+@export_enum("Normal", "Add", "Subtract", "Multiply") var dust_blend_mode: int = 0
+@export_enum("Normal", "Add", "Subtract", "Multiply") var star_blend_mode: int = 0
+
+
 @export_group("Clouds")
 @export var clouds_enabled: bool = true
 @export var cloud_color: Color = Color(0.93, 0.95, 1.0, 1.0)
@@ -87,11 +100,14 @@ extends CanvasLayer
 
 
 var _shader_material: ShaderMaterial
+var _current_cloud_blend: int = -1
 var _cloud_offset: Vector2 = Vector2.ZERO
 var _elapsed: float = 0.0
 var _last_seed: int = -2147483648
 var _last_view_size: Vector2 = Vector2.ZERO
 var _last_counts: Vector3i = Vector3i(-1, -1, -1)
+var _ui_scan_elapsed: float = 0.0
+
 
 @onready var _cloud_rect: ColorRect = $CloudOverlay
 @onready var _objects: Control = $ObjectsOverlay
@@ -103,18 +119,28 @@ func _ready() -> void:
     transform = Transform2D.IDENTITY
     process_mode = Node.PROCESS_MODE_ALWAYS
     _shader_material = ShaderMaterial.new()
-    _shader_material.shader = preload("res://shader/ambient/ambient_clouds.gdshader")
+    _update_cloud_blend()
     _cloud_rect.material = _shader_material
     _cloud_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _objects.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _objects.set("ambient_root", self)
     _reset_objects()
+    if not Engine.is_editor_hint() and keep_interface_above_effects:
+        _refresh_existing_ui_layers()
+        get_tree().node_added.connect(_on_tree_node_added)
     set_process(true)
 
 
 func _process(delta: float) -> void:
     if _shader_material == null or not is_instance_valid(_objects):
         return
+    # UI scenes may be renamed/reparented or enabled after entering the map.
+    # A small periodic check prevents decorative CanvasLayer from covering UI.
+    if not Engine.is_editor_hint() and keep_interface_above_effects:
+        _ui_scan_elapsed += delta
+        if _ui_scan_elapsed >= 0.35:
+            _ui_scan_elapsed = 0.0
+            _refresh_existing_ui_layers()
     var draw_effects: bool = effects_enabled and (not Engine.is_editor_hint() or preview_in_editor)
     _cloud_rect.visible = draw_effects and clouds_enabled
     _objects.visible = draw_effects
@@ -135,6 +161,9 @@ func _process(delta: float) -> void:
     _elapsed += delta
     # The shader uses TIME for cloud motion. This works in the 2D editor viewport
     # as well as at runtime, and cannot be affected by Camera2D movement.
+    _update_cloud_blend()
+    if _objects.has_method("sync_blend_modes"):
+        _objects.call("sync_blend_modes")
     _shader_material.set_shader_parameter("cloud_color", cloud_color)
     _shader_material.set_shader_parameter("cloud_opacity", cloud_opacity * intensity)
     _shader_material.set_shader_parameter("cloud_coverage", cloud_coverage)
@@ -154,12 +183,14 @@ func _process(delta: float) -> void:
     _shader_material.set_shader_parameter("cloud_texture", cloud_texture)
     _shader_material.set_shader_parameter("cloud_texture_tiles", cloud_texture_tiles)
     _shader_material.set_shader_parameter("cloud_texture_alpha_cutoff", cloud_texture_alpha_cutoff)
-    _objects.call("advance", delta, _elapsed, view_size)
-    _objects.queue_redraw()
+    if _objects.has_method("advance"):
+        _objects.call("advance", delta, _elapsed, view_size)
+    if _objects.has_method("request_redraw"):
+        _objects.call("request_redraw")
 
 
 func _reset_objects() -> void:
-    if is_instance_valid(_objects):
+    if is_instance_valid(_objects) and _objects.has_method("reset"):
         _objects.call("reset", random_seed, get_viewport().get_visible_rect().size)
 
 ## Shared direction indices used by Clouds, Birds, Dust and Stars.
@@ -175,3 +206,87 @@ func _mode_vector(mode: int) -> Vector2:
             return Vector2.DOWN
         _:
             return Vector2.ZERO
+
+
+## CanvasItem shader blend modes cannot be selected by a uniform.
+## Copy the shader only when the Inspector mode changes.
+func _update_cloud_blend() -> void:
+    var mode: int = clampi(cloud_blend_mode, 0, 3)
+    if _current_cloud_blend == mode and _shader_material.shader != null:
+        return
+    var source: Shader = preload("res://shader/ambient/ambient_clouds.gdshader")
+    var blend_keywords: Array[String] = ["blend_mix", "blend_add", "blend_sub", "blend_mul"]
+    var local_shader := Shader.new()
+    local_shader.code = source.code.replace("blend_mix", blend_keywords[mode])
+    _shader_material.shader = local_shader
+    _current_cloud_blend = mode
+
+
+## Only the existing UI layers are raised. No scene files or scripts are replaced.
+## Identify existing project UI by its scene/script AND by typical node labels.
+## Scene roots may be renamed in World_2, so exact name comparison alone is unsafe.
+func _is_interface_node(node: Node) -> bool:
+    var node_name: String = String(node.name).to_lower()
+    for configured_name in interface_canvas_names:
+        if node_name == String(configured_name).to_lower():
+            return true
+    for marker in ["dialogueui", "dialogue_ui", "menu_ui", "menuui", "inventoryscreen", "inventory_screen", "equipscreen", "equip_screen", "magicscreen", "magic_screen", "statusscreen", "status_screen"]:
+        if node_name.contains(marker):
+            return true
+
+    var path: String = String(node.scene_file_path).to_lower()
+    var scr: Script = node.get_script() as Script
+    if scr != null:
+        path += " " + String(scr.resource_path).to_lower()
+    for marker in ["/scene/ui/menu_ui.tscn", "/script/ui/menu_ui.gd", "/scene/ui/dialogue_ui.tscn", "/script/ui/dialogue_ui.gd", "/scene/ui/inventoryscreen.tscn", "/script/ui/inventory_screen.gd"]:
+        if path.contains(marker):
+            return true
+    return false
+
+
+func _has_interface_in_subtree(node: Node) -> bool:
+    # UI CanvasLayers may wrap the actual menu root in a generic named node.
+    var pending: Array[Node] = [node]
+    var searched: int = 0
+    while not pending.is_empty() and searched < 600:
+        var current: Node = pending.pop_back()
+        searched += 1
+        if _is_interface_node(current):
+            return true
+        # Nested CanvasLayers set their own order separately.
+        for child in current.get_children():
+            if child is CanvasLayer:
+                continue
+            pending.append(child)
+    return false
+
+
+func _protect_ui_layer(node: Node) -> void:
+    if not keep_interface_above_effects or Engine.is_editor_hint():
+        return
+    if not is_instance_valid(node) or not node is CanvasLayer or node == self:
+        return
+    var ui_layer: CanvasLayer = node as CanvasLayer
+    if ui_layer.get_viewport() != get_viewport():
+        return
+    if not _has_interface_in_subtree(ui_layer):
+        return
+    if ui_layer.layer <= layer:
+        ui_layer.layer = layer + 1
+
+
+func _on_tree_node_added(node: Node) -> void:
+    if node is CanvasLayer and not Engine.is_editor_hint():
+        call_deferred("_protect_ui_layer", node)
+
+
+func _refresh_existing_ui_layers() -> void:
+    if not is_inside_tree() or Engine.is_editor_hint():
+        return
+    var pending: Array[Node] = [get_tree().root]
+    while not pending.is_empty():
+        var node: Node = pending.pop_back()
+        if node is CanvasLayer:
+            _protect_ui_layer(node)
+        for child in node.get_children():
+            pending.append(child)
