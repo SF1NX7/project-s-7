@@ -72,3 +72,17 @@ enum AIStyle { AGGRESSIVE, DEFENSIVE, PASSIVE, RANGED, SUPPORT }
 
 func get_movement() -> int:
 	return maxi(0, base_movement + movement_modifier)
+
+
+@export_group("Audio - Voice")
+@export var audio_attack_voice: SoundCue
+@export var audio_cast_voice: SoundCue
+@export var audio_hit_voice: SoundCue
+@export var audio_death_voice: SoundCue
+
+@export_group("Audio - Movement")
+@export var audio_footstep: SoundCue
+
+@export_group("Audio - Weapon")
+@export var audio_weapon_swing: SoundCue
+@export var audio_weapon_impact: SoundCue

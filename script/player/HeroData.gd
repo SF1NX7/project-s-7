@@ -45,3 +45,22 @@ var allowed_profs_mask: int = 0
 
 @export_group("Magic")
 @export var magic_tree: HeroMagicTree
+
+
+@export_group("Audio - Voice")
+@export var audio_attack_voice: SoundCue
+@export var audio_cast_voice: SoundCue
+@export var audio_hit_voice: SoundCue
+@export var audio_death_voice: SoundCue
+
+@export_group("Audio - Movement")
+@export var audio_footstep: SoundCue
+
+@export_group("Audio - Unarmed Fallback")
+## Only used if the equipped weapon has no swing/impact cue.
+@export var audio_default_swing: SoundCue
+@export var audio_default_impact: SoundCue
+
+@export_group("Audio - Weapon Card Fallback")
+## For direct BattleMap testing when EquipScreen was never created.
+@export var audio_weapon_card: ItemData

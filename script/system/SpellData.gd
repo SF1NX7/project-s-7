@@ -98,3 +98,11 @@ func get_heal_roll(rng: RandomNumberGenerator) -> int:
 	if heal_max <= heal_min:
 		return max(heal_min, 0)
 	return rng.randi_range(max(heal_min, 0), max(heal_max, 0))
+
+
+
+@export_group("Audio - Spell")
+@export var audio_cast: SoundCue
+@export var audio_projectile: SoundCue
+@export var audio_impact: SoundCue
+@export var audio_explosion: SoundCue

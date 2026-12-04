@@ -48,3 +48,10 @@ var required_profs_mask: int = 0
 
 @export_group("Bonuses (optional)")
 @export var bonuses: StatsBonus = StatsBonus.new()
+
+
+@export_group("Audio - Weapon")
+## Used when this ItemData is equipped in the WEAPON slot.
+@export var audio_weapon_swing: SoundCue
+@export var audio_weapon_impact: SoundCue
+@export var audio_weapon_critical: SoundCue

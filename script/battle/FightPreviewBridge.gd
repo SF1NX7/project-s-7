@@ -385,6 +385,10 @@ func _show_one_preview(entry: Dictionary) -> void:
 		await _show_message(output, announcement, tree, announcement_seconds)
 		# Эмоция Attack начинается вместе с анимацией самого удара.
 		_set_portrait_emotion(portraits, &"trigger_attack", not attacking_enemy)
+		var source_unit: Node2D = _audio_attack_unit(entry, attacking_enemy)
+		var victim_unit: Node2D = _audio_target_unit(entry, attacking_enemy)
+		_audio_from_card(source_unit, "audio_attack_voice")
+		_audio_weapon(source_unit, "audio_weapon_swing", "audio_default_swing")
 		await _play_attack(attacker_sprite, tree)
 		_set_portrait_emotion(portraits, &"trigger_idle", not attacking_enemy)
 		if bool(action.get("dodged", false)):
@@ -393,6 +397,8 @@ func _show_one_preview(entry: Dictionary) -> void:
 		else:
 			# Реакция Hit не вызывается при уклонении.
 			_set_portrait_emotion(portraits, &"trigger_hit", attacking_enemy)
+			_audio_weapon(source_unit, "audio_weapon_critical" if bool(action.get("critical", false)) else "audio_weapon_impact", "audio_default_impact")
+			_audio_from_card(victim_unit, "audio_hit_voice")
 			_play_hit(target_sprite, tree)
 			# Анимируем только визуальное HP жертвы по готовому damage.
 			# Применение настоящего HP остаётся в commit_pending_exchange().
@@ -407,6 +413,7 @@ func _show_one_preview(entry: Dictionary) -> void:
 			if not bool(action.get("defeated", false)):
 				_set_portrait_emotion(portraits, &"trigger_idle", attacking_enemy)
 		if bool(action.get("defeated", false)):
+			_audio_from_card(victim_unit, "audio_death_voice")
 			_set_portrait_emotion(portraits, &"trigger_defeat", attacking_enemy)
 			_set_portrait_emotion(portraits, &"trigger_victory", not attacking_enemy)
 			# Enemy is the victim when the attacking side is a hero (also on counterattacks).
@@ -580,6 +587,62 @@ func _show_one_heal_preview(entry: Dictionary) -> void:
 
 
 ## Один способ чтения карточек для героев, врагов и будущих боссов.
+## Card-based audio. No sound logic is stored in character scenes.
+func _audio_play(cue: SoundCue) -> void:
+	if cue == null:
+		return
+	var service: Node = get_node_or_null("/root/Sound_Manager")
+	if service != null and service.has_method("play_cue"):
+		service.call("play_cue", cue)
+
+
+func _audio_from_card(unit: Node2D, property_name: String) -> void:
+	var card: Resource = _unit_visual_data(unit)
+	if card != null and _has_property(card, property_name):
+		_audio_play(card.get(property_name) as SoundCue)
+
+
+func _audio_weapon(unit: Node2D, property_name: String, fallback_name: String) -> void:
+	if not is_instance_valid(unit):
+		return
+	var card: Resource = _unit_visual_data(unit)
+	if unit.is_in_group(&"battle_enemies"):
+		var enemy_property: String = property_name
+		if property_name == "audio_weapon_critical":
+			enemy_property = "audio_weapon_impact"
+		_audio_from_card(unit, enemy_property)
+		return
+	var service: Node = get_node_or_null("/root/Sound_Manager")
+	var weapon: ItemData = null
+	if service != null and service.has_method("get_weapon") and card is HeroData:
+		weapon = service.call("get_weapon", (card as HeroData).hero_name) as ItemData
+	if weapon == null and card is HeroData:
+		weapon = (card as HeroData).audio_weapon_card
+	if weapon != null and _has_property(weapon, property_name):
+		var weapon_cue: SoundCue = weapon.get(property_name) as SoundCue
+		if weapon_cue != null:
+			_audio_play(weapon_cue)
+			return
+	if card != null and _has_property(card, fallback_name):
+		_audio_play(card.get(fallback_name) as SoundCue)
+
+
+func _audio_attack_unit(entry: Dictionary, attacking_enemy: bool) -> Node2D:
+	var first: Node2D = entry.get("attacker") as Node2D
+	var second: Node2D = entry.get("target") as Node2D
+	if is_instance_valid(first) and first.is_in_group(&"battle_enemies") == attacking_enemy:
+		return first
+	return second
+
+
+func _audio_target_unit(entry: Dictionary, attacking_enemy: bool) -> Node2D:
+	var first: Node2D = entry.get("attacker") as Node2D
+	var second: Node2D = entry.get("target") as Node2D
+	if is_instance_valid(first) and first.is_in_group(&"battle_enemies") == attacking_enemy:
+		return second
+	return first
+
+
 func _unit_visual_data(unit: Node2D) -> Resource:
 	if not is_instance_valid(unit):
 		return null
@@ -1013,6 +1076,8 @@ func present_magic(caster: Node2D, spell: SpellData, result: Dictionary) -> void
 			await _magic_slide(anchor, home, spell.target_slide_duration)
 		if not cast_started:
 			_set_portrait_emotion(panel, &"trigger_attack", true)
+			_audio_from_card(caster, "audio_cast_voice")
+			_audio_play(spell.audio_cast)
 			await _magic_cast_to_release(hero, panel, tree)
 			# The real MP change is deferred until commit_pending_magic().
 			# Display the ALREADY planned amount as soon as the spell is released.
@@ -1025,7 +1090,9 @@ func present_magic(caster: Node2D, spell: SpellData, result: Dictionary) -> void
 		# independently calculated damage and defeat animations.
 		var play_primary: bool = (not spell.play_main_effect_once) or (not primary_effect_played)
 		if play_primary:
+			_audio_play(spell.audio_projectile)
 			await visual.play_spell(spell, cast_point, hit_point)
+			_audio_play(spell.audio_explosion)
 			primary_effect_played = true
 			if spell.has_lingering_effect:
 				await visual.start_lingering(spell, hit_point)
@@ -1037,11 +1104,14 @@ func present_magic(caster: Node2D, spell: SpellData, result: Dictionary) -> void
 			await _show_message(output, _battle_text(battle_text_rules.magic_dodge, {"target": victim}), tree, result_hold_seconds)
 		else:
 			_set_portrait_emotion(panel, &"trigger_hit", false)
+			_audio_play(spell.audio_impact)
+			_audio_from_card(target, "audio_hit_voice")
 			await _play_hit(enemy, tree)
 			if panel != null and panel.has_method("animate_damage"):
 				await panel.call("animate_damage", false, int(action.get("damage", 0)))
 			await _show_message(output, _battle_text(battle_text_rules.magic_damage, {"target": victim, "damage": int(action.get("damage", 0))}), tree, result_hold_seconds)
 		if bool(action.get("defeated", false)):
+			_audio_from_card(target, "audio_death_voice")
 			_set_portrait_emotion(panel, &"trigger_defeat", false)
 			if is_instance_valid(_combat) and _combat.has_method("play_enemy_pixel_death"):
 				await _combat.call("play_enemy_pixel_death", enemy, true)
