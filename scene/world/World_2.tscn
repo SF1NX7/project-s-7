@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" uid="uid://bytoegbb3ende" path="res://scene/battle/BattleTrigger.tscn" id="17_5tkp4"]
 [ext_resource type="Resource" uid="uid://d1xplibyccict" path="res://data/pre_battle_dialogues/example_storyboard_intro.tres" id="18_xo6f8"]
 [ext_resource type="Texture2D" uid="uid://cm83cdgj7mvry" path="res://art/Tiles/Other/Clouds2.png" id="20_rdyk4"]
+[ext_resource type="PackedScene" path="res://scene/audio/SceneMusic.tscn" id="21_t5v5v"]
+[ext_resource type="AudioStream" uid="uid://blxvhhiyej0d4" path="res://audio/BG_1.ogg" id="22_t5v5v"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k387j"]
 texture = ExtResource("2_7xd1l")
@@ -1974,3 +1976,8 @@ pre_battle_dialogue = ExtResource("18_xo6f8")
 visible = false
 position = Vector2(-188, 48.5)
 shape = SubResource("RectangleShape2D_rdyk4")
+
+[node name="SceneMusic" parent="." unique_id=579933436 instance=ExtResource("21_t5v5v")]
+music = ExtResource("22_t5v5v")
+volume_db = -2.0
+fade_seconds = 1.25

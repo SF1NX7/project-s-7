@@ -27,6 +27,8 @@
 [ext_resource type="PackedScene" uid="uid://d4n0sh34pluna" path="res://scene/ui/InspectHotspot.tscn" id="26_65i5v"]
 [ext_resource type="PackedScene" uid="uid://cgbnfh2rqqyjw" path="res://scene/world/SaveShrine.tscn" id="27_bev6x"]
 [ext_resource type="PackedScene" uid="uid://d22ucplxlxvs" path="res://scene/ui/PartyHpHotspot.tscn" id="27_t8ryi"]
+[ext_resource type="PackedScene" path="res://scene/audio/SceneMusic.tscn" id="28_6pr5i"]
+[ext_resource type="AudioStream" uid="uid://blxvhhiyej0d4" path="res://audio/BG_1.ogg" id="29_e7drw"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bev6x"]
 texture = ExtResource("2_kuyyy")
@@ -987,3 +989,7 @@ message_lines = Array[String](["Всего лишь старый колодец"
 [node name="InteractHPivent" parent="." unique_id=254619 instance=ExtResource("27_t8ryi")]
 position = Vector2(-272, -144)
 message_lines = Array[String](["Вы касаетесь куста... И чувствуете жжение", "Вы теряете 3 ед. здоровья"])
+
+[node name="SceneMusic" parent="." unique_id=85715201 instance=ExtResource("28_6pr5i")]
+music = ExtResource("29_e7drw")
+volume_db = 3.0

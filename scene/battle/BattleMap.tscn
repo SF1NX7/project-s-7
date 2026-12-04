@@ -21,6 +21,8 @@
 [ext_resource type="Script" uid="uid://tvlhjpn80om3" path="res://script/battle/BattleCombat.gd" id="18_8l6eh"]
 [ext_resource type="Script" uid="uid://bjfcbyspncr7a" path="res://script/battle/CombatRules.gd" id="19_ry66a"]
 [ext_resource type="Script" uid="uid://g2j1a07bpb1w" path="res://script/battle/FightPreviewBridge.gd" id="20_ry66a"]
+[ext_resource type="PackedScene" path="res://scene/audio/SceneMusic.tscn" id="22_gg0e3"]
+[ext_resource type="AudioStream" uid="uid://qjittpgmvcdo" path="res://audio/Dust_theme.ogg" id="23_sa860"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_inp5g"]
 texture = ExtResource("1_323eo")
@@ -1465,6 +1467,10 @@ return_after_victory = false
 script = ExtResource("20_ry66a")
 typewriter_chars_per_second = 50.0
 fade_out_seconds = 0.4
+
+[node name="SceneMusic" parent="." unique_id=791576557 instance=ExtResource("22_gg0e3")]
+music = ExtResource("23_sa860")
+volume_db = -16.5
 
 [editable path="Spawns"]
 [editable path="EnemySpawns"]
