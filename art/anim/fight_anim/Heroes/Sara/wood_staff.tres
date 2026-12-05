@@ -1,0 +1,58 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://ddq6m8o1bivhw"]
+
+[ext_resource type="Texture2D" uid="uid://bnt82caiwhtcu" path="res://art/anim/fight_anim/Heroes/Sara/wood_staff.png" id="1_5ufwi"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q3qhf"]
+atlas = ExtResource("1_5ufwi")
+region = Rect2(0, 0, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2u6wf"]
+atlas = ExtResource("1_5ufwi")
+region = Rect2(160, 0, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jendv"]
+atlas = ExtResource("1_5ufwi")
+region = Rect2(320, 0, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8naif"]
+atlas = ExtResource("1_5ufwi")
+region = Rect2(480, 0, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bp46e"]
+atlas = ExtResource("1_5ufwi")
+region = Rect2(0, 160, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ktokh"]
+atlas = ExtResource("1_5ufwi")
+region = Rect2(160, 160, 160, 160)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q3qhf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2u6wf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jendv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8naif")
+}],
+"loop": 1,
+"name": &"attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bp46e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ktokh")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]

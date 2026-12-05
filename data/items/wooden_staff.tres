@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cj4f6bdaqcicc"]
+
+[ext_resource type="Script" uid="uid://t1mc6m4ghibm" path="res://script/system/ItemData.gd" id="1_cpk3y"]
+[ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="1_hxyp2"]
+[ext_resource type="Texture2D" uid="uid://b8ciqwwtvh7a6" path="res://art/items/Weapon/staff/WoosStaff_icon.png" id="2_gsnah"]
+[ext_resource type="Texture2D" uid="uid://dneb7rck6gde8" path="res://art/items/Weapon/staff/WoosStaff_prew.png" id="3_6aegx"]
+
+[sub_resource type="Resource" id="Resource_ayrty"]
+script = ExtResource("1_hxyp2")
+attack = 1
+magic = 2
+metadata/_custom_type_script = "uid://crdx2krqtdpx"
+
+[resource]
+script = ExtResource("1_cpk3y")
+icon = ExtResource("2_gsnah")
+preview = ExtResource("3_6aegx")
+title = "Деревянный посох"
+description = "Ученический посох для занятий магией"
+item_class = 0
+equip_slot = 4
+required_profs_mask = 16
+bonuses = SubResource("Resource_ayrty")
+metadata/_custom_type_script = "uid://t1mc6m4ghibm"

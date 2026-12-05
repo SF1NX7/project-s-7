@@ -1,6 +1,6 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://dysf4d70bf0sj"]
 
-[ext_resource type="Texture2D" uid="uid://biwvl4kka1106" path="res://art/anim/fight_anim/Heroes/Sara/SaraFightSprite.png" id="1_2xvya"]
+[ext_resource type="Texture2D" uid="uid://cbjoajw4eqx0u" path="res://art/anim/fight_anim/Heroes/Sara/SaraFightSprite_0.png" id="1_2xvya"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dacgq"]
 atlas = ExtResource("1_2xvya")
@@ -45,7 +45,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_f21ve")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attack",
 "speed": 6.0
 }, {
@@ -53,7 +53,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1rt23")
 }],
-"loop": true,
+"loop": 1,
 "name": &"evasion",
 "speed": 5.0
 }, {
@@ -64,7 +64,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_8ikq0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 3.0
 }]

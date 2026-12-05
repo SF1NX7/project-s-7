@@ -1928,7 +1928,7 @@ tile_set = SubResource("TileSet_gdht7")
 process_mode = 3
 interface_canvas_names = PackedStringArray("menu_ui", "DialogueUI")
 cloud_color = Color(1, 1, 1, 0.933)
-cloud_opacity = 0.45
+cloud_opacity = 0.63
 cloud_coverage = 0.14
 cloud_scale = 1.4
 cloud_softness = 0.4
@@ -1942,10 +1942,11 @@ cloud_random_strength = 0.05
 cloud_random_frequency = 0.19
 cloud_texture = ExtResource("20_rdyk4")
 cloud_texture_tiles = 1.0
-cloud_texture_alpha_cutoff = 0.52
+cloud_texture_alpha_cutoff = 0.5
 bird_count = 1
 bird_size = 28.0
 bird_speed = 66.0
+dust_enabled = false
 dust_count = 7
 
 [node name="Menu_ui" parent="." unique_id=211641837 instance=ExtResource("10_p22p5")]
