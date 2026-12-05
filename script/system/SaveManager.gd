@@ -238,9 +238,9 @@ func apply_loaded_data(data: Dictionary) -> void:
 	_apply_world_state_from_save(data)
 	_apply_player_position(data)
 	_apply_gold(data)
-	_apply_party_status(data)
 	_apply_inventory_items(data)
 	_apply_equipment(data)
+	_apply_party_status(data)
 	_apply_game_state(data)
 
 
@@ -303,6 +303,8 @@ func _format_save_time(saved_time: int) -> String:
 func _clear_runtime_inventory_before_new_game() -> void:
 	var service: Node = _get_inventory_service()
 	if service != null:
+		if service.has_method("clear_equipped_weapons"):
+			service.call("clear_equipped_weapons")
 		if "_queued_items" in service:
 			service._queued_items.clear()
 		if "_queued_gold" in service:
@@ -423,10 +425,6 @@ func _collect_party_status() -> Array[Dictionary]:
 		var hp: int = int(hero.hp_current)
 		var mp: int = int(hero.mp_current)
 
-		# Current project convention:
-		# 0 can mean "not initialized", so save it as full instead of dead/empty.
-		if hp <= 0 and max_hp > 0:
-			hp = max_hp
 		if mp < 0:
 			mp = 0
 		if max_mp > 0 and mp > max_mp:
@@ -514,17 +512,13 @@ func _find_node_with_party(root: Node) -> Node:
 func _get_hero_max_hp(hero: HeroData) -> int:
 	if hero == null:
 		return 0
-	if hero.base_stats == null:
-		return 0
-	return int(hero.base_stats.hp)
+	return maxi(0, hero.get_total_stats().hp)
 
 
 func _get_hero_max_mp(hero: HeroData) -> int:
 	if hero == null:
 		return 0
-	if hero.base_stats == null:
-		return 0
-	return int(hero.base_stats.mp)
+	return maxi(0, hero.get_total_stats().mp)
 
 
 func _refresh_status_screens() -> void:
@@ -602,6 +596,7 @@ func _apply_equipment(data: Dictionary) -> void:
 
 	var arr: Array = data["equipment"] as Array
 
+	equip.set("restoring_equipment", true)
 	_clear_equipment(equip)
 
 	for entry_value in arr:
@@ -634,6 +629,8 @@ func _apply_equipment(data: Dictionary) -> void:
 			eq[hero_idx] = slots
 			equip._equipped = eq
 
+	equip.set("restoring_equipment", false)
+
 	if equip.has_method("_refresh_stats_panel"):
 		equip.call("_refresh_stats_panel")
 	elif equip.has_method("_refresh"):
@@ -655,7 +652,7 @@ func _clear_equipment(equip: Node) -> void:
 
 	# Refresh visible slots if method exists.
 	if equip.has_method("set_equipped_item"):
-		for hero_idx in range(0, 8):
+		for hero_idx in range(equip.party.heroes.size() if equip.party != null else 0):
 			for slot_int in [1, 2, 3, 4, 5]:
 				equip.call("set_equipped_item", hero_idx, slot_int, null)
 
@@ -676,6 +673,7 @@ func _restore_equipment_retry_loop(data: Dictionary, attempt: int) -> void:
 	var equip: Node = _find_equip_screen()
 	if equip != null:
 		_apply_equipment(data)
+		_apply_party_status(data)
 		return
 
 	await get_tree().process_frame

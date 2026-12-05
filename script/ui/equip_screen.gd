@@ -31,11 +31,13 @@ var _slot_pos: SlotPos = SlotPos.CLOTHES_HEAD
 var _last_clothes: SlotPos = SlotPos.CLOTHES_HEAD
 
 var _equipped := {} # Dictionary[int, Dictionary[int, ItemData]]
+var restoring_equipment: bool = false
 
 
 func _ready() -> void:
 	visible = false
 	set_process_unhandled_input(false)
+	_restore_equipment_state()
 	_collect_nodes()
 	_set_focus(EquipFocus.PARTY)
 	_select_hero(0)
@@ -71,12 +73,35 @@ func set_equipped_item(hero_idx: int, slot: ItemData.EquipSlot, item: ItemData) 
 	else:
 		_equipped[hero_idx][int(slot)] = item
 
+	var hero: HeroData = _get_hero_data(hero_idx)
+	var service: Node = get_node_or_null("/root/Inventory_Service")
+	if hero != null and service != null and service.has_method("set_equipped_item"):
+		service.call("set_equipped_item", hero.hero_name, int(slot), item)
+	if hero != null and not restoring_equipment:
+		var total: StatsBonus = hero.get_total_stats()
+		# Raising a maximum never heals. Lowering it caps the remaining points.
+		hero.hp_current = clampi(hero.hp_current, 0, maxi(0, total.hp))
+		hero.mp_current = clampi(hero.mp_current, 0, maxi(0, total.mp))
+
 	# Only update visible slot icons for the currently selected hero.
 	# Otherwise restoring equipment for hero 2 can overwrite hero 1's visible icons.
 	if hero_idx == _hero_idx:
 		_apply_slot_visual(slot, item)
 
 	_update_stats()
+
+
+func _restore_equipment_state() -> void:
+	var service: Node = get_node_or_null("/root/Inventory_Service")
+	if party == null or service == null or not service.has_method("get_equipped_items"):
+		return
+	for i in range(party.heroes.size()):
+		var hero: HeroData = party.heroes[i]
+		if hero == null:
+			continue
+		_equipped[i] = service.call("get_equipped_items", hero.hero_name)
+		if not bool(service.call("has_equipped_weapon_state", hero.hero_name)):
+			service.call("set_equipped_weapon", hero.hero_name, null)
 
 
 func _get_equipped_item(hero_idx: int, slot: ItemData.EquipSlot) -> ItemData:

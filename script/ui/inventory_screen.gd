@@ -989,22 +989,20 @@ func _search_party_recursive(root: Node) -> PartyData:
 
 
 func _get_hero_max_hp(hero: HeroData) -> int:
-	if hero == null or hero.base_stats == null:
+	if hero == null:
 		return 0
-	return max(0, int(hero.base_stats.hp))
+	return maxi(0, hero.get_total_stats().hp)
 
 
 func _get_hero_max_mp(hero: HeroData) -> int:
-	if hero == null or hero.base_stats == null:
+	if hero == null:
 		return 0
-	return max(0, int(hero.base_stats.mp))
+	return maxi(0, hero.get_total_stats().mp)
 
 
 func _get_hero_current_hp(hero: HeroData) -> int:
 	var max_hp: int = _get_hero_max_hp(hero)
 	var cur: int = int(hero.hp_current)
-	if cur <= 0 and max_hp > 0:
-		cur = max_hp
 	return clampi(cur, 0, max_hp)
 
 
@@ -1013,8 +1011,6 @@ func _get_hero_current_mp(hero: HeroData) -> int:
 	var cur: int = int(hero.mp_current)
 	if cur < 0:
 		cur = 0
-	if cur == 0 and max_mp > 0:
-		cur = max_mp
 	return clampi(cur, 0, max_mp)
 
 

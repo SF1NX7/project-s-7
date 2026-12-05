@@ -14,7 +14,7 @@
 script = ExtResource("1_wh0gk")
 hp = 10
 mp = 5
-attack = 15
+attack = 3
 defense = 3
 speed = 2
 luck = 8

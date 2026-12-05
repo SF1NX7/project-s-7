@@ -1471,6 +1471,7 @@ fade_out_seconds = 0.4
 [node name="SceneMusic" parent="." unique_id=791576557 instance=ExtResource("22_gg0e3")]
 music = ExtResource("23_sa860")
 volume_db = -16.5
+fade_seconds = 1.5
 
 [editable path="Spawns"]
 [editable path="EnemySpawns"]

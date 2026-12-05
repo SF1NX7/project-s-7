@@ -182,11 +182,9 @@ func _fill_hero(hero: HeroData, unit: Node2D, panel: Control) -> void:
 		panel.set("character_name", String(unit.name) if is_instance_valid(unit) else "")
 		panel.call("set_stats", 0, 1, 0, 0)
 		return
-	var hp_max: int = 1
-	var mp_max: int = 0
-	if hero.base_stats != null:
-		hp_max = maxi(1, int(hero.base_stats.hp))
-		mp_max = maxi(0, int(hero.base_stats.mp))
+	var stats: StatsBonus = hero.get_total_stats()
+	var hp_max: int = maxi(1, stats.hp)
+	var mp_max: int = maxi(0, stats.mp)
 	var hero_level: int = maxi(1, int(hero.get("level")))
 	panel.set("character_name", hero.hero_name)
 	panel.set("character_level", hero_level)

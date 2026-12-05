@@ -632,7 +632,7 @@ func get_max_hp(unit: Node2D) -> int:
 		return maxi(0, _resource_int(data, "max_hp"))
 	var hero: Resource = _hero_data(unit)
 	if hero != null:
-		var stats: Resource = hero.get("base_stats") as Resource
+		var stats: Resource = hero.call("get_total_stats") as Resource
 		return maxi(0, _resource_int(stats, "hp"))
 	return 0
 
@@ -659,7 +659,7 @@ func get_max_mp(unit: Node2D) -> int:
 		return maxi(0, _resource_int(data, "max_mp"))
 	var hero: Resource = _hero_data(unit)
 	if hero != null:
-		var stats: Resource = hero.get("base_stats") as Resource
+		var stats: Resource = hero.call("get_total_stats") as Resource
 		return maxi(0, _resource_int(stats, "mp"))
 	return 0
 
@@ -754,7 +754,7 @@ func _stat(unit: Node2D, key: String) -> int:
 	var hero: Resource = _hero_data(unit)
 	if hero == null:
 		return 0
-	return _resource_int(hero.get("base_stats") as Resource, key)
+	return _resource_int(hero.call("get_total_stats") as Resource, key)
 
 func _hero_data(unit: Node2D) -> Resource:
 	if _turn == null:

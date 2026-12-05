@@ -193,9 +193,7 @@ func _apply_hp_delta_to_hero(hero: HeroData, index: int) -> void:
 func _get_hero_max_hp(hero: HeroData) -> int:
 	if hero == null:
 		return 0
-	if hero.base_stats == null:
-		return 0
-	return int(hero.base_stats.hp)
+	return maxi(0, hero.get_total_stats().hp)
 
 
 func _refresh_status_screens() -> void:

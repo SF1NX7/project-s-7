@@ -1,3 +1,58 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://co13cm84moixe"]
 
+[ext_resource type="Texture2D" uid="uid://4solqy07yve4" path="res://art/anim/fight_anim/Heroes/Max/wood_sword.png" id="1_pqi7l"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fet4a"]
+atlas = ExtResource("1_pqi7l")
+region = Rect2(0, 0, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6mdk8"]
+atlas = ExtResource("1_pqi7l")
+region = Rect2(160, 0, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kn7qb"]
+atlas = ExtResource("1_pqi7l")
+region = Rect2(320, 0, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_71sqs"]
+atlas = ExtResource("1_pqi7l")
+region = Rect2(480, 0, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ymnk3"]
+atlas = ExtResource("1_pqi7l")
+region = Rect2(0, 160, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d0jhq"]
+atlas = ExtResource("1_pqi7l")
+region = Rect2(160, 160, 160, 160)
+
 [resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fet4a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6mdk8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kn7qb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_71sqs")
+}],
+"loop": true,
+"name": &"attack",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ymnk3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d0jhq")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 3.0
+}]

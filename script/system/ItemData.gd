@@ -11,6 +11,11 @@ class_name ItemData
 @export var preview: Texture2D
 @export var pickup_color: Color = Color(0.615, 0.299, 0.373, 1.0)
 
+@export_group("Battle Animations")
+## Weapon overlay frames. Use idle and attack matching the hero frame order.
+## Keep transparent padding aligned with the hero frames.
+@export var battle_sprite_frames: SpriteFrames
+
 @export_group("Text")
 @export var title: String = ""
 @export_multiline var description: String = ""

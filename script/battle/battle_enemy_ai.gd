@@ -264,7 +264,7 @@ func _hero_health_ratio(hero: Node2D) -> float:
 	for data in party.heroes:
 		if data == null or data.hero_name != hero.name:
 			continue
-		var stats: Resource = data.get("base_stats") as Resource
+		var stats: Resource = data.call("get_total_stats") as Resource
 		if stats == null:
 			return 1.0
 		var raw_max_hp: Variant = stats.get("hp")
@@ -285,7 +285,7 @@ func _hero_threat(hero: Node2D) -> float:
 	for data in party.heroes:
 		if data == null or data.hero_name != hero.name:
 			continue
-		var stats: Resource = data.get("base_stats") as Resource
+		var stats: Resource = data.call("get_total_stats") as Resource
 		if stats == null:
 			return 0.0
 		var value: float = 0.0

@@ -612,12 +612,7 @@ func _audio_weapon(unit: Node2D, property_name: String, fallback_name: String) -
 			enemy_property = "audio_weapon_impact"
 		_audio_from_card(unit, enemy_property)
 		return
-	var service: Node = get_node_or_null("/root/Sound_Manager")
-	var weapon: ItemData = null
-	if service != null and service.has_method("get_weapon") and card is HeroData:
-		weapon = service.call("get_weapon", (card as HeroData).hero_name) as ItemData
-	if weapon == null and card is HeroData:
-		weapon = (card as HeroData).audio_weapon_card
+	var weapon: ItemData = _equipped_weapon_for_unit(unit)
 	if weapon != null and _has_property(weapon, property_name):
 		var weapon_cue: SoundCue = weapon.get(property_name) as SoundCue
 		if weapon_cue != null:
@@ -625,6 +620,33 @@ func _audio_weapon(unit: Node2D, property_name: String, fallback_name: String) -
 			return
 	if card != null and _has_property(card, fallback_name):
 		_audio_play(card.get(fallback_name) as SoundCue)
+
+
+func _equipped_weapon_for_unit(unit: Node2D) -> ItemData:
+	if not is_instance_valid(unit) or unit.is_in_group(&"battle_enemies"):
+		return null
+	var hero: HeroData = _unit_visual_data(unit) as HeroData
+	if hero == null:
+		return null
+	var service: Node = get_node_or_null("/root/Inventory_Service")
+	if service != null and service.has_method("has_equipped_weapon_state"):
+		if bool(service.call("has_equipped_weapon_state", hero.hero_name)):
+			return service.call("get_equipped_weapon", hero.hero_name) as ItemData
+	# Explicit existing fallback for starting BattleMap directly without world UI.
+	return hero.audio_weapon_card
+
+
+func _configure_weapon_overlay(sprite: AnimatedSprite2D, unit: Node2D) -> void:
+	if sprite == null:
+		return
+	var layer: Node = sprite.get_node_or_null("EquippedWeapon")
+	var weapon: ItemData = _equipped_weapon_for_unit(unit)
+	if layer == null and weapon != null and weapon.battle_sprite_frames != null:
+		layer = preload("res://script/battle/weapon_overlay.gd").new()
+		layer.name = "EquippedWeapon"
+		sprite.add_child(layer)
+	if layer != null:
+		layer.call("setup", sprite, weapon.battle_sprite_frames if weapon != null else null)
 
 
 func _audio_attack_unit(entry: Dictionary, attacking_enemy: bool) -> Node2D:
@@ -679,12 +701,14 @@ func _configure_exchange_sprites(hero: AnimatedSprite2D, enemy: AnimatedSprite2D
 			continue
 		var sprite: AnimatedSprite2D = enemy if unit.is_in_group(&"battle_enemies") else hero
 		_apply_card_battle_frames(sprite, unit)
+		_configure_weapon_overlay(sprite, unit)
 
 
 ## Общие боевые кадры имеют приоритет также при лечении.
 ## Если карточка пока не настроена, оставляем прежний fallback.
 func _configure_heal_sprite(sprite: AnimatedSprite2D, unit: Node2D, max_frames: SpriteFrames, goblin_frames: SpriteFrames) -> void:
 	if _apply_card_battle_frames(sprite, unit):
+		_configure_weapon_overlay(sprite, unit)
 		return
 	if unit.name == "Sara":
 		sprite.sprite_frames = preload("res://scene/characters/sara_walk.tres")
@@ -700,6 +724,7 @@ func _configure_heal_sprite(sprite: AnimatedSprite2D, unit: Node2D, max_frames: 
 		sprite.animation = &"idle"
 	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(sprite.animation):
 		sprite.play(sprite.animation)
+	_configure_weapon_overlay(sprite, unit)
 
 
 func _configure_heal_panel_side(panel: Node, left_side: bool, unit: Node2D) -> void:

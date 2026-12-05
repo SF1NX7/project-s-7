@@ -208,33 +208,10 @@ func _item_bonus(item: Resource) -> StatsBonus:
 
 
 func _get_equipment_bonus(hero_idx: int) -> StatsBonus:
-	# Sums bonuses from items equipped in EquipScreen._equipped[hero_idx]
-	var out: StatsBonus = StatsBonus.new()
-
-	var root: Node = get_tree().current_scene
-	if root == null:
-		return out
-
-	# Find EquipScreen by name (as in your menu scene)
-	var equip_screen: Node = root.find_child("EquipScreen", true, false)
-	if equip_screen == null:
-		return out
-
-	if not ("_equipped" in equip_screen):
-		return out
-
-	var eq: Dictionary = equip_screen._equipped
-	if not eq.has(hero_idx):
-		return out
-
-	var slots: Dictionary = eq[hero_idx]
-	for k in slots.keys():
-		var item = slots[k]
-		if item == null:
-			continue
-		out = _sum_stats(out, _item_bonus(item))
-
-	return out
+	if party == null or hero_idx < 0 or hero_idx >= party.heroes.size():
+		return StatsBonus.new()
+	var hero: HeroData = party.heroes[hero_idx]
+	return hero.get_equipment_bonuses() if hero != null else StatsBonus.new()
 
 
 func _fmt_bonus(v: int) -> String:

@@ -26,6 +26,45 @@ var _queued_gold: int = 0
 var gold: int = 0
 
 
+# Equipment belongs to the session, not to a disposable menu scene.
+var _equipment_by_hero: Dictionary = {}
+
+func set_equipped_item(hero_name: String, slot: int, item: ItemData) -> void:
+	if not _equipment_by_hero.has(hero_name):
+		_equipment_by_hero[hero_name] = {}
+	var slots: Dictionary = _equipment_by_hero[hero_name]
+	if item == null:
+		slots.erase(slot)
+	else:
+		slots[slot] = item
+
+func get_equipped_items(hero_name: String) -> Dictionary:
+	return (_equipment_by_hero.get(hero_name, {}) as Dictionary).duplicate()
+
+func get_equipment_bonuses(hero_name: String) -> StatsBonus:
+	var total := StatsBonus.new()
+	for item: ItemData in get_equipped_items(hero_name).values():
+		if item != null and item.bonuses != null:
+			total = total.add(item.bonuses)
+	return total
+
+func clear_equipment() -> void:
+	_equipment_by_hero.clear()
+
+# Compatibility with weapon graphics/audio from the previous patch.
+func set_equipped_weapon(hero_name: String, weapon: ItemData) -> void:
+	set_equipped_item(hero_name, ItemData.EquipSlot.WEAPON, weapon)
+
+func has_equipped_weapon_state(hero_name: String) -> bool:
+	return _equipment_by_hero.has(hero_name)
+
+func get_equipped_weapon(hero_name: String) -> ItemData:
+	return get_equipped_items(hero_name).get(ItemData.EquipSlot.WEAPON) as ItemData
+
+func clear_equipped_weapons() -> void:
+	clear_equipment()
+
+
 func add_item(item: Resource) -> void:
 	if item == null:
 		return

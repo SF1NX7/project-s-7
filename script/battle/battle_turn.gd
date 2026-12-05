@@ -157,9 +157,7 @@ func _start_first_turn() -> void:
 			continue
 		for hero in party.heroes:
 			if hero != null and hero.hero_name == unit.name and int(hero.hp_current) > 0:
-				var speed: int = 0
-				if hero.base_stats != null:
-					speed = hero.base_stats.speed
+				var speed: int = hero.get_total_stats().speed
 				roster.append({"unit": unit, "hero": hero, "enemy": null, "speed": speed})
 				break
 	for child in _units.get_children():
@@ -1281,7 +1279,7 @@ func _update_indicator() -> void:
 	elif active_hero == null:
 		_label.text = "Ожидание хода"
 	else:
-		var speed: int = active_hero.base_stats.speed if active_hero.base_stats != null else 0
+		var speed: int = active_hero.get_total_stats().speed
 		_label.text = "Ход: %s  |  Speed: %d" % [active_hero.hero_name, speed]
 
 func _enemy_int(entry: Resource, keys: Array[String], fallback: int) -> int:

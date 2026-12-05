@@ -87,3 +87,17 @@ var allowed_profs_mask: int = 0
 @export_group("Audio - Weapon Card Fallback")
 ## For direct BattleMap testing when EquipScreen was never created.
 @export var audio_weapon_card: ItemData
+
+
+## Calculated totals: never write equipment bonuses into growth/base stats.
+func get_equipment_bonuses() -> StatsBonus:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree != null:
+		var service: Node = tree.root.get_node_or_null("Inventory_Service")
+		if service != null and service.has_method("get_equipment_bonuses"):
+			return service.call("get_equipment_bonuses", hero_name) as StatsBonus
+	return StatsBonus.new()
+
+func get_total_stats() -> StatsBonus:
+	var base: StatsBonus = base_stats if base_stats != null else StatsBonus.new()
+	return base.add(get_equipment_bonuses())
