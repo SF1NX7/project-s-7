@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" uid="uid://cte6klltpehq3" path="res://art/anim/menu_anim/inv_anim2.png" id="11_cj5sl"]
 [ext_resource type="Texture2D" uid="uid://cg0illldopiro" path="res://art/BG_magic.png" id="12_tgqol"]
 [ext_resource type="Script" uid="uid://ctmwo0ltvf4a3" path="res://script/ui/CrossMenuNameHint.gd" id="13_vuwoc"]
+[ext_resource type="Resource" uid="uid://qm5pxb7ykgn4" path="res://data/items/wooden_sword.tres" id="17_8iyg0"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_vuwoc"]
 texture = ExtResource("12_tgqol")
@@ -224,7 +225,7 @@ horizontal_alignment = 1
 [node name="InventoryScreen" parent="UiRoot" unique_id=596111100 instance=ExtResource("2_o0okg")]
 visible = false
 layout_mode = 1
-starting_items = Array[ExtResource("3_n48eu")]([ExtResource("4_2n1li")])
+starting_items = Array[ExtResource("3_n48eu")]([ExtResource("4_2n1li"), ExtResource("17_8iyg0")])
 
 [node name="EquipScreen" parent="UiRoot" unique_id=1821564016 instance=ExtResource("5_2n1li")]
 visible = false
