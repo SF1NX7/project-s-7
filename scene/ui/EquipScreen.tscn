@@ -19,6 +19,8 @@ modulate_color = Color(1, 1, 1, 0.91764706)
 
 [sub_resource type="Theme" id="Theme_tanvs"]
 
+[sub_resource type="Theme" id="Theme_geaij"]
+
 [node name="EquipScreen" type="Control" unique_id=1821564016]
 layout_mode = 3
 anchors_preset = 15
@@ -132,9 +134,8 @@ grow_vertical = 0
 [node name="SlotHead" type="TextureButton" parent="Background/EquipSlots" unique_id=1208165670]
 layout_mode = 0
 offset_left = 112.0
-offset_top = 16.0
 offset_right = 176.0
-offset_bottom = 80.0
+offset_bottom = 64.0
 action_mode = 0
 texture_normal = ExtResource("4_fijw3")
 ignore_texture_size = true
@@ -147,6 +148,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -16.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -156,9 +159,9 @@ stretch_mode = 5
 [node name="SlotArmor" type="TextureButton" parent="Background/EquipSlots" unique_id=55565088]
 layout_mode = 0
 offset_left = 112.0
-offset_top = 88.0
+offset_top = 80.0
 offset_right = 176.0
-offset_bottom = 152.0
+offset_bottom = 144.0
 texture_normal = ExtResource("4_fijw3")
 ignore_texture_size = true
 stretch_mode = 5
@@ -170,6 +173,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -8.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -178,9 +183,9 @@ stretch_mode = 5
 [node name="SlotBoots" type="TextureButton" parent="Background/EquipSlots" unique_id=910411164]
 layout_mode = 0
 offset_left = 112.0
-offset_top = 160.0
+offset_top = 168.0
 offset_right = 176.0
-offset_bottom = 224.0
+offset_bottom = 232.0
 texture_normal = ExtResource("4_fijw3")
 ignore_texture_size = true
 stretch_mode = 5
@@ -199,10 +204,10 @@ stretch_mode = 5
 
 [node name="SlotWeapon" type="TextureButton" parent="Background/EquipSlots" unique_id=1826904674]
 layout_mode = 0
-offset_left = 40.0
-offset_top = 64.0
-offset_right = 104.0
-offset_bottom = 128.0
+offset_left = 32.0
+offset_top = 56.0
+offset_right = 96.0
+offset_bottom = 120.0
 texture_normal = ExtResource("4_fijw3")
 ignore_texture_size = true
 stretch_mode = 5
@@ -217,14 +222,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = SubResource("Theme_geaij")
 stretch_mode = 5
 
 [node name="SlotRing" type="TextureButton" parent="Background/EquipSlots" unique_id=539212231]
 layout_mode = 0
-offset_left = 184.0
-offset_top = 64.0
-offset_right = 248.0
-offset_bottom = 128.0
+offset_left = 192.0
+offset_top = 56.0
+offset_right = 256.0
+offset_bottom = 120.0
 texture_normal = ExtResource("4_fijw3")
 ignore_texture_size = true
 stretch_mode = 5

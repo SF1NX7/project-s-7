@@ -14,7 +14,30 @@ class_name HeroData
 @export var portrait_defeat: Texture2D
 
 @export_group("Equipment Permissions")
-@export_flags("AXE","SWORD","MACE","BOW","STAFF","DAGGER","ROBE","LIGHT_ARMOR","HEAVY_ARMOR")
+## Existing flag bits are preserved for saved hero and item resources.
+## STAFF = two-handed staff; DAGGER = dual daggers.
+## FIST = equipped fist weapons; THROWING = throwing knives and axes.
+@export_flags(
+	"AXE:1",
+	"SWORD:2",
+	"MACE:4",
+	"BOW:8",
+	"STAFF:16",
+	"DAGGER:32",
+	"ROBE:64",
+	"LIGHT_ARMOR:128",
+	"HEAVY_ARMOR:256",
+	"SPEAR:512",
+	"CROSSBOW:1024",
+	"FIST:2048",
+	"HALBERD:4096",
+	"WAND:8192",
+	"MAGIC_ORB:16384",
+	"MAGIC_GLOVES:32768",
+	"WHIP:65536",
+	"FLAIL:131072",
+	"THROWING:262144"
+)
 var allowed_profs_mask: int = 0
 
 @export_group("Battle Animations")
