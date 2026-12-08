@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cj4f6bdaqcicc"]
 
 [ext_resource type="Script" uid="uid://t1mc6m4ghibm" path="res://script/system/ItemData.gd" id="1_cpk3y"]
+[ext_resource type="SpriteFrames" uid="uid://ddq6m8o1bivhw" path="res://art/anim/fight_anim/Heroes/Sara/wood_staff.tres" id="1_gsnah"]
 [ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="1_hxyp2"]
 [ext_resource type="Texture2D" uid="uid://b8ciqwwtvh7a6" path="res://art/items/Weapon/staff/WoosStaff_icon.png" id="2_gsnah"]
 [ext_resource type="Texture2D" uid="uid://dneb7rck6gde8" path="res://art/items/Weapon/staff/WoosStaff_prew.png" id="3_6aegx"]
@@ -13,8 +14,10 @@ metadata/_custom_type_script = "uid://crdx2krqtdpx"
 
 [resource]
 script = ExtResource("1_cpk3y")
+id = "wood_staff"
 icon = ExtResource("2_gsnah")
 preview = ExtResource("3_6aegx")
+battle_sprite_frames = ExtResource("1_gsnah")
 title = "Деревянный посох"
 description = "Ученический посох для занятий магией"
 item_class = 0

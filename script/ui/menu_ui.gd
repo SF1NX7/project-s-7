@@ -235,17 +235,44 @@ func _on_request_equip_pick(hero_idx: int, slot: ItemData.EquipSlot) -> void:
 	inventory_screen.visible = true
 
 	if inventory_screen.has_method("open_equip_selection"):
-		inventory_screen.call("open_equip_selection", slot, 0)
+		if equip_screen == null or not equip_screen.has_method("get_allowed_mask_for_hero"):
+			push_error("EquipScreen: permission lookup is unavailable.")
+			_on_equip_pick_canceled()
+			return
+		var allowed_mask: int = int(equip_screen.call("get_allowed_mask_for_hero", hero_idx))
+		inventory_screen.call("open_equip_selection", slot, allowed_mask)
 	else:
 		push_error("InventoryScreen: open_equip_selection() not found.")
 
 
 func _on_equip_item_selected(item: ItemData) -> void:
+	# Validate and commit the full exchange before changing either container.
+	var valid: bool = item != null and _pending_hero_idx >= 0
+	valid = valid and equip_screen != null and inventory_screen != null
+	if valid:
+		valid = equip_screen.has_method("can_equip_item") and bool(equip_screen.call(
+			"can_equip_item", _pending_hero_idx, _pending_slot, item))
+	if valid:
+		valid = inventory_screen.has_method("has_item_for_equipment") and bool(inventory_screen.call(
+			"has_item_for_equipment", item))
+
+	if not valid:
+		push_warning("MenuUI: equipment swap rejected (permission, slot or inventory).")
+		_on_equip_pick_canceled()
+		return
+
+	var previous: ItemData = equip_screen.call("get_equipped_item", _pending_hero_idx, _pending_slot) as ItemData
+	if not bool(inventory_screen.call("take_item_for_equipment", item)):
+		push_warning("MenuUI: equipment swap rejected (item not in inventory).")
+		_on_equip_pick_canceled()
+		return
+
+	# Preserve the previous item and publish the replacement to Inventory_Service.
+	equip_screen.call("set_equipped_item", _pending_hero_idx, _pending_slot, item)
+	if previous != null:
+		inventory_screen.call("add_item_to_inventory", previous)
+
 	inventory_screen.visible = false
-
-	if equip_screen and equip_screen.has_method("set_equipped_item"):
-		equip_screen.call("set_equipped_item", _pending_hero_idx, _pending_slot, item)
-
 	equip_screen.visible = true
 	_pending_hero_idx = -1
 	_pending_slot = ItemData.EquipSlot.NONE
@@ -259,6 +286,8 @@ func _on_equip_pick_canceled() -> void:
 
 
 func _on_request_unequip(hero_idx: int, slot: ItemData.EquipSlot, item: ItemData) -> void:
+	if item == null:
+		return
 	if inventory_screen and inventory_screen.has_method("add_item_to_inventory"):
 		inventory_screen.call("add_item_to_inventory", item)
 	else:

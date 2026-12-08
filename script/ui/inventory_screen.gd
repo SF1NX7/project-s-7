@@ -271,6 +271,18 @@ func add_item_to_inventory(item: ItemData) -> void:
 
 
 # -------- Inventory operations --------
+func take_item_for_equipment(item: ItemData) -> bool:
+	# Called by MenuUI after validating hero, slot and permissions.
+	if not _remove_one_instance_from_inventory(item):
+		return false
+	_apply_filter()
+	return true
+
+
+func has_item_for_equipment(item: ItemData) -> bool:
+	return item != null and starting_items.has(item)
+
+
 func _remove_one_instance_from_inventory(item: ItemData) -> bool:
 	if item == null:
 		return false
@@ -317,10 +329,10 @@ func _passes_equip_filter(it: ItemData) -> bool:
 		return true
 	if it.equip_slot != _equip_filter_slot:
 		return false
-	if _equip_allowed_mask == 0:
-		return true
 	if it.required_profs_mask == 0:
 		return true
+	if _equip_allowed_mask == 0:
+		return false
 	return (_equip_allowed_mask & it.required_profs_mask) != 0
 
 
@@ -473,9 +485,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# EQUIP SELECT: E selects and removes from inventory
 	if _screen_mode == ScreenMode.EQUIP_SELECT and event.is_action_pressed("action"):
 		var item := _get_selected_item()
-		if item != null:
-			_remove_one_instance_from_inventory(item)
-			_apply_filter()
+		if item != null and _passes_equip_filter(item):
+			# The menu commits the inventory/equipment swap only after validation.
 			equip_item_selected.emit(item)
 			close()
 		get_viewport().set_input_as_handled()

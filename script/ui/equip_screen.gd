@@ -3,6 +3,7 @@ class_name EquipScreen
 
 signal closed
 signal request_equip_pick(hero_idx: int, slot: ItemData.EquipSlot)
+signal request_unequip(hero_idx: int, slot: ItemData.EquipSlot, item: ItemData)
 
 @export var cursor_modulate: Color = Color(1, 1, 1, 1)
 @export var cursor_tint: Color = Color(1, 1, 0.85, 1)
@@ -60,7 +61,31 @@ func close() -> void:
 	set_process_unhandled_input(false)
 
 
+func get_allowed_mask_for_hero(hero_idx: int) -> int:
+	var hero: HeroData = _get_hero_data(hero_idx)
+	if hero == null:
+		return 0
+	return int(hero.allowed_profs_mask)
+
+
+func can_equip_item(hero_idx: int, slot: ItemData.EquipSlot, item: ItemData) -> bool:
+	var hero: HeroData = _get_hero_data(hero_idx)
+	if hero == null or item == null or slot == ItemData.EquipSlot.NONE:
+		return false
+	if item.equip_slot != slot:
+		return false
+	var required: int = int(item.required_profs_mask)
+	return required == 0 or (int(hero.allowed_profs_mask) & required) != 0
+
+
+func get_equipped_item(hero_idx: int, slot: ItemData.EquipSlot) -> ItemData:
+	return _get_equipped_item(hero_idx, slot)
+
+
 func set_equipped_item(hero_idx: int, slot: ItemData.EquipSlot, item: ItemData) -> void:
+	if item != null and not restoring_equipment and not can_equip_item(hero_idx, slot, item):
+		push_warning("EquipScreen: item is not allowed for this hero/slot.")
+		return
 	if not _equipped.has(hero_idx):
 		_equipped[hero_idx] = {}
 
@@ -158,6 +183,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		close()
 		closed.emit()
+		get_viewport().set_input_as_handled()
+		return
+
+	# R removes the selected equipped item; the menu returns it to the bag.
+	if _focus == EquipFocus.SLOTS and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+		var slot: ItemData.EquipSlot = _slotpos_to_equipslot(_slot_pos)
+		var previous: ItemData = _get_equipped_item(_hero_idx, slot)
+		if previous != null:
+			set_equipped_item(_hero_idx, slot, null)
+			request_unequip.emit(_hero_idx, slot, previous)
 		get_viewport().set_input_as_handled()
 		return
 
