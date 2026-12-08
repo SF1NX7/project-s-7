@@ -82,7 +82,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_1my0q")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_bottom = 0.19
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/line_separation = 8
@@ -92,7 +92,7 @@ theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 0
 theme_override_constants/text_highlight_h_padding = 0
 theme_override_constants/text_highlight_v_padding = 0
-theme_override_constants/table_h_separation = 100
+theme_override_constants/table_h_separation = 24
 theme_override_constants/table_v_separation = 4
 theme_override_fonts/normal_font = ExtResource("4_1my0q")
 theme_override_fonts/bold_font = ExtResource("4_1my0q")
@@ -191,3 +191,173 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_11ryh")
 text = "AAAAZZZZ"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ExpText" type="RichTextLabel" parent="Background/InfoPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.06
+anchor_top = 0.18
+anchor_right = 0.67
+anchor_bottom = 0.32
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/normal_font = ExtResource("4_1my0q")
+theme_override_fonts/bold_font = ExtResource("4_1my0q")
+theme_override_font_sizes/normal_font_size = 15
+theme_override_font_sizes/bold_font_size = 15
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="LevelText" type="RichTextLabel" parent="Background/InfoPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.69
+anchor_top = 0.18
+anchor_right = 0.98
+anchor_bottom = 0.32
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/normal_font = ExtResource("4_1my0q")
+theme_override_fonts/bold_font = ExtResource("4_1my0q")
+theme_override_font_sizes/normal_font_size = 15
+theme_override_font_sizes/bold_font_size = 15
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="StatHP" type="RichTextLabel" parent="Background/InfoPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.06
+anchor_top = 0.33
+anchor_right = 0.57
+anchor_bottom = 0.49
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/normal_font = ExtResource("4_1my0q")
+theme_override_fonts/bold_font = ExtResource("4_1my0q")
+theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/bold_font_size = 18
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="StatDEF" type="RichTextLabel" parent="Background/InfoPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.59
+anchor_top = 0.33
+anchor_right = 0.98
+anchor_bottom = 0.49
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/normal_font = ExtResource("4_1my0q")
+theme_override_fonts/bold_font = ExtResource("4_1my0q")
+theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/bold_font_size = 18
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="StatMP" type="RichTextLabel" parent="Background/InfoPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.06
+anchor_top = 0.49
+anchor_right = 0.57
+anchor_bottom = 0.65
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/normal_font = ExtResource("4_1my0q")
+theme_override_fonts/bold_font = ExtResource("4_1my0q")
+theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/bold_font_size = 18
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="StatRES" type="RichTextLabel" parent="Background/InfoPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.59
+anchor_top = 0.49
+anchor_right = 0.98
+anchor_bottom = 0.65
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/normal_font = ExtResource("4_1my0q")
+theme_override_fonts/bold_font = ExtResource("4_1my0q")
+theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/bold_font_size = 18
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="StatATK" type="RichTextLabel" parent="Background/InfoPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.06
+anchor_top = 0.65
+anchor_right = 0.57
+anchor_bottom = 0.81
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/normal_font = ExtResource("4_1my0q")
+theme_override_fonts/bold_font = ExtResource("4_1my0q")
+theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/bold_font_size = 18
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="StatSPD" type="RichTextLabel" parent="Background/InfoPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.59
+anchor_top = 0.65
+anchor_right = 0.98
+anchor_bottom = 0.81
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/normal_font = ExtResource("4_1my0q")
+theme_override_fonts/bold_font = ExtResource("4_1my0q")
+theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/bold_font_size = 18
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="StatMAG" type="RichTextLabel" parent="Background/InfoPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.06
+anchor_top = 0.81
+anchor_right = 0.57
+anchor_bottom = 0.97
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/normal_font = ExtResource("4_1my0q")
+theme_override_fonts/bold_font = ExtResource("4_1my0q")
+theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/bold_font_size = 18
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="StatLUK" type="RichTextLabel" parent="Background/InfoPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.59
+anchor_top = 0.81
+anchor_right = 0.98
+anchor_bottom = 0.97
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/normal_font = ExtResource("4_1my0q")
+theme_override_fonts/bold_font = ExtResource("4_1my0q")
+theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/bold_font_size = 18
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0

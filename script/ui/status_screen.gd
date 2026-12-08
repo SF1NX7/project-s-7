@@ -23,6 +23,16 @@ signal closed
 @onready var name_label: Label = $Background/NameLabel
 @onready var portrait: TextureRect = $Background/Portrait
 @onready var info_text: RichTextLabel = $Background/InfoPanel/InfoText
+@onready var exp_text: RichTextLabel = $Background/InfoPanel/ExpText
+@onready var level_text: RichTextLabel = $Background/InfoPanel/LevelText
+@onready var stat_hp: RichTextLabel = $Background/InfoPanel/StatHP
+@onready var stat_def: RichTextLabel = $Background/InfoPanel/StatDEF
+@onready var stat_mp: RichTextLabel = $Background/InfoPanel/StatMP
+@onready var stat_res: RichTextLabel = $Background/InfoPanel/StatRES
+@onready var stat_atk: RichTextLabel = $Background/InfoPanel/StatATK
+@onready var stat_spd: RichTextLabel = $Background/InfoPanel/StatSPD
+@onready var stat_mag: RichTextLabel = $Background/InfoPanel/StatMAG
+@onready var stat_luk: RichTextLabel = $Background/InfoPanel/StatLUK
 @onready var talent_icon: TextureRect = $Background/TalentPanel/TalentIconFrame/TalentIcon
 @onready var talent_text: RichTextLabel = $Background/TalentPanel/TalentText
 
@@ -143,34 +153,23 @@ func _refresh() -> void:
 	var cur_hp := _clamp_current_to_max(hp_current, max_hp)
 	var cur_mp := _clamp_current_to_max(mp_current, max_mp)
 
-	# --- Top block: Name (Class) centered ---
-	var title := "[center][b]%s (%s)[/b][/center]\n" % [hero.hero_name, hero.profession_name]
-
-	# --- Second line: EXP left + Level right (same row) ---
-	# We use a 2-column table for perfect alignment.
-	var exp_level := "[table=2]"
-	exp_level += "[cell]%sEXP: %d / %d[/cell][cell][right]Level %d[/right][/cell]" % [_pad(left_column_pad), xp, xp_to_next, level]
-	exp_level += "[/table]\n"
-
-	# --- Stats: 2 columns, bigger labels look better with your font size ---
-	var left := ""
-	left += "%sHealth: %d / %d%s\n" % [_pad(left_column_pad), cur_hp, max_hp, _fmt_bonus(eb.hp)]
-	left += "%sAttack: %d%s\n" % [_pad(left_column_pad), ts.attack, _fmt_bonus(eb.attack)]
-	left += "%sDefense: %d%s\n" % [_pad(left_column_pad), ts.defense, _fmt_bonus(eb.defense)]
-	left += "%sSpeed: %d%s\n" % [_pad(left_column_pad), ts.speed, _fmt_bonus(eb.speed)]
-
-	var right := ""
-	right += "%sMana: %d / %d%s\n" % [_pad(right_column_pad), cur_mp, max_mp, _fmt_bonus(eb.mp)]
-	right += "%sMagic: %d%s\n" % [_pad(right_column_pad), ts.magic, _fmt_bonus(eb.magic)]
-	right += "%sResistance: %d%s\n" % [_pad(right_column_pad), ts.resistance, _fmt_bonus(eb.resistance)]
-	right += "%sLuck: %d%s\n" % [_pad(right_column_pad), ts.luck, _fmt_bonus(eb.luck)]
-
-	var stats := "[table=2]"
-	stats += "[cell]%s[/cell][cell]%s[/cell]" % [left, right]
-	stats += "[/table]"
-
+	# Header and stats use separate controls to prevent BBCode table wrapping.
 	info_text.bbcode_enabled = true
-	info_text.text = title + exp_level + stats
+	info_text.scroll_active = false
+	info_text.text = "[center][b]%s (%s)[/b][/center]" % [hero.hero_name, hero.profession_name]
+	exp_text.text = "EXP: %d / %d" % [xp, xp_to_next]
+	level_text.text = "Level %d" % level
+
+	# Every statistic has a dedicated one-line RichTextLabel.
+	# The bonus stays green but can no longer increase the height of a row.
+	stat_hp.text = "HP: %d / %d%s" % [cur_hp, max_hp, _fmt_bonus(eb.hp)]
+	stat_def.text = "DEF: %d%s" % [ts.defense, _fmt_bonus(eb.defense)]
+	stat_mp.text = "MP: %d / %d%s" % [cur_mp, max_mp, _fmt_bonus(eb.mp)]
+	stat_res.text = "RES: %d%s" % [ts.resistance, _fmt_bonus(eb.resistance)]
+	stat_atk.text = "ATK: %d%s" % [ts.attack, _fmt_bonus(eb.attack)]
+	stat_spd.text = "SPD: %d%s" % [ts.speed, _fmt_bonus(eb.speed)]
+	stat_mag.text = "MAG: %d%s" % [ts.magic, _fmt_bonus(eb.magic)]
+	stat_luk.text = "LUK: %d%s" % [ts.luck, _fmt_bonus(eb.luck)]
 
 	# Talent
 	talent_icon.texture = talent_icon_tex
