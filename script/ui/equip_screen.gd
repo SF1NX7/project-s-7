@@ -407,31 +407,78 @@ func _format_line(stat_name: String, base: int, bonus: int) -> String:
 	return "%s: %d [color=%s](%s)[/color]" % [stat_name, base, col, btxt]
 
 
+# Individual stat fields are children of the existing StatsText control.
+# Keep the original scene and its font; avoid RichTextLabel BBCode tables,
+# whose minimum cell widths make the stats wrap in narrow layouts.
+var _stat_fields: Dictionary = {}
+
+
+func _ensure_stat_fields() -> void:
+	if not _stat_fields.is_empty():
+		return
+
+	const FIELD_NAMES := ["HP", "DEF", "MP", "RES", "ATK", "SPD", "MAG", "LUK"]
+	for i in range(FIELD_NAMES.size()):
+		var key: String = FIELD_NAMES[i]
+		var field := RichTextLabel.new()
+		field.name = "FixedStat" + key
+		field.bbcode_enabled = true
+		field.scroll_active = false
+		field.fit_content = false
+		field.autowrap_mode = TextServer.AUTOWRAP_OFF
+		field.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+		# Each pair is one row: left / right.
+		var column: int = i % 2
+		var row_index: int = i / 2
+		field.anchor_left = 0.16 if column == 0 else 0.66
+		field.anchor_right = 0.64 if column == 0 else 0.99
+		field.anchor_top = 0.20 + float(row_index) * 0.20
+		field.anchor_bottom = 0.37 + float(row_index) * 0.20
+		field.offset_left = 0
+		field.offset_right = 0
+		field.offset_top = 0
+		field.offset_bottom = 0
+
+		field.add_theme_font_override("normal_font", stats_text.get_theme_font("normal_font"))
+		field.add_theme_font_override("bold_font", stats_text.get_theme_font("bold_font"))
+		field.add_theme_font_size_override("normal_font_size", stats_text.get_theme_font_size("normal_font_size"))
+		stats_text.add_child(field)
+		_stat_fields[key] = field
+
+
 func _update_stats() -> void:
 	if stats_text == null:
 		return
 
 	var hero := _get_hero_data(_hero_idx)
 	if hero == null:
+		for field in _stat_fields.values():
+			(field as Control).hide()
 		stats_text.bbcode_enabled = true
-		stats_text.text = "[b]No HeroData[/b]\nAssign PartyData to EquipScreen."
+		stats_text.scroll_active = false
+		stats_text.text = "[b]No HeroData[/b]\\nAssign PartyData to EquipScreen."
 		return
 
+	_ensure_stat_fields()
 	var base_stats := hero.base_stats if hero.base_stats != null else StatsBonus.new()
 	var eq := _sum_equipment_bonuses(_hero_idx)
 
-	# Two columns, four rows:
-	# Left: HP/MP/ATK/MAG
-	# Right: DEF/RES/SPD/LUK
-	var header := "[center][b]%s (%s)[/b][/center]\n\n" % [hero.hero_name, hero.profession_name]
-
-	var t := header
-	t += "[table=2]"
-	t += "[cell]%s[/cell][cell]%s[/cell]" % [_format_line("HP", base_stats.hp, eq.hp), _format_line("DEF", base_stats.defense, eq.defense)]
-	t += "[cell]%s[/cell][cell]%s[/cell]" % [_format_line("MP", base_stats.mp, eq.mp), _format_line("RES", base_stats.resistance, eq.resistance)]
-	t += "[cell]%s[/cell][cell]%s[/cell]" % [_format_line("ATK", base_stats.attack, eq.attack), _format_line("SPD", base_stats.speed, eq.speed)]
-	t += "[cell]%s[/cell][cell]%s[/cell]" % [_format_line("MAG", base_stats.magic, eq.magic), _format_line("LUK", base_stats.luck, eq.luck)]
-	t += "[/table]"
-
 	stats_text.bbcode_enabled = true
-	stats_text.text = t
+	stats_text.scroll_active = false
+	stats_text.text = "[center][b]%s (%s)[/b][/center]" % [hero.hero_name, hero.profession_name]
+
+	var values := {
+		"HP": _format_line("HP", base_stats.hp, eq.hp),
+		"DEF": _format_line("DEF", base_stats.defense, eq.defense),
+		"MP": _format_line("MP", base_stats.mp, eq.mp),
+		"RES": _format_line("RES", base_stats.resistance, eq.resistance),
+		"ATK": _format_line("ATK", base_stats.attack, eq.attack),
+		"SPD": _format_line("SPD", base_stats.speed, eq.speed),
+		"MAG": _format_line("MAG", base_stats.magic, eq.magic),
+		"LUK": _format_line("LUK", base_stats.luck, eq.luck),
+	}
+	for key in values:
+		var field: RichTextLabel = _stat_fields[key]
+		field.show()
+		field.text = values[key]
