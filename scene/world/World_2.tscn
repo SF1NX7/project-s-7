@@ -1980,5 +1980,5 @@ shape = SubResource("RectangleShape2D_rdyk4")
 
 [node name="SceneMusic" parent="." unique_id=579933436 instance=ExtResource("21_t5v5v")]
 music = ExtResource("22_t5v5v")
-volume_db = -2.0
-fade_seconds = 1.25
+volume_db = 0.0
+fade_seconds = 0.0

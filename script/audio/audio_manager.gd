@@ -45,19 +45,19 @@ func change_music(new_stream: AudioStream, fade_seconds: float = -1.0, music_vol
 	next.volume_db = -80.0
 	next.play()
 	_target_db = volume
-	_start_fade(fade, current.volume_db, -80.0, volume, true)
 	_active = next_index
+	_start_fade(fade, current.volume_db, -80.0, volume, true)
 
 
 func _start_fade(seconds: float, from_active_db: float, from_next_db: float, to_db: float, switching: bool) -> void:
 	_duration = maxf(0.0, seconds)
 	_progress = 0.0
-	var next_index: int = _active if switching else 1 - _active
 	if switching:
-		_from_volumes[1 - next_index] = from_active_db
-		_from_volumes[next_index] = -80.0
+		_from_volumes[_active] = from_next_db
+		_from_volumes[1 - _active] = from_active_db
 	else:
 		_from_volumes[_active] = from_active_db
+		_from_volumes[1 - _active] = _players[1 - _active].volume_db
 	if _duration <= 0.001:
 		_players[_active].volume_db = to_db
 		_players[1 - _active].stop()

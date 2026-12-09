@@ -591,9 +591,33 @@ func _show_one_heal_preview(entry: Dictionary) -> void:
 func _audio_play(cue: SoundCue) -> void:
 	if cue == null:
 		return
-	var service: Node = get_node_or_null("/root/Sound_Manager")
-	if service != null and service.has_method("play_cue"):
-		service.call("play_cue", cue)
+
+	# Battle SFX do not depend on a second autoload or the music manager.
+	# SoundCue.clips is configured directly from the ItemData/SpellData inspector.
+	var clips: Variant = cue.get("clips")
+	if not clips is Array or clips.is_empty():
+		return
+	var stream: AudioStream = clips.pick_random() as AudioStream
+	if stream == null:
+		return
+
+	var volume: float = float(cue.get("volume_db"))
+	var pitch_variation: float = maxf(float(cue.get("random_pitch")), 0.0)
+	var bus_name: StringName = StringName(str(cue.get("bus")))
+	if bus_name == &"" or AudioServer.get_bus_index(bus_name) < 0:
+		bus_name = &"Master"
+
+	var player := AudioStreamPlayer.new()
+	player.name = "S7BattleSFX"
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.stream = stream
+	player.bus = bus_name
+	player.volume_db = volume
+	if pitch_variation > 0.0:
+		player.pitch_scale = clampf(1.0 + randf_range(-pitch_variation, pitch_variation), 0.1, 4.0)
+	player.finished.connect(player.queue_free)
+	get_tree().root.add_child(player)
+	player.play()
 
 
 func _audio_from_card(unit: Node2D, property_name: String) -> void:

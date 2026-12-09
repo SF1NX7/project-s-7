@@ -4,7 +4,17 @@
 [ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="1_krrqc"]
 [ext_resource type="Texture2D" uid="uid://dlu6tuck852on" path="res://art/items/Weapon/sword/WoodSword_icon.png" id="1_q4h6c"]
 [ext_resource type="Script" uid="uid://t1mc6m4ghibm" path="res://script/system/ItemData.gd" id="1_v28gj"]
+[ext_resource type="AudioStream" uid="uid://cvcp0a4mru244" path="res://audio/weapon/wood_swordS.ogg" id="1_x5rtt"]
 [ext_resource type="Texture2D" uid="uid://dnre7yj3gfwth" path="res://art/items/Weapon/sword/WoodSword_prev.png" id="2_krrqc"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="2_uhblf"]
+
+[sub_resource type="Resource" id="Resource_oyana"]
+script = ExtResource("2_uhblf")
+clips = Array[AudioStream]([ExtResource("1_x5rtt")])
+volume_db = 3.0
+random_pitch = 0.0
+cooldown_seconds = 0.0
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
 
 [sub_resource type="Resource" id="Resource_h3r1l"]
 script = ExtResource("1_krrqc")
@@ -23,4 +33,5 @@ item_class = 0
 equip_slot = 4
 required_profs_mask = 2
 bonuses = SubResource("Resource_h3r1l")
+audio_weapon_swing = SubResource("Resource_oyana")
 metadata/_custom_type_script = "uid://t1mc6m4ghibm"
