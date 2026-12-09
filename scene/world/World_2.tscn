@@ -1925,8 +1925,6 @@ tile_set = SubResource("TileSet_gdht7")
 tile_set = SubResource("TileSet_gdht7")
 
 [node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("2_rdyk4")]
-process_mode = 3
-interface_canvas_names = PackedStringArray("menu_ui", "DialogueUI")
 cloud_color = Color(1, 1, 1, 0.933)
 cloud_opacity = 0.63
 cloud_coverage = 0.14
@@ -1946,7 +1944,6 @@ cloud_texture_alpha_cutoff = 0.5
 bird_count = 1
 bird_size = 28.0
 bird_speed = 66.0
-dust_enabled = false
 dust_count = 7
 
 [node name="Menu_ui" parent="." unique_id=211641837 instance=ExtResource("10_p22p5")]

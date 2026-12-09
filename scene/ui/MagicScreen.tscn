@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://b6wx5hsabfrnh" path="res://art/Portrait/Empty_char.png" id="3_3amhd"]
 [ext_resource type="FontFile" uid="uid://b8rlu1ajapsuk" path="res://font/TagesschriftCyrillic-Regular.ttf" id="4_t3l1o"]
 [ext_resource type="Script" uid="uid://xcyhdhjit8oe" path="res://script/system/MagicSlot.gd" id="5_038bp"]
+[ext_resource type="Texture2D" uid="uid://drvxuvdkcq0db" path="res://art/Portrait/WhiteSquare.png" id="5_t3l1o"]
 [ext_resource type="Texture2D" uid="uid://34fgbv3l8djq" path="res://art/Portrait/LOCK.png" id="7_ocd4e"]
 [ext_resource type="Texture2D" uid="uid://mhuf2d47s4s" path="res://art/Portrait/ALPHA128empty.png" id="7_t3l1o"]
 
@@ -13,14 +14,12 @@ texture = ExtResource("2_3amhd")
 modulate_color = Color(0.6125077, 0.67876637, 0.78477776, 0.98100007)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3amhd"]
-bg_color = Color(0.5882353, 0.5764706, 0.5411765, 0)
 draw_center = false
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
-shadow_color = Color(0.3372549, 0.3372549, 0.3372549, 0.43529412)
-shadow_size = 2
+shadow_color = Color(0.2554314, 0.24969248, 0.2966216, 0.09)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ocd4e"]
 bg_color = Color(0.47058824, 0.49411765, 0.3019608, 0)
@@ -147,7 +146,10 @@ offset_left = 0.06399965
 offset_top = 0.34399986
 offset_right = -0.06401062
 offset_bottom = -0.024002075
-theme_override_colors/font_color = Color(1, 0.8901961, 1, 1)
+theme_override_colors/font_color = Color(0.9988168, 0.9063004, 0.7631733, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.29000002)
+theme_override_constants/line_spacing = 3
+theme_override_constants/shadow_outline_size = 5
 theme_override_fonts/font = ExtResource("4_t3l1o")
 theme_override_font_sizes/font_size = 22
 text = "NAME"
@@ -170,6 +172,7 @@ offset_left = 8.0
 offset_top = 54.0
 offset_right = 248.0
 offset_bottom = 224.0
+theme_override_colors/default_color = Color(0.9995523, 0.9022322, 0.7972655, 1)
 theme_override_fonts/normal_font = ExtResource("4_t3l1o")
 text = "ABRACADABRA
 avadakedavra"
@@ -195,7 +198,7 @@ offset_right = -0.07200241
 offset_bottom = 1.6799965
 pivot_offset = Vector2(24, 24)
 button_mask = 0
-texture_normal = ExtResource("7_ocd4e")
+texture_normal = ExtResource("5_t3l1o")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
@@ -226,16 +229,16 @@ stretch_mode = 5
 [node name="MagicSlot_2" type="TextureButton" parent="Background/MagicGrid" unique_id=716407173]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.186
+anchor_left = 0.279
 anchor_top = 0.033
-anchor_right = 0.326
-anchor_bottom = 0.23300001
-offset_left = 32.016
+anchor_right = 0.41900003
+anchor_bottom = 0.24100001
+offset_left = 0.023994446
 offset_top = 0.07999992
-offset_right = 31.855995
-offset_bottom = 1.6799965
+offset_right = -0.13601685
+offset_bottom = -0.1760025
 pivot_offset = Vector2(24, 24)
-texture_normal = ExtResource("7_ocd4e")
+texture_normal = ExtResource("5_t3l1o")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
@@ -279,7 +282,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_3" unique_id=680737111]
@@ -317,7 +320,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_4" unique_id=1627654803]
@@ -355,7 +358,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_5" unique_id=1649759794]
@@ -393,7 +396,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_6" unique_id=1670206370]
@@ -431,7 +434,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_7" unique_id=913524215]
@@ -469,7 +472,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_8" unique_id=280364914]
@@ -507,7 +510,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_9" unique_id=1302428901]
@@ -545,7 +548,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_10" unique_id=2028448052]
@@ -583,7 +586,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_11" unique_id=846953546]
@@ -621,7 +624,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_12" unique_id=466344239]
@@ -659,7 +662,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_13" unique_id=981967144]
@@ -697,7 +700,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_14" unique_id=528402835]
@@ -735,7 +738,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 empty_texture = ExtResource("7_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_15" unique_id=589392380]
@@ -773,7 +776,7 @@ texture_normal = ExtResource("7_ocd4e")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("5_038bp")
-locked_texture = ExtResource("7_ocd4e")
+locked_texture = ExtResource("5_t3l1o")
 
 [node name="Icon" type="TextureRect" parent="Background/MagicGrid/MagicSlot_16" unique_id=1932884877]
 layout_mode = 1

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://ch2q8kxgkl4e8"]
 
-[ext_resource type="Texture2D" uid="uid://13s2qes5mobo" path="res://data/items/Magic data/Fire/22.png" id="1_yaamw"]
+[ext_resource type="Texture2D" uid="uid://bcukfhay4y0hi" path="res://data/items/Magic data/Fire/comet.png" id="1_34bb8"]
 [ext_resource type="Script" uid="uid://bu35dva6wp5a6" path="res://script/system/SpellData.gd" id="2_12ga0"]
 [ext_resource type="Texture2D" uid="uid://xlm33fwdapqt" path="res://data/magic_animations/comet_burst1.png" id="2_gnysn"]
 [ext_resource type="Texture2D" uid="uid://dedk3qiaglf03" path="res://data/magic_animations/comet_proj1.png" id="3_34bb8"]
@@ -10,7 +10,7 @@
 script = ExtResource("2_12ga0")
 title = "Метеор"
 description = "Обрушивает метеорит на выбранную область оставляя магму на месте взрыва."
-icon = ExtResource("1_yaamw")
+icon = ExtResource("1_34bb8")
 element = 1
 mp_cost = 10
 damage_min = 20
