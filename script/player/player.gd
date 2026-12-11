@@ -115,6 +115,11 @@ func start_move(direction: Vector2) -> void:
 	reserved_cell = cell
 	reserved_cell_valid = true
 	moving = true
+	# One footstep only after the target tile has passed collision checks.
+	# CharacterAudio and its profile are configured in player.tscn.
+	var character_audio: Node = get_node_or_null("CharacterAudio")
+	if character_audio != null and character_audio.has_method("play_footstep"):
+		character_audio.call("play_footstep")
 
 func _unhandled_input(event: InputEvent) -> void:
 	
