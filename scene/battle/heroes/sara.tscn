@@ -10,5 +10,5 @@ y_sort_enabled = true
 z_index = 0
 y_sort_enabled = true
 sprite_frames = ExtResource("2_sxbxo")
-animation = &"Right"
-frame_progress = 0.52238786
+animation = &"Left"
+frame_progress = 0.2671003

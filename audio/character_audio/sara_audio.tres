@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="CharacterAudioProfile" format=3 uid="uid://c8fth8unhhu7d"]
+
+[ext_resource type="Script" uid="uid://8m1ddv0ovq6i" path="res://script/audio/character_audio_profile.gd" id="1_lasyi"]
+
+[resource]
+script = ExtResource("1_lasyi")

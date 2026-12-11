@@ -16,11 +16,21 @@ class_name MainMenuSlotsCustom
 @export var no_save_text: String = "Нет сохранения."
 @export var hide_title_in_slot_menus: bool = true
 
+@export_group("Developer Splash — Inspector")
+@export var developer_slides: Array[IntroSlide] = []
+@export_group("Story Intro — Only New Game")
+@export var story_slides: Array[IntroSlide] = []
+
+enum IntroPhase { NONE, DEVELOPER, STORY }
+var _intro_phase: IntroPhase = IntroPhase.NONE
+var _pending_new_game_slot: int = -1
+
 enum MenuMode { MAIN, NEW_GAME, LOAD_GAME, SETTINGS }
 
 var _mode: MenuMode = MenuMode.MAIN
 var _selected_index: int = 0
 
+@onready var intro_sequence: IntroSequence = $IntroSequence
 @onready var main_buttons: Control = $MainButtons
 @onready var start_button: Button = $MainButtons/StartButton
 @onready var load_button: Button = $MainButtons/LoadButton
@@ -55,6 +65,7 @@ var _load_items: Array[BaseButton] = []
 var _settings_items: Array[BaseButton] = []
 
 func _ready() -> void:
+	intro_sequence.sequence_finished.connect(_on_intro_finished)
 	_main_items = [start_button, load_button, settings_button, quit_button]
 	_new_items = [new_slot_1, new_slot_2, new_slot_3, new_back_button]
 	_load_items = [load_slot_1, load_slot_2, load_slot_3, load_back_button]
@@ -80,8 +91,19 @@ func _ready() -> void:
 	master_volume_button.pressed.connect(func() -> void: _change_volume(3.0))
 	settings_back_button.pressed.connect(_show_main)
 	_show_main()
+	if not developer_slides.is_empty():
+		_intro_phase = IntroPhase.DEVELOPER
+		intro_sequence.play_sequence(developer_slides)
 
 func _input(event: InputEvent) -> void:
+	if intro_sequence.is_playing():
+		if event is InputEventKey and event.echo:
+			return
+		if event is InputEventKey or event is InputEventJoypadButton:
+			if event.is_action_pressed("action") or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+				intro_sequence.skip()
+				get_viewport().set_input_as_handled()
+		return
 	# Reject all mouse events; they must never select menu entries.
 	if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion):
 		return
@@ -210,7 +232,37 @@ func _slot_info(slot: int) -> String:
 	]
 
 func _start_new_game_in_slot(slot: int) -> void:
-	Save_Manager.start_new_game(slot, start_scene_path)
+	if intro_sequence.is_playing():
+		return
+	if story_slides.is_empty():
+		_queue_new_game(slot)
+		return
+	_pending_new_game_slot = slot
+	_intro_phase = IntroPhase.STORY
+	intro_sequence.play_sequence(story_slides)
+
+func _on_intro_finished(_skipped: bool) -> void:
+	var completed_phase: IntroPhase = _intro_phase
+	_intro_phase = IntroPhase.NONE
+	if completed_phase == IntroPhase.STORY and _pending_new_game_slot > 0:
+		var slot: int = _pending_new_game_slot
+		_pending_new_game_slot = -1
+		_queue_new_game(slot)
+
+# Do not replace the current scene from inside an input/button callback.
+# Defer the transition to the next idle step, so UI/input can finish safely.
+func _queue_new_game(slot: int) -> void:
+	call_deferred("_enter_new_game", slot)
+
+func _enter_new_game(slot: int) -> void:
+	var path: String = start_scene_path.strip_edges()
+	if path.is_empty():
+		path = str(Save_Manager.get("default_start_scene_path"))
+	if path.is_empty() or not ResourceLoader.exists(path, "PackedScene"):
+		push_error("Main menu: cannot open the new-game scene: %s" % path)
+		return
+	print("Main menu: starting new game in slot %d, scene: %s" % [slot, path])
+	Save_Manager.start_new_game(slot, path)
 
 func _load_slot(slot: int) -> void:
 	if Save_Manager.slot_exists(slot):

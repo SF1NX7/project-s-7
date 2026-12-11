@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://lsqk3i0booby" path="res://script/player/player.gd" id="1_onrkg"]
 [ext_resource type="Texture2D" uid="uid://btb685252nctf" path="res://art/char/main_character.png" id="2_7ajil"]
 [ext_resource type="Script" uid="uid://8dq8dfdwwrvq" path="res://script/system/interaction_debug_probe.gd" id="3_wq7vr"]
+[ext_resource type="PackedScene" path="res://scene/audio/character_audio.tscn" id="4_pe4me"]
+[ext_resource type="Resource" uid="uid://c0x1183p7sdwr" path="res://audio/character_audio/max_audio.tres" id="5_ef3r4"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wq7vr"]
 atlas = ExtResource("2_7ajil")
@@ -99,7 +101,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ef3r4")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Down",
 "speed": 8.0
 }, {
@@ -107,7 +109,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ovwpv")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Idle_down",
 "speed": 1.0
 }, {
@@ -115,7 +117,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_3o68y")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Idle_left",
 "speed": 1.0
 }, {
@@ -123,7 +125,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_3kvqf")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Idle_right",
 "speed": 1.0
 }, {
@@ -131,7 +133,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_qeppk")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Idle_up",
 "speed": 1.0
 }, {
@@ -148,7 +150,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_6x0pm")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Left",
 "speed": 8.0
 }, {
@@ -165,7 +167,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_jkm2y")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Right",
 "speed": 8.0
 }, {
@@ -182,7 +184,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_teocc")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Up",
 "speed": 8.0
 }]
@@ -221,3 +223,6 @@ shape = SubResource("RectangleShape2D_onrkg")
 
 [node name="InteractionDebugProbe" type="Node2D" parent="." unique_id=1672264717]
 script = ExtResource("3_wq7vr")
+
+[node name="CharacterAudio" parent="." unique_id=271738537 instance=ExtResource("4_pe4me")]
+profile = ExtResource("5_ef3r4")

@@ -1,0 +1,100 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://script/ui/menu_background.gd" id="1_bg"]
+[sub_resource type="Shader" id="Shader_menu_layer"]
+code = "shader_type canvas_item;\nrender_mode unshaded;\n\nuniform sampler2D layer_texture : source_color, repeat_enable, filter_nearest;\nuniform vec2 movement_uv_per_second = vec2(0.0, 0.0);\nuniform vec2 tiles = vec2(1.0, 1.0);\nuniform float layer_opacity : hint_range(0.0, 1.0) = 1.0;\n\nvoid fragment() {\n    vec2 sample_uv = UV * max(tiles, vec2(0.01)) - TIME * movement_uv_per_second;\n    vec4 pixel = texture(layer_texture, sample_uv);\n    COLOR = vec4(pixel.rgb, pixel.a * layer_opacity);\n}\n"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+resource_local_to_scene = true
+shader = SubResource("Shader_menu_layer")
+shader_parameter/movement_uv_per_second = Vector2(-0.001, 0)
+shader_parameter/tiles = Vector2(1, 1)
+shader_parameter/layer_opacity = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2"]
+resource_local_to_scene = true
+shader = SubResource("Shader_menu_layer")
+shader_parameter/movement_uv_per_second = Vector2(-0.004, 0)
+shader_parameter/tiles = Vector2(1, 1)
+shader_parameter/layer_opacity = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
+resource_local_to_scene = true
+shader = SubResource("Shader_menu_layer")
+shader_parameter/movement_uv_per_second = Vector2(-0.018, 0)
+shader_parameter/tiles = Vector2(1, 1)
+shader_parameter/layer_opacity = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4"]
+resource_local_to_scene = true
+shader = SubResource("Shader_menu_layer")
+shader_parameter/movement_uv_per_second = Vector2(-0.008, 0)
+shader_parameter/tiles = Vector2(1, 1)
+shader_parameter/layer_opacity = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5"]
+resource_local_to_scene = true
+shader = SubResource("Shader_menu_layer")
+shader_parameter/movement_uv_per_second = Vector2(-0.025, 0)
+shader_parameter/tiles = Vector2(1, 1)
+shader_parameter/layer_opacity = 1.0
+
+[node name="MenuBackground" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_bg")
+
+[node name="Sky" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_1")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="DistantMountains" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_2")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Clouds" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_3")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Forest" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_4")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Foreground" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_5")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)

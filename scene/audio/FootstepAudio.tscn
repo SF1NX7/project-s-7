@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cbjqihbm1npks"]
 
-[ext_resource type="Script" path="res://script/audio/footstep_audio.gd" id="1_foot"]
+[ext_resource type="Script" uid="uid://xxey4pjn83lr" path="res://script/audio/footstep_audio.gd" id="1_foot"]
+[ext_resource type="AudioStream" uid="uid://de7d3r5n0m3cj" path="res://audio/other/step1.wav" id="2_6nplk"]
 
-[node name="FootstepAudio" type="Node"]
+[node name="FootstepAudio" type="Node" unique_id=1822478723]
 script = ExtResource("1_foot")
+actor_data = ExtResource("2_6nplk")

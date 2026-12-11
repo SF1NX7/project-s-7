@@ -2,8 +2,36 @@
 
 [ext_resource type="Script" uid="uid://k1602msr8r2j" path="res://script/ui/main_menu.gd" id="1_k75cp"]
 [ext_resource type="FontFile" uid="uid://b44y6g3w8o64t" path="res://font/thin_pixel-7.ttf" id="2_8wb42"]
+[ext_resource type="Script" uid="uid://r00at8lgjbge" path="res://script/ui/intro_slide.gd" id="2_85mgp"]
 [ext_resource type="FontFile" uid="uid://b8rlu1ajapsuk" path="res://font/TagesschriftCyrillic-Regular.ttf" id="3_8wb42"]
+[ext_resource type="Texture2D" uid="uid://ce54q36dyl4ht" path="res://art/Portrait/LOCK.jpg" id="3_du31s"]
 [ext_resource type="PackedScene" uid="uid://beifm5ixvfjwe" path="res://scene/ui/fade_layer.tscn" id="3_k3dtv"]
+[ext_resource type="PackedScene" path="res://scene/ui/menu_background.tscn" id="4_menu_bg"]
+[ext_resource type="AudioStream" uid="uid://cvcp0a4mru244" path="res://audio/weapon/wood_swordS.ogg" id="4_v5jny"]
+[ext_resource type="Texture2D" uid="uid://dwcvpgum5gqum" path="res://art/background 1.png" id="5_du31s"]
+[ext_resource type="PackedScene" path="res://scene/ui/intro_sequence.tscn" id="5_intro"]
+
+[sub_resource type="Resource" id="Resource_t2vtu"]
+script = ExtResource("2_85mgp")
+picture = ExtResource("3_du31s")
+caption = "S7DE production"
+duration = 2.1
+sound = ExtResource("4_v5jny")
+metadata/_custom_type_script = "uid://r00at8lgjbge"
+
+[sub_resource type="Resource" id="Resource_v5jny"]
+script = ExtResource("2_85mgp")
+picture = ExtResource("5_du31s")
+caption = "BOBA "
+caption_color = Color(0.1663743, 0.1663743, 0.1663743, 1)
+metadata/_custom_type_script = "uid://r00at8lgjbge"
+
+[sub_resource type="Resource" id="Resource_kx8gq"]
+script = ExtResource("2_85mgp")
+picture = ExtResource("5_du31s")
+caption = "Long time ago /// bla bla bla"
+caption_color = Color(0.2500361, 0.84150195, 0.5656501, 1)
+metadata/_custom_type_script = "uid://r00at8lgjbge"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k75cp"]
 bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
@@ -16,6 +44,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_k75cp")
+developer_slides = Array[ExtResource("2_85mgp")]([SubResource("Resource_t2vtu"), SubResource("Resource_v5jny")])
+story_slides = Array[ExtResource("2_85mgp")]([SubResource("Resource_kx8gq")])
 
 [node name="Background" type="ColorRect" parent="." unique_id=274811440]
 layout_mode = 1
@@ -26,6 +56,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.23137255, 0.18431373, 0.21176471, 1)
+
+[node name="MenuBackground" parent="." unique_id=286891647 instance=ExtResource("4_menu_bg")]
 
 [node name="Title" type="Label" parent="." unique_id=529532705]
 layout_mode = 1
@@ -312,6 +344,7 @@ offset_left = -180.0
 offset_top = 136.0
 offset_right = 180.0
 offset_bottom = 177.0
+grow_horizontal = 2
 theme_override_fonts/font = ExtResource("3_8wb42")
 theme_override_font_sizes/font_size = 19
 text = "Громкость: 0 dB   ← / →"
@@ -325,9 +358,12 @@ offset_left = -110.0
 offset_top = 221.0
 offset_right = 110.0
 offset_bottom = 263.0
+grow_horizontal = 2
 theme_override_fonts/font = ExtResource("3_8wb42")
 theme_override_font_sizes/font_size = 19
 text = "Назад"
 
 [node name="FadeLayer" parent="." unique_id=1468731253 instance=ExtResource("3_k3dtv")]
 visible = false
+
+[node name="IntroSequence" parent="." unique_id=1841704411 instance=ExtResource("5_intro")]

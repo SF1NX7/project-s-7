@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CharacterAudioProfile" format=3 uid="uid://c0x1183p7sdwr"]
+
+[ext_resource type="Script" uid="uid://8m1ddv0ovq6i" path="res://script/audio/character_audio_profile.gd" id="1_t1mpd"]
+[ext_resource type="AudioStream" uid="uid://de7d3r5n0m3cj" path="res://audio/other/step1.wav" id="1_ubkwl"]
+
+[resource]
+script = ExtResource("1_t1mpd")
+footstep_sounds = Array[AudioStream]([ExtResource("1_ubkwl")])
+footstep_volume_db = -0.5

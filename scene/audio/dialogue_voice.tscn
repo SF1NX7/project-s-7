@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://script/audio/dialogue_voice.gd" id="1_dialogue"]
+
+[node name="DialogueVoice" type="Node"]
+script = ExtResource("1_dialogue")
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
