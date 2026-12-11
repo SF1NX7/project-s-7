@@ -225,4 +225,5 @@ shape = SubResource("RectangleShape2D_onrkg")
 script = ExtResource("3_wq7vr")
 
 [node name="CharacterAudio" parent="." unique_id=271738537 instance=ExtResource("4_pe4me")]
+visible = false
 profile = ExtResource("5_ef3r4")

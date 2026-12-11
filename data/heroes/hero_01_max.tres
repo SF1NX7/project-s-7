@@ -1,14 +1,21 @@
 [gd_resource type="Resource" script_class="HeroData" format=3 uid="uid://cfspmqlral7bh"]
 
+[ext_resource type="AudioStream" uid="uid://de7d3r5n0m3cj" path="res://audio/other/step1.wav" id="1_rxm3r"]
 [ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="1_wh0gk"]
 [ext_resource type="SpriteFrames" uid="uid://bswajrk8wiow0" path="res://data/battle_animations/max_battle.tres" id="2_0yvdg"]
 [ext_resource type="Texture2D" uid="uid://2rm8yicxs5vs" path="res://art/Portrait/Heroes/Max/MaxIdle2.png" id="2_3b4md"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="2_8u6al"]
 [ext_resource type="Texture2D" uid="uid://csn3v86v2yxjr" path="res://art/Portrait/Heroes/Max/MaxAttack222.png" id="3_0lt7l"]
 [ext_resource type="Script" uid="uid://drif5nqii2jwo" path="res://script/player/HeroData.gd" id="3_8dbka"]
 [ext_resource type="Texture2D" uid="uid://ibapw8a653xx" path="res://art/Portrait/Heroes/Max/MaxHit2.png" id="4_bltfu"]
 [ext_resource type="Texture2D" uid="uid://wr4id2jb22q3" path="res://art/Portrait/Heroes/Max/MaxVictory.png" id="5_0yvdg"]
 [ext_resource type="Resource" uid="uid://b43u342xb6605" path="res://data/talents/talent_leadership.tres" id="7_0lt7l"]
 [ext_resource type="Texture2D" uid="uid://8o1l3kfm6odj" path="res://art/talents/talentLeadership.png" id="7_bltfu"]
+
+[sub_resource type="Resource" id="Resource_yjryn"]
+script = ExtResource("2_8u6al")
+clips = Array[AudioStream]([ExtResource("1_rxm3r")])
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
 
 [sub_resource type="Resource" id="Resource_tkf0n"]
 script = ExtResource("1_wh0gk")
@@ -38,4 +45,5 @@ talent_icon = ExtResource("7_bltfu")
 talent_name = "Лидерство"
 talent_desc = "Все союзные герои вблизи своего лидера получают повыщенную защиту"
 talent_rule = ExtResource("7_0lt7l")
+audio_footstep = SubResource("Resource_yjryn")
 metadata/_custom_type_script = "uid://drif5nqii2jwo"

@@ -13,7 +13,6 @@ var _moving: bool = false
 func _ready() -> void:
     _facing = initial_facing
     play_idle()
-
 func _direction_name(direction: Vector2i) -> StringName:
     if direction == Vector2i.UP:
         return &"Up"
@@ -22,7 +21,6 @@ func _direction_name(direction: Vector2i) -> StringName:
     if direction == Vector2i.LEFT:
         return &"Left"
     return &"Right"
-
 func play_walk(direction: Vector2i) -> void:
     if _sprite == null or direction == Vector2i.ZERO:
         return
@@ -34,7 +32,6 @@ func play_walk(direction: Vector2i) -> void:
     _sprite.sprite_frames.set_animation_speed(animation, walking_fps)
     if _sprite.animation != animation or not _sprite.is_playing():
         _sprite.play(animation)
-
 func play_idle() -> void:
     if _sprite == null:
         return

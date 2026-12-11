@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="HeroData" format=3 uid="uid://p5q720spptl6"]
 
+[ext_resource type="AudioStream" uid="uid://de7d3r5n0m3cj" path="res://audio/other/step1.wav" id="1_6t70l"]
 [ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="1_68yjj"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="2_d56nk"]
 [ext_resource type="SpriteFrames" uid="uid://dysf4d70bf0sj" path="res://data/battle_animations/sara_battle.tres" id="2_iivhf"]
 [ext_resource type="Resource" uid="uid://cahp85q1vhurl" path="res://data/items/Magic data/sara_magic_tree.tres" id="2_m3bw5"]
 [ext_resource type="Texture2D" uid="uid://badcel8w5m7dl" path="res://art/Portrait/Heroes/Sara/SaraIdle.png" id="3_b5xyd"]
@@ -9,6 +11,12 @@
 [ext_resource type="Texture2D" uid="uid://ccmtdo4hvn3yx" path="res://art/Portrait/Heroes/Sara/SaraHit.png" id="5_fhh2c"]
 [ext_resource type="Texture2D" uid="uid://430que0m5sf5" path="res://art/talents/talentResonance.png" id="7_flgip"]
 [ext_resource type="Resource" uid="uid://b068ia6id3mas" path="res://data/talents/talent_resonance.tres" id="8_fhh2c"]
+
+[sub_resource type="Resource" id="Resource_ovwpv"]
+script = ExtResource("2_d56nk")
+clips = Array[AudioStream]([ExtResource("1_6t70l")])
+random_pitch = 0.06
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
 
 [sub_resource type="Resource" id="Resource_wsnol"]
 script = ExtResource("1_68yjj")
@@ -40,4 +48,5 @@ talent_name = "Резонанс"
 talent_desc = "Первое заклинание в битве требует на  25% меньше маны"
 talent_rule = ExtResource("8_fhh2c")
 magic_tree = ExtResource("2_m3bw5")
+audio_footstep = SubResource("Resource_ovwpv")
 metadata/_custom_type_script = "uid://drif5nqii2jwo"
