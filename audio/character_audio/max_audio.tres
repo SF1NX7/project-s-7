@@ -2,8 +2,12 @@
 
 [ext_resource type="Script" uid="uid://8m1ddv0ovq6i" path="res://script/audio/character_audio_profile.gd" id="1_t1mpd"]
 [ext_resource type="AudioStream" uid="uid://de7d3r5n0m3cj" path="res://audio/other/step1.wav" id="1_ubkwl"]
+[ext_resource type="AudioStream" uid="uid://xjlapu88opf5" path="res://audio/voice/voice1.wav" id="3_v50vc"]
 
 [resource]
 script = ExtResource("1_t1mpd")
 footstep_sounds = Array[AudioStream]([ExtResource("1_ubkwl")])
 footstep_volume_db = -0.5
+voice_sounds = Array[AudioStream]([ExtResource("3_v50vc")])
+voice_volume_db = -4.5
+voice_interval = 0.02

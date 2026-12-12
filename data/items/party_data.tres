@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://drif5nqii2jwo" path="res://script/player/HeroData.gd" id="1_hero"]
 [ext_resource type="Script" uid="uid://b66sdjwiqfrg2" path="res://script/player/PartyData.gd" id="2_party"]
 [ext_resource type="Resource" uid="uid://cfspmqlral7bh" path="res://data/heroes/hero_01_max.tres" id="3_max"]
-[ext_resource type="Resource" uid="uid://bcurx06xxf2jl" path="res://data/heroes/hero_02_sara.tres" id="4_sara"]
+[ext_resource type="Resource" uid="uid://p5q720spptl6" path="res://data/heroes/hero_02_sara.tres" id="4_sara"]
 
 [resource]
 script = ExtResource("2_party")

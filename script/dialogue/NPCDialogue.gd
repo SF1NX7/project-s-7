@@ -7,6 +7,10 @@ class_name NPCDialogue
 @export_group("Identity")
 @export var npc_id: String = "" # optional unique id (e.g. "old_man_01")
 
+@export_group("Audio - Voice")
+## Optional per-NPC clip played as dialogue letters appear.
+@export var audio_dialogue_voice: SoundCue
+
 @export_group("Variants (top = highest priority)")
 @export var variants: Array[DialogueVariant] = []
 

@@ -102,7 +102,11 @@ func get_heal_roll(rng: RandomNumberGenerator) -> int:
 
 
 @export_group("Audio - Spell")
+## Preparation sound at the beginning of the caster animation.
 @export var audio_cast: SoundCue
+## Launch sound at spell release, including effects without flight.
 @export var audio_projectile: SoundCue
+## Successful hit sound at the beginning of the impact animation.
 @export var audio_impact: SoundCue
+## Optional effect sound at impact, also played on a miss.
 @export var audio_explosion: SoundCue

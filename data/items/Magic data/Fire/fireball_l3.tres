@@ -2,6 +2,13 @@
 
 [ext_resource type="Texture2D" uid="uid://1776mms11r6m" path="res://data/items/Magic data/Fire/33.png" id="1_yaamw"]
 [ext_resource type="Script" uid="uid://bu35dva6wp5a6" path="res://script/system/SpellData.gd" id="2_12ga0"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="spell_sound"]
+
+[sub_resource type="Resource" id="SoundCue_impact"]
+script = ExtResource("spell_sound")
+
+[sub_resource type="Resource" id="SoundCue_launch"]
+script = ExtResource("spell_sound")
 
 [resource]
 script = ExtResource("2_12ga0")
@@ -13,3 +20,5 @@ mp_cost = 15
 damage_min = 15
 damage_max = 30
 area_radius = 1
+audio_projectile = SubResource("SoundCue_launch")
+audio_impact = SubResource("SoundCue_impact")

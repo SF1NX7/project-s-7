@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://clinn8gnt4sfh"]
+
+[ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="1_805d1"]
+[ext_resource type="Texture2D" uid="uid://dlkh823nsggah" path="res://art/items/Weapon/bow/WoosBow_icon.png" id="2_85who"]
+[ext_resource type="Texture2D" uid="uid://djrp2o4b1b6dc" path="res://art/items/Weapon/bow/wood_bow.png" id="3_li5rw"]
+[ext_resource type="Script" uid="uid://t1mc6m4ghibm" path="res://script/system/ItemData.gd" id="4_t8wa7"]
+
+[sub_resource type="Resource" id="Resource_etaqt"]
+script = ExtResource("1_805d1")
+attack = 2
+metadata/_custom_type_script = "uid://crdx2krqtdpx"
+
+[resource]
+script = ExtResource("4_t8wa7")
+id = "wood_bow"
+icon = ExtResource("2_85who")
+preview = ExtResource("3_li5rw")
+title = "Деревянный лук"
+description = "Самодельный лук созданный из палки и резинки. "
+item_class = 0
+equip_slot = 4
+required_profs_mask = 8
+bonuses = SubResource("Resource_etaqt")

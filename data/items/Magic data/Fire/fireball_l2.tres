@@ -5,6 +5,18 @@
 [ext_resource type="Texture2D" uid="uid://xlm33fwdapqt" path="res://data/magic_animations/comet_burst1.png" id="2_gnysn"]
 [ext_resource type="Texture2D" uid="uid://dedk3qiaglf03" path="res://data/magic_animations/comet_proj1.png" id="3_34bb8"]
 [ext_resource type="Texture2D" uid="uid://b7crx5xlsuno6" path="res://data/magic_animations/comet_lake1.png" id="3_l3dwh"]
+[ext_resource type="AudioStream" uid="uid://dspekutk72db" path="res://audio/magic/meteor_impact.wav" id="sfx_impact"]
+[ext_resource type="AudioStream" uid="uid://bwc7i8kv1txm0" path="res://audio/magic/meteor_launch.wav" id="sfx_launch"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="spell_sound"]
+
+[sub_resource type="Resource" id="SoundCue_impact"]
+script = ExtResource("spell_sound")
+clips = Array[AudioStream]([ExtResource("sfx_impact")])
+random_pitch = 0.0
+
+[sub_resource type="Resource" id="SoundCue_launch"]
+script = ExtResource("spell_sound")
+clips = Array[AudioStream]([ExtResource("sfx_launch")])
 
 [resource]
 script = ExtResource("2_12ga0")
@@ -37,3 +49,5 @@ impact_offset = Vector2(-1, 0)
 screen_darkness = 0.5
 darken_duration = 0.2
 target_slide_duration = 0.2
+audio_projectile = SubResource("SoundCue_launch")
+audio_impact = SubResource("SoundCue_impact")

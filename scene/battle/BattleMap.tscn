@@ -1,7 +1,5 @@
 [gd_scene format=4 uid="uid://b6x5ltqoep7lx"]
 
-[ext_resource type="Script" path="res://script/battle/battle_footsteps.gd" id="50_footsteps"]
-
 [ext_resource type="Texture2D" uid="uid://cx28vqpn3bpr" path="res://art/Tiles/PropsCollections.png" id="1_323eo"]
 [ext_resource type="Texture2D" uid="uid://cqb3gbx87r7c1" path="res://art/Tiles/Trees collection.png" id="2_3b1ta"]
 [ext_resource type="Texture2D" uid="uid://bqux3iffrclvm" path="res://art/stones (3).png" id="3_63bfe"]
@@ -25,6 +23,7 @@
 [ext_resource type="Script" uid="uid://g2j1a07bpb1w" path="res://script/battle/FightPreviewBridge.gd" id="20_ry66a"]
 [ext_resource type="PackedScene" path="res://scene/audio/SceneMusic.tscn" id="22_gg0e3"]
 [ext_resource type="AudioStream" uid="uid://qjittpgmvcdo" path="res://audio/Dust_theme.ogg" id="23_sa860"]
+[ext_resource type="Script" uid="uid://drgpcrhvdrlpi" path="res://script/battle/battle_footsteps.gd" id="50_footsteps"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_inp5g"]
 texture = ExtResource("1_323eo")
@@ -1450,7 +1449,7 @@ position = Vector2(-48, -80)
 [node name="EnemySpawn2" parent="EnemySpawns" index="1" unique_id=957468975]
 position = Vector2(-240, -176)
 
-[node name="BattleFootsteps" type="Node" parent="."]
+[node name="BattleFootsteps" type="Node" parent="." unique_id=1666497684]
 script = ExtResource("50_footsteps")
 
 [node name="BattleEnemyAI" type="Node" parent="." unique_id=287329850]

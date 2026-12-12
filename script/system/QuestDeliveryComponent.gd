@@ -392,7 +392,9 @@ func _say(lines: Array[String]) -> void:
 		push_warning("QuestDeliveryComponent: DialogueUI with start_dialogue() was not found.")
 		return
 
-	dlg.call("start_dialogue", clean, portrait)
+	var npc := get_parent() as NPC
+	var speaker: NPCDialogue = npc.npc_dialogue if npc != null else null
+	dlg.call("start_dialogue", clean, portrait, speaker)
 
 	if dlg.has_signal("finished"):
 		await dlg.finished

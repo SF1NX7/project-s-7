@@ -80,6 +80,9 @@ func _on_body_entered(body: Node2D) -> void:
 		# and clears it on entry; no new Autoload is needed.
 		get_tree().root.set_meta("pre_battle_sequence", pre_battle_dialogue)
 		get_tree().root.set_meta("pre_battle_destination", battle_scene)
+		var character_audio := body.get_node_or_null(^"CharacterAudio")
+		if character_audio != null and character_audio.get("profile") is CharacterAudioProfile:
+			get_tree().root.set_meta("pre_battle_player_voice", character_audio.get("profile"))
 		next_scene = PRE_BATTLE_SCENE
 	else:
 		get_tree().root.remove_meta("pre_battle_sequence")

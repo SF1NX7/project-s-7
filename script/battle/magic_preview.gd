@@ -577,6 +577,8 @@ func _play() -> void:
 		_visual = Visual.new()
 		_visual.setup(_fight)
 		await _visual.darken(_spell.screen_darkness, _spell.darken_duration)
+		if _spell.audio_cast != null:
+			_spell.audio_cast.play_one_shot(get_tree().root)
 		if _hero.sprite_frames.has_animation(&"attack") and _hero.sprite_frames.get_frame_count(&"attack") > 0:
 			_hero.play(&"attack")
 			var seconds: float = 0.0

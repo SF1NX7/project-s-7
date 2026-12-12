@@ -60,7 +60,10 @@ func _move_sprite(phase: float, sprite: AnimatedSprite2D, start: Vector2, end: V
 		sprite.rotation = rotation_offset
 		sprite.flip_h = end.x < start.x
 
-func play_spell(spell: SpellData, cast_world: Vector2, hit_world: Vector2) -> void:
+func play_spell(spell: SpellData, cast_world: Vector2, hit_world: Vector2, hit_target: bool = true) -> void:
+	var sound_host := get_tree().root
+	if spell.audio_projectile != null:
+		spell.audio_projectile.play_one_shot(sound_host)
 	var start: Vector2 = to_local(cast_world)
 	var end: Vector2 = to_local(hit_world)
 	if spell.visual_mode == 2:
@@ -74,6 +77,10 @@ func play_spell(spell: SpellData, cast_world: Vector2, hit_world: Vector2) -> vo
 			tween.tween_method(_move_sprite.bind(projectile, start, end, spell), 0.0, 1.0, duration)
 			await tween.finished
 			projectile.queue_free()
+	if hit_target and spell.audio_impact != null:
+		spell.audio_impact.play_one_shot(sound_host)
+	if spell.audio_explosion != null:
+		spell.audio_explosion.play_one_shot(sound_host)
 	var impact: AnimatedSprite2D = _make_sprite(spell.impact_sheet, spell.impact_frames, spell.impact_fps, false, spell.impact_scale)
 	if impact != null:
 		impact.position = get_viewport_rect().size * 0.5 if spell.visual_mode == 3 else end

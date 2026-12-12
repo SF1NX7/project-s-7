@@ -2,6 +2,7 @@ extends Control
 
 ## Pre-battle story scene: events (storyboard) or legacy lines.
 ## Reuses DialogueUI and the original battle transition.
+const MAX_AUDIO: CharacterAudioProfile = preload("res://audio/character_audio/max_audio.tres")
 const INTRO_FADE: PackedScene = preload("res://scene/battle/PreBattleFadeOverlay.tscn")
 
 @export_group("Тест сцены (F6)")
@@ -14,6 +15,7 @@ const INTRO_FADE: PackedScene = preload("res://scene/battle/PreBattleFadeOverlay
 @onready var backdrop_color: ColorRect = $BackdropColor
 @onready var backdrop_dim: ColorRect = $BackdropDim
 
+var _max_audio: CharacterAudioProfile
 var _sequence: PreBattleDialogueSequence
 var _battle_scene: String = ""
 var _running: bool = false
@@ -23,6 +25,11 @@ signal image_advanced
 
 func _ready() -> void:
     var root: Window = get_tree().root
+    if root.has_meta("pre_battle_player_voice"):
+        _max_audio = root.get_meta("pre_battle_player_voice") as CharacterAudioProfile
+        root.remove_meta("pre_battle_player_voice")
+    if _max_audio == null:
+        _max_audio = MAX_AUDIO
     _sequence = root.get_meta("pre_battle_sequence", null) as PreBattleDialogueSequence
     _battle_scene = str(root.get_meta("pre_battle_destination", ""))
     if root.has_meta("pre_battle_sequence"):
@@ -105,29 +112,36 @@ func _display_dialogue(entry: Resource) -> void:
     var spoken: String = str(entry.get("text"))
     if spoken.strip_edges().is_empty():
         return
-    var name: String = _speaker_name(entry) if bool(entry.get("show_speaker_name")) else ""
+    var speaker: Resource = entry.get("speaker_data") as Resource
+    if speaker is EnemyCatalog:
+        speaker = speaker.find_enemy(entry.get("speaker_enemy_id"))
+    var name: String = _speaker_name(entry, speaker) if bool(entry.get("show_speaker_name")) else ""
+    var silent_prefix_length: int = 0
     if not name.is_empty():
         # Prevent resource names from injecting BBCode.
         var safe_name: String = name.replace("[", "［").replace("]", "］")
         spoken = "[b]%s[/b]\n%s" % [safe_name, spoken]
+        silent_prefix_length = safe_name.length() + 1
     var show_picture: bool = bool(entry.get("show_portrait"))
-    var portrait_tex: Texture2D = _speaker_portrait(entry) if show_picture else null
+    var portrait_tex: Texture2D = _speaker_portrait(entry, speaker) if show_picture else null
     var lines: Array[String] = [spoken]
     _apply_dialogue_layout(show_picture)
-    dialogue_ui.start_dialogue(lines, portrait_tex)
+    var voice_profile: CharacterAudioProfile
+    if speaker is HeroData and speaker.hero_name == "Max":
+        voice_profile = _max_audio
+    dialogue_ui.start_dialogue(lines, portrait_tex, speaker, silent_prefix_length, voice_profile)
     await dialogue_ui.finished
 
-func _speaker_name(entry: Resource) -> String:
+func _speaker_name(entry: Resource, speaker: Resource) -> String:
     var custom_name: String = str(entry.get("speaker_name")).strip_edges()
     if not custom_name.is_empty():
         return custom_name
-    return _speaker_property(entry.get("speaker_data") as Resource, ["hero_name", "display_name", "npc_name", "name"])
+    return _speaker_property(speaker, ["hero_name", "display_name", "npc_name", "name"])
 
-func _speaker_portrait(entry: Resource) -> Texture2D:
+func _speaker_portrait(entry: Resource, data: Resource) -> Texture2D:
     var custom_portrait: Texture2D = entry.get("speaker_portrait") as Texture2D
     if custom_portrait != null:
         return custom_portrait
-    var data: Resource = entry.get("speaker_data") as Resource
     if data == null:
         return null
     for field in ["portrait", "portrait_idle", "portrait_normal"]:

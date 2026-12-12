@@ -200,7 +200,7 @@ func _start_dialogue_now() -> void:
 	_play_idle()
 
 	if dialogue_ui.has_method("start_dialogue"):
-		dialogue_ui.start_dialogue(_pick_dialogue_lines(), portrait)
+		dialogue_ui.start_dialogue(_pick_dialogue_lines(), portrait, npc_dialogue)
 
 		if dialogue_ui.has_signal("finished"):
 			await dialogue_ui.finished

@@ -17,8 +17,10 @@
 [ext_resource type="Texture2D" uid="uid://cn7a5vusrxgkn" path="res://art/Portrait/oldman1.png" id="15_heg0q"]
 [ext_resource type="Script" uid="uid://pwpwjeiayhhk" path="res://script/dialogue/DialogueVariant.gd" id="16_by30h"]
 [ext_resource type="Script" uid="uid://bmojo4bqyiu5y" path="res://script/dialogue/NPCDialogue.gd" id="16_kuyyy"]
+[ext_resource type="AudioStream" uid="uid://cgpog711hbkrb" path="res://audio/voice/voice2.wav" id="17_42agq"]
 [ext_resource type="FontFile" uid="uid://b8rlu1ajapsuk" path="res://font/TagesschriftCyrillic-Regular.ttf" id="17_t8ryi"]
 [ext_resource type="Resource" uid="uid://ctlilrq411yft" path="res://data/items/helm_1.tres" id="18_5wcif"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="18_22t65"]
 [ext_resource type="PackedScene" uid="uid://c1ltsobni28d0" path="res://scene/objects/SecretWall.tscn" id="18_qy5u4"]
 [ext_resource type="PackedScene" uid="uid://d2iilp577gfmq" path="res://scene/objects/chest.tscn" id="19_5wcif"]
 [ext_resource type="PackedScene" uid="uid://c64pa8ud8y83u" path="res://scene/ui/menu_ui.tscn" id="20_heg0q"]
@@ -824,6 +826,11 @@ script = ExtResource("11_by30h")
 items = Array[ExtResource("10_heg0q")]([ExtResource("12_kuyyy")])
 metadata/_custom_type_script = "uid://erxev3a6uqsb"
 
+[sub_resource type="Resource" id="Resource_7dlgk"]
+script = ExtResource("18_22t65")
+clips = Array[AudioStream]([ExtResource("17_42agq")])
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
+
 [sub_resource type="Resource" id="Resource_65i5v"]
 script = ExtResource("16_by30h")
 lines = Array[String](["Ого , ну и шлем"])
@@ -836,8 +843,14 @@ metadata/_custom_type_script = "uid://pwpwjeiayhhk"
 
 [sub_resource type="Resource" id="Resource_6pr5i"]
 script = ExtResource("16_kuyyy")
+audio_dialogue_voice = SubResource("Resource_7dlgk")
 variants = Array[ExtResource("16_by30h")]([SubResource("Resource_65i5v"), SubResource("Resource_bev6x")])
 metadata/_custom_type_script = "uid://bmojo4bqyiu5y"
+
+[sub_resource type="Resource" id="Resource_wg55n"]
+script = ExtResource("18_22t65")
+clips = Array[AudioStream]([ExtResource("17_42agq")])
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
 
 [sub_resource type="Resource" id="Resource_e7drw"]
 script = ExtResource("16_by30h")
@@ -846,6 +859,7 @@ metadata/_custom_type_script = "uid://pwpwjeiayhhk"
 
 [sub_resource type="Resource" id="Resource_42agq"]
 script = ExtResource("16_kuyyy")
+audio_dialogue_voice = SubResource("Resource_wg55n")
 variants = Array[ExtResource("16_by30h")]([SubResource("Resource_e7drw")])
 metadata/_custom_type_script = "uid://bmojo4bqyiu5y"
 

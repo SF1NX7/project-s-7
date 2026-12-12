@@ -17,6 +17,8 @@ enum Kind {
 @export_group("02 - Говорящий (Dialogue / Image + Dialogue)")
 ## Accepts HeroData, EnemyData and other resources with name/portrait fields.
 @export var speaker_data: Resource
+## Selects a card when Speaker Data is an EnemyCatalog.
+@export var speaker_enemy_id: StringName
 @export var speaker_name: String = ""
 @export var speaker_portrait: Texture2D
 ## Off: no portrait and NO reserved space for its square frame.

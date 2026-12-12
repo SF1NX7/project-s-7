@@ -79,6 +79,8 @@ func get_movement() -> int:
 @export var audio_cast_voice: SoundCue
 @export var audio_hit_voice: SoundCue
 @export var audio_death_voice: SoundCue
+## Short clip played on every letter in a dialogue line. Dialogue ignores cue cooldown.
+@export var audio_dialogue_voice: SoundCue
 
 @export_group("Audio - Movement")
 @export var audio_footstep: SoundCue

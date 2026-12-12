@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfa2pbtmth4gh"
-path="res://.godot/imported/11.png-7f0428a4cc4f23c0cd8cbac5e5724e16.ctex"
+uid="uid://cnjbupcwok45w"
+path="res://.godot/imported/goblin_1.png-30149198f67984b635f1c8c2498e68d9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://data/items/Magic data/Fire/11.png"
-dest_files=["res://.godot/imported/11.png-7f0428a4cc4f23c0cd8cbac5e5724e16.ctex"]
+source_file="res://art/char/goblin_1.png"
+dest_files=["res://.godot/imported/goblin_1.png-30149198f67984b635f1c8c2498e68d9.ctex"]
 
 [params]
 

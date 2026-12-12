@@ -1,62 +1,73 @@
 extends Node
+class_name DialogueVoice
 
-## Place dialogue_voice.tscn inside the dialogue UI.
-## Assign the current speaker's CharacterAudioProfile with set_speaker().
-## Call play_character(letter) only when a new text letter becomes visible.
-
+## Optional default for dialogue without a character card.
 @export var speaker_profile: CharacterAudioProfile
 
 @onready var _player: AudioStreamPlayer = $Voice
 
-var _last_voice_ms: int = -1000000
+var _letters := RegEx.create_from_string("\\p{L}")
+var _clips: Array[AudioStream] = []
+var _volume_db: float
+var _pitch: float
+var _pitch_variation: float
+var _bus: StringName
 var _previous_index: int = -1
+var _playback: AudioStreamPlaybackPolyphonic
 
 
-func set_speaker(new_profile: CharacterAudioProfile) -> void:
-    speaker_profile = new_profile
+func set_speaker(cue: SoundCue, use_default_profile: bool, voice_profile: CharacterAudioProfile = null) -> void:
+    stop_voice()
+    _clips.clear()
     _previous_index = -1
-    _last_voice_ms = -1000000
-    _player.stop()
+    _bus = &"Master"
+    _pitch = 1.0
+
+    var clips: Array[AudioStream] = []
+    if cue != null and cue.clips.any(func(clip: AudioStream) -> bool: return clip != null):
+        clips = cue.clips
+        _volume_db = cue.volume_db
+        _pitch_variation = cue.random_pitch
+        if AudioServer.get_bus_index(cue.bus) >= 0:
+            _bus = cue.bus
+    else:
+        var profile := voice_profile
+        if profile == null and use_default_profile:
+            profile = speaker_profile
+        if profile != null:
+            clips = profile.voice_sounds
+            _volume_db = profile.voice_volume_db
+            _pitch = profile.voice_pitch
+            _pitch_variation = profile.voice_pitch_variation
+
+    for clip in clips:
+        if clip != null:
+            _clips.append(clip)
 
 
-func play_character(character: String = "") -> void:
-    if speaker_profile == null:
+func play_character(character: String) -> void:
+    if _clips.is_empty() or _letters.search(character) == null:
         return
-    if not character.is_empty():
-        if character.strip_edges().is_empty():
-            return
-        const SILENT_CHARACTERS: String = ".,!?…:;—-()[]{}\"'«»"
-        if SILENT_CHARACTERS.contains(character):
-            return
 
-    var now_ms: int = Time.get_ticks_msec()
-    if now_ms - _last_voice_ms < int(speaker_profile.voice_interval * 1000.0):
+    if _playback == null:
+        _player.play()
+        _playback = _player.get_stream_playback() as AudioStreamPlaybackPolyphonic
+    if _playback == null:
         return
 
-    var valid_indices: Array[int] = []
-    for index in range(speaker_profile.voice_sounds.size()):
-        if speaker_profile.voice_sounds[index] != null:
-            valid_indices.append(index)
-    if valid_indices.is_empty():
-        return
-
-    if valid_indices.size() > 1:
-        valid_indices.erase(_previous_index)
-
-    var index: int = valid_indices[randi_range(0, valid_indices.size() - 1)]
+    var index := 0
+    if _clips.size() > 1:
+        if _previous_index < 0:
+            index = randi_range(0, _clips.size() - 1)
+        else:
+            index = randi_range(0, _clips.size() - 2)
+            if index >= _previous_index:
+                index += 1
     _previous_index = index
-    _last_voice_ms = now_ms
-
-    _player.stream = speaker_profile.voice_sounds[index]
-    _player.volume_db = speaker_profile.voice_volume_db
-    _player.pitch_scale = maxf(
-        0.01, speaker_profile.voice_pitch + randf_range(
-            -speaker_profile.voice_pitch_variation,
-            speaker_profile.voice_pitch_variation
-        )
-    )
-    _player.play()
+    var pitch := maxf(0.1, _pitch + randf_range(-_pitch_variation, _pitch_variation))
+    _playback.play_stream(_clips[index], 0.0, _volume_db, pitch, AudioServer.PLAYBACK_TYPE_DEFAULT, _bus)
 
 
 func stop_voice() -> void:
     _player.stop()
+    _playback = null

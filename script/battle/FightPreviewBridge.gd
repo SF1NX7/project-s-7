@@ -589,35 +589,8 @@ func _show_one_heal_preview(entry: Dictionary) -> void:
 ## Один способ чтения карточек для героев, врагов и будущих боссов.
 ## Card-based audio. No sound logic is stored in character scenes.
 func _audio_play(cue: SoundCue) -> void:
-	if cue == null:
-		return
-
-	# Battle SFX do not depend on a second autoload or the music manager.
-	# SoundCue.clips is configured directly from the ItemData/SpellData inspector.
-	var clips: Variant = cue.get("clips")
-	if not clips is Array or clips.is_empty():
-		return
-	var stream: AudioStream = clips.pick_random() as AudioStream
-	if stream == null:
-		return
-
-	var volume: float = float(cue.get("volume_db"))
-	var pitch_variation: float = maxf(float(cue.get("random_pitch")), 0.0)
-	var bus_name: StringName = StringName(str(cue.get("bus")))
-	if bus_name == &"" or AudioServer.get_bus_index(bus_name) < 0:
-		bus_name = &"Master"
-
-	var player := AudioStreamPlayer.new()
-	player.name = "S7BattleSFX"
-	player.process_mode = Node.PROCESS_MODE_ALWAYS
-	player.stream = stream
-	player.bus = bus_name
-	player.volume_db = volume
-	if pitch_variation > 0.0:
-		player.pitch_scale = clampf(1.0 + randf_range(-pitch_variation, pitch_variation), 0.1, 4.0)
-	player.finished.connect(player.queue_free)
-	get_tree().root.add_child(player)
-	player.play()
+	if cue != null:
+		cue.play_one_shot(get_tree().root)
 
 
 func _audio_from_card(unit: Node2D, property_name: String) -> void:
@@ -1137,23 +1110,21 @@ func present_magic(caster: Node2D, spell: SpellData, result: Dictionary) -> void
 		# Meteor-style spells use their projectile and impact only once.
 		# Following targets retain the looping ground effect and still take their
 		# independently calculated damage and defeat animations.
+		var dodged: bool = bool(action.get("dodged", false))
 		var play_primary: bool = (not spell.play_main_effect_once) or (not primary_effect_played)
 		if play_primary:
-			_audio_play(spell.audio_projectile)
-			await visual.play_spell(spell, cast_point, hit_point)
-			_audio_play(spell.audio_explosion)
+			await visual.play_spell(spell, cast_point, hit_point, not dodged)
 			primary_effect_played = true
 			if spell.has_lingering_effect:
 				await visual.start_lingering(spell, hit_point)
 		elif spell.has_lingering_effect and not spell.keep_effect_between_targets:
 			await visual.start_lingering(spell, hit_point)
 		var victim: String = str(action.get("target_name", target.name))
-		if bool(action.get("dodged", false)):
+		if dodged:
 			await _play_dodge(enemy, tree)
 			await _show_message(output, _battle_text(battle_text_rules.magic_dodge, {"target": victim}), tree, result_hold_seconds)
 		else:
 			_set_portrait_emotion(panel, &"trigger_hit", false)
-			_audio_play(spell.audio_impact)
 			_audio_from_card(target, "audio_hit_voice")
 			await _play_hit(enemy, tree)
 			if panel != null and panel.has_method("animate_damage"):

@@ -4,6 +4,21 @@
 [ext_resource type="Texture2D" uid="uid://dtdpgmp5jj6pl" path="res://data/items/Magic data/Fire/fireball.png" id="1_ttr4t"]
 [ext_resource type="Texture2D" uid="uid://cvda4wx355msv" path="res://data/magic_animations/Fireball_impact1.png" id="2_ttr4t"]
 [ext_resource type="Texture2D" uid="uid://4kbcl6lx3mkj" path="res://data/magic_animations/Fireball_projectile1.png" id="3_rv3cb"]
+[ext_resource type="AudioStream" uid="uid://cdrjx0fpcjvvj" path="res://audio/magic/fire_impact.wav" id="sfx_impact"]
+[ext_resource type="AudioStream" uid="uid://b6xo0jyv4ic5f" path="res://audio/magic/fire_launch.wav" id="sfx_launch"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="spell_sound"]
+
+[sub_resource type="Resource" id="Resource_xq7j4"]
+script = ExtResource("spell_sound")
+clips = Array[AudioStream]([ExtResource("sfx_impact")])
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
+
+[sub_resource type="Resource" id="SoundCue_impact"]
+script = ExtResource("spell_sound")
+
+[sub_resource type="Resource" id="SoundCue_launch"]
+script = ExtResource("spell_sound")
+clips = Array[AudioStream]([ExtResource("sfx_launch")])
 
 [resource]
 script = ExtResource("1_in5fy")
@@ -26,3 +41,6 @@ wave_amplitude = 2.0
 arc_height = 2.0
 cast_offset = Vector2(8, 6)
 impact_offset = Vector2(0, 1)
+audio_projectile = SubResource("SoundCue_launch")
+audio_impact = SubResource("SoundCue_impact")
+audio_explosion = SubResource("Resource_xq7j4")

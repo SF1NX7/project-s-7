@@ -26,10 +26,13 @@ var _index: int = 0
 
 var _typing: bool = false
 var _char_accum: float = 0.0
+var _parsed_line: String = ""
+var _silent_prefix_length: int = 0
 
 @onready var dialogue_box: Control = _get_node_or_find(dialogue_box_path, "DialogueBox") as Control
 @onready var portrait: TextureRect = _get_node_or_find(portrait_path, "Portrait") as TextureRect
 @onready var dialogue_text: RichTextLabel = _get_text_node()
+@onready var _voice: DialogueVoice = get_node_or_null(^"DialogueVoice") as DialogueVoice
 
 func _ready() -> void:
 	visible = false
@@ -45,9 +48,23 @@ func _ready() -> void:
 		dialogue_text.visible_characters = -1
 
 
-func start_dialogue(lines: Array[String], portrait_tex: Texture2D = null) -> void:
+func start_dialogue(
+	lines: Array[String],
+	portrait_tex: Texture2D = null,
+	speaker: Resource = null,
+	silent_prefix_length: int = 0,
+	voice_profile: CharacterAudioProfile = null
+) -> void:
 	if lines.is_empty():
 		return
+
+	_silent_prefix_length = silent_prefix_length
+	if _voice != null:
+		var cue: SoundCue
+		if speaker is HeroData or speaker is EnemyData or speaker is NPCDialogue:
+			cue = speaker.audio_dialogue_voice
+		var use_default_profile := portrait_tex != null and (speaker == null or speaker is NPCDialogue)
+		_voice.set_speaker(cue, use_default_profile, voice_profile)
 
 	_lines = lines
 	_index = 0
@@ -89,12 +106,17 @@ func _process(delta: float) -> void:
 	if cur < 0:
 		cur = 0
 
-	cur += step
-	if cur >= total:
+	var next := mini(cur + step, total)
+	if _voice != null:
+		var prefix := _silent_prefix_length if _index == 0 else 0
+		for i in range(maxi(cur, prefix), mini(next, _parsed_line.length())):
+			_voice.play_character(_parsed_line[i])
+
+	if next >= total:
 		dialogue_text.visible_characters = -1  # show all
 		_typing = false
 	else:
-		dialogue_text.visible_characters = cur
+		dialogue_text.visible_characters = next
 
 
 func _input(event: InputEvent) -> void:
@@ -115,6 +137,8 @@ func _on_accept() -> void:
 	if _typing:
 		dialogue_text.visible_characters = -1
 		_typing = false
+		if _voice != null:
+			_voice.stop_voice()
 		return
 
 	# Otherwise, go next
@@ -137,6 +161,9 @@ func _show_current_line() -> void:
 	dialogue_text.text = _lines[_index]
 
 	_char_accum = 0.0
+	_parsed_line = dialogue_text.get_parsed_text()
+	if _voice != null:
+		_voice.stop_voice()
 
 	if start_fully_revealed:
 		dialogue_text.visible_characters = -1
@@ -147,6 +174,8 @@ func _show_current_line() -> void:
 
 
 func _close() -> void:
+	if _voice != null:
+		_voice.stop_voice()
 	is_active = false
 	_typing = false
 	set_process(false)

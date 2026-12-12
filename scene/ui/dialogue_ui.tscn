@@ -4,6 +4,8 @@
 [ext_resource type="FontFile" uid="uid://b8rlu1ajapsuk" path="res://font/TagesschriftCyrillic-Regular.ttf" id="2_75ktm"]
 [ext_resource type="Texture2D" uid="uid://c4n22js2les01" path="res://art/Portrait/Text_Frame.png" id="3_eg32v"]
 
+[ext_resource type="PackedScene" path="res://scene/audio/dialogue_voice.tscn" id="4_voice"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q4et8"]
 bg_color = Color(0.2177499, 0.15199581, 0.07613736, 0.80784315)
 corner_radius_top_left = 10
@@ -88,3 +90,5 @@ theme_override_font_sizes/bold_font_size = 28
 bbcode_enabled = true
 text = "Abcd"
 metadata/_edit_use_anchors_ = true
+
+[node name="DialogueVoice" parent="." instance=ExtResource("4_voice")]

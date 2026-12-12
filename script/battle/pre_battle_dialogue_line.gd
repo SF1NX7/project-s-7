@@ -5,6 +5,8 @@ class_name PreBattleDialogueLine
 ## Resource with a name/portrait; otherwise use manual fields.
 @export_group("01 - Говорящий")
 @export var speaker_data: Resource
+## Selects a card when Speaker Data is an EnemyCatalog.
+@export var speaker_enemy_id: StringName
 @export var speaker_name: String = ""
 @export var speaker_portrait: Texture2D
 ## False = narration layout: remove portrait frame and expand dialogue text.

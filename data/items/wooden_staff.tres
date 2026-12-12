@@ -2,9 +2,22 @@
 
 [ext_resource type="Script" uid="uid://t1mc6m4ghibm" path="res://script/system/ItemData.gd" id="1_cpk3y"]
 [ext_resource type="SpriteFrames" uid="uid://ddq6m8o1bivhw" path="res://art/anim/fight_anim/Heroes/Sara/wood_staff.tres" id="1_gsnah"]
+[ext_resource type="AudioStream" uid="uid://ctxbx8e55w8n6" path="res://audio/other/hit_1.wav" id="1_hjr2b"]
 [ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="1_hxyp2"]
 [ext_resource type="Texture2D" uid="uid://b8ciqwwtvh7a6" path="res://art/items/Weapon/staff/WoosStaff_icon.png" id="2_gsnah"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="2_uc8l6"]
 [ext_resource type="Texture2D" uid="uid://dneb7rck6gde8" path="res://art/items/Weapon/staff/WoosStaff_prew.png" id="3_6aegx"]
+[ext_resource type="AudioStream" uid="uid://b17l57356g5cp" path="res://audio/weapon/wood_sword_att.wav" id="3_ujk20"]
+
+[sub_resource type="Resource" id="Resource_sgpu7"]
+script = ExtResource("2_uc8l6")
+clips = Array[AudioStream]([ExtResource("1_hjr2b")])
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
+
+[sub_resource type="Resource" id="Resource_6ha2g"]
+script = ExtResource("2_uc8l6")
+clips = Array[AudioStream]([ExtResource("3_ujk20")])
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
 
 [sub_resource type="Resource" id="Resource_ayrty"]
 script = ExtResource("1_hxyp2")
@@ -24,4 +37,6 @@ item_class = 0
 equip_slot = 4
 required_profs_mask = 16
 bonuses = SubResource("Resource_ayrty")
+audio_weapon_swing = SubResource("Resource_6ha2g")
+audio_weapon_impact = SubResource("Resource_sgpu7")
 metadata/_custom_type_script = "uid://t1mc6m4ghibm"
