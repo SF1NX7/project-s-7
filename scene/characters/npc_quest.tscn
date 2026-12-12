@@ -102,7 +102,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_nf56m")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Down",
 "speed": 5.0
 }, {
@@ -110,7 +110,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_7hhwk")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Idle_down",
 "speed": 5.0
 }, {
@@ -118,7 +118,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_57rxi")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Idle_left",
 "speed": 5.0
 }, {
@@ -126,7 +126,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_s1nf6")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Idle_right",
 "speed": 5.0
 }, {
@@ -134,7 +134,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_24881")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Idle_up",
 "speed": 5.0
 }, {
@@ -151,7 +151,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_kqfvc")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Left",
 "speed": 5.0
 }, {
@@ -168,7 +168,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_sqj8n")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Right",
 "speed": 5.0
 }, {
@@ -185,7 +185,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ke32y")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Up",
 "speed": 5.0
 }]
@@ -205,7 +205,7 @@ reward_items = Array[ExtResource("3_7hhwk")]([ExtResource("4_57rxi")])
 portrait = ExtResource("2_7hhwk")
 
 [node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=2139026874]
-position = Vector2(0, -14)
+position = Vector2(0, -18)
 sprite_frames = SubResource("SpriteFrames_otxf8")
 animation = &"Down"
 frame_progress = 0.5538618
