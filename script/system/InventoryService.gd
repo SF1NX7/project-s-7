@@ -82,6 +82,31 @@ func add_items(new_items: Array) -> void:
 		add_item(it)
 
 
+func can_accept_items(new_items: Array) -> bool:
+	var incoming_count := new_items.size() - new_items.count(null)
+	if incoming_count == 0:
+		return true
+
+	_import_from_inventory_screen_once()
+	var inv := _find_inventory_screen()
+	var capacity := 32
+	var occupied := items.size()
+	if inv != null:
+		if "default_item_count" in inv:
+			capacity = int(inv.default_item_count)
+		if "starting_items" in inv:
+			var displayed_items: Array = inv.starting_items
+			occupied = maxi(occupied, displayed_items.size() - displayed_items.count(null))
+	return occupied + incoming_count <= capacity
+
+
+## InventoryScreen already removed its own selected entry.
+func discard_item(item: ItemData) -> void:
+	items.erase(item)
+	_queued_items.erase(item)
+	emit_signal("inventory_changed")
+
+
 func remove_item_id(id_key: String) -> bool:
 	var want: String = id_key.strip_edges()
 	if want == "":

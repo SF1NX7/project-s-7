@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3 uid="uid://di6xpvic80kfy"]
+
+[ext_resource type="AudioStream" uid="uid://c22jvk723dbqo" path="res://audio/objects/door_open.ogg" id="1_agr27"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="1_cue"]
+
+[resource]
+script = ExtResource("1_cue")
+clips = Array[AudioStream]([ExtResource("1_agr27")])

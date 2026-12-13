@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SoundCue" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://script/audio/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://audio/objects/chest_open.wav" id="2_clip"]
+
+[resource]
+script = ExtResource("1_cue")
+clips = Array[AudioStream]([ExtResource("2_clip")])

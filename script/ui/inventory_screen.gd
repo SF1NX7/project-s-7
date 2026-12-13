@@ -1057,6 +1057,7 @@ func _on_drop_pressed() -> void:
 		return
 
 	if _remove_one_instance_from_inventory(item):
+		Inventory_Service.discard_item(item)
 		_apply_filter()
 		selected_slot = clampi(selected_slot, 0, max(_slot_count - 1, 0))
 		_select_slot(selected_slot)

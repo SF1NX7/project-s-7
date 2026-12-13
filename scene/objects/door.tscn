@@ -3,6 +3,13 @@
 [ext_resource type="Script" uid="uid://ditmoitkwngg" path="res://script/system/door.gd" id="1_vwy5n"]
 [ext_resource type="Texture2D" uid="uid://ccp5vgg7fbi2a" path="res://art/doors/door1_closed.png" id="2_ox2ys"]
 [ext_resource type="Texture2D" uid="uid://dbs36n7mpcf8b" path="res://art/doors/door1_open.png" id="3_g5bwa"]
+[ext_resource type="Resource" path="res://audio/objects/door_close.tres" id="4_r6p58"]
+[ext_resource type="Resource" path="res://audio/objects/door_open.tres" id="5_ug0gb"]
+[ext_resource type="Script" uid="uid://66t63peto23r" path="res://script/system/DoorData.gd" id="6_78g8j"]
+
+[sub_resource type="Resource" id="Resource_wlaqa"]
+script = ExtResource("6_78g8j")
+metadata/_custom_type_script = "uid://66t63peto23r"
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vwy5n"]
 size = Vector2(32, 42)
@@ -12,6 +19,7 @@ z_index = -1
 script = ExtResource("1_vwy5n")
 closed_texture = ExtResource("2_ox2ys")
 open_texture = ExtResource("3_g5bwa")
+data = SubResource("Resource_wlaqa")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1455771168]
 position = Vector2(0, -5)

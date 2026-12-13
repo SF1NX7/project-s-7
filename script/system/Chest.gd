@@ -28,12 +28,15 @@ class_name Chest
 
 @export_group("Dialogue")
 @export var opened_header: String = "Вы открыли сундук."
+@export var inventory_full_message: String = "В инвентаре не хватает места. Освободите место и откройте сундук снова."
 @export var already_opened_header: String = "Сундук пуст."
 @export var gold_line_template: String = "Вы нашли %d золота."
 @export var item_line_template: String = "Вы нашли: %s"
 @export var header_font_size: int = 36
 @export var loot_font_size: int = 36
 @export var portrait: Texture2D
+
+var _showing_inventory_full: bool = false
 
 @onready var spr: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 @onready var hit_area: Area2D = get_node_or_null("HitArea") as Area2D
@@ -54,16 +57,43 @@ func _ready() -> void:
 
 
 func interact(_player: Node = null) -> void:
+	if _showing_inventory_full:
+		return
 	if opened and one_time:
 		_show_already_opened_message()
+		return
+	if data != null and not Inventory_Service.can_accept_items(data.items):
+		await _show_inventory_full()
 		return
 
 	_open()
 
 
+func _show_inventory_full() -> void:
+	_showing_inventory_full = true
+	_update_sprite()
+	if not opened and data.audio_open != null:
+		data.audio_open.play_one_shot(self)
+
+	var dlg: Node = _find_dialogue_ui()
+	if dlg != null and dlg.has_method("start_dialogue"):
+		var lines: Array[String] = [_center_size(inventory_full_message, loot_font_size)]
+		dlg.call("start_dialogue", lines, portrait)
+		if dlg.has_signal("finished"):
+			await dlg.finished
+
+	_showing_inventory_full = false
+	_update_sprite()
+	if not opened and data.audio_close != null:
+		data.audio_close.play_one_shot(self)
+
+
 func _open() -> void:
+	var first_open := not opened
 	opened = true
 	_update_sprite()
+	if first_open and data != null and data.audio_open != null:
+		data.audio_open.play_one_shot(self)
 
 	var id_text: String = _get_state_id()
 	if Save_Manager != null:
@@ -143,7 +173,7 @@ func _update_sprite() -> void:
 	if spr == null:
 		return
 
-	if opened and opened_texture != null:
+	if (opened or _showing_inventory_full) and opened_texture != null:
 		spr.texture = opened_texture
 	elif closed_texture != null:
 		spr.texture = closed_texture
