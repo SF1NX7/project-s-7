@@ -22,8 +22,8 @@ class_name SecretWall
 @export var item_data: ItemData
 
 @export_group("Dialogue")
-@export var opened_text: String = "Вы нашли тайник."
-@export var already_opened_text: String = "Здесь больше ничего нет."
+@export_multiline var opened_text: String = "Вы нашли тайник."
+@export_multiline var already_opened_text: String = "Здесь больше ничего нет."
 @export var item_line_template: String = "Вы нашли: %s"
 @export var header_font_size: int = 36
 @export var loot_font_size: int = 36

@@ -10,8 +10,10 @@
 [ext_resource type="PackedScene" uid="uid://c4pn5jj6ffbty" path="res://scene/characters/npc_quest.tscn" id="7_qy5u4"]
 [ext_resource type="Texture2D" uid="uid://b8lvk3dvn43xm" path="res://art/Tiles/WaterTiles/water_animatiom_1.png" id="8_b3hyh"]
 [ext_resource type="Script" uid="uid://t1mc6m4ghibm" path="res://script/system/ItemData.gd" id="10_heg0q"]
+[ext_resource type="Resource" path="res://audio/objects/chest_close.tres" id="10_y2m65"]
 [ext_resource type="Script" uid="uid://erxev3a6uqsb" path="res://script/system/ChestData.gd" id="11_by30h"]
 [ext_resource type="PackedScene" uid="uid://bsxqpd3pfv3fa" path="res://scene/ui/portal.tscn" id="11_heg0q"]
+[ext_resource type="Resource" path="res://audio/objects/chest_open.tres" id="11_on06l"]
 [ext_resource type="Resource" uid="uid://cy6n0261cs7eq" path="res://data/items/Potions/hp_small.tres" id="12_kuyyy"]
 [ext_resource type="PackedScene" uid="uid://by6aaijw277na" path="res://scene/objects/door.tscn" id="14_u6jkk"]
 [ext_resource type="Texture2D" uid="uid://cn7a5vusrxgkn" path="res://art/Portrait/oldman1.png" id="15_heg0q"]
@@ -30,7 +32,7 @@
 [ext_resource type="PackedScene" uid="uid://cgbnfh2rqqyjw" path="res://scene/world/SaveShrine.tscn" id="27_bev6x"]
 [ext_resource type="PackedScene" uid="uid://d22ucplxlxvs" path="res://scene/ui/PartyHpHotspot.tscn" id="27_t8ryi"]
 [ext_resource type="PackedScene" path="res://scene/audio/SceneMusic.tscn" id="28_6pr5i"]
-[ext_resource type="AudioStream" uid="uid://blxvhhiyej0d4" path="res://audio/BG_1.ogg" id="29_e7drw"]
+[ext_resource type="AudioStream" uid="uid://dixoouumestqj" path="res://audio/music/wood_music1.ogg" id="33_b45s4"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bev6x"]
 texture = ExtResource("2_kuyyy")
@@ -1005,5 +1007,6 @@ position = Vector2(-272, -144)
 message_lines = Array[String](["Вы касаетесь куста... И чувствуете жжение", "Вы теряете 3 ед. здоровья"])
 
 [node name="SceneMusic" parent="." unique_id=85715201 instance=ExtResource("28_6pr5i")]
-music = ExtResource("29_e7drw")
-volume_db = 3.0
+music = ExtResource("33_b45s4")
+volume_db = -3.0
+fade_seconds = 0.2

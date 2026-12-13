@@ -11,11 +11,15 @@
 [ext_resource type="PackedScene" uid="uid://c4pn5jj6ffbty" path="res://scene/characters/npc_quest.tscn" id="7_pw4cv"]
 [ext_resource type="PackedScene" uid="uid://d5r87lolq6o8" path="res://scene/ui/dialogue_ui.tscn" id="10_45i6h"]
 [ext_resource type="Texture2D" uid="uid://cn7a5vusrxgkn" path="res://art/Portrait/oldman1.png" id="10_dw4d5"]
+[ext_resource type="AudioStream" uid="uid://cgpog711hbkrb" path="res://audio/voice/voice2.wav" id="10_pw4cv"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="11_1rh30"]
 [ext_resource type="PackedScene" uid="uid://bsxqpd3pfv3fa" path="res://scene/ui/portal.tscn" id="11_en8mq"]
 [ext_resource type="Script" uid="uid://bmojo4bqyiu5y" path="res://script/dialogue/NPCDialogue.gd" id="11_qf2io"]
 [ext_resource type="PackedScene" uid="uid://beifm5ixvfjwe" path="res://scene/ui/fade_layer.tscn" id="12_2ayqp"]
 [ext_resource type="Script" uid="uid://pwpwjeiayhhk" path="res://script/dialogue/DialogueVariant.gd" id="12_pw4cv"]
 [ext_resource type="PackedScene" uid="uid://d4n0sh34pluna" path="res://scene/ui/InspectHotspot.tscn" id="15_lj28w"]
+[ext_resource type="PackedScene" path="res://scene/audio/SceneMusic.tscn" id="19_op85r"]
+[ext_resource type="AudioStream" uid="uid://dixoouumestqj" path="res://audio/music/wood_music1.ogg" id="20_45i6h"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lj28w"]
 texture = ExtResource("5_udg7s")
@@ -673,12 +677,18 @@ sources/0 = SubResource("TileSetAtlasSource_334om")
 sources/1 = SubResource("TileSetAtlasSource_1rh30")
 sources/2 = SubResource("TileSetAtlasSource_op85r")
 
+[sub_resource type="Resource" id="Resource_s5aen"]
+script = ExtResource("11_1rh30")
+clips = Array[AudioStream]([ExtResource("10_pw4cv")])
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
+
 [sub_resource type="Resource" id="Resource_1rh30"]
 script = ExtResource("12_pw4cv")
 metadata/_custom_type_script = "uid://pwpwjeiayhhk"
 
 [sub_resource type="Resource" id="Resource_op85r"]
 script = ExtResource("11_qf2io")
+audio_dialogue_voice = SubResource("Resource_s5aen")
 variants = Array[ExtResource("12_pw4cv")]([SubResource("Resource_1rh30")])
 metadata/_custom_type_script = "uid://bmojo4bqyiu5y"
 
@@ -757,3 +767,6 @@ shape = SubResource("RectangleShape2D_334om")
 [node name="hotspot well L" parent="." unique_id=1744569819 instance=ExtResource("15_lj28w")]
 position = Vector2(-112, -208)
 message_lines = Array[String](["Полка забита старыми книгами"])
+
+[node name="SceneMusic" parent="." unique_id=2090159304 instance=ExtResource("19_op85r")]
+music = ExtResource("20_45i6h")

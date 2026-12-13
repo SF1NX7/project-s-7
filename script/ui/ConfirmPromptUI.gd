@@ -56,6 +56,13 @@ func ask(question: String, yes_text: String = "Да", no_text: String = "Нет"
 	_no_text = no_text
 	_selected_yes = true
 	_active = true
+	# Shrine settings arrive after _ready and may change between interactions.
+	for key in [&"normal_font", &"bold_font"]:
+		if font != null:
+			_label.add_theme_font_override(key, font)
+		else:
+			_label.remove_theme_font_override(key)
+	_label.size = box_size - Vector2.ONE * (2 * padding)
 
 	_update_text()
 
@@ -144,3 +151,8 @@ func _update_text() -> void:
 	text += "[/font_size][/center]"
 
 	_label.text = text
+	var height := maxf(box_size.y, _label.get_content_height() + 2.0 * padding)
+	_panel.size = Vector2(box_size.x, height)
+	_label.size.y = height - 2.0 * padding
+	_panel.position = box_position
+	_panel.position.y = clampf(box_position.y, 0.0, maxf(0.0, get_viewport().get_visible_rect().size.y - height))

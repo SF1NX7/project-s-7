@@ -16,6 +16,8 @@ class_name SaveShrine
 @export var no_text: String = "Нет"
 
 @export_group("Dialogue")
+## Размер текста святыни, вопроса и вариантов ответа.
+@export_range(12, 48, 1) var font_size: int = 36
 @export var before_prompt_lines: Array[String] = [
 	"Святыня излучает мягкий свет..."
 ]
@@ -100,8 +102,9 @@ func _apply_prompt_style(prompt: ConfirmPromptUI) -> void:
 		return
 	prompt.box_position = prompt_box_position
 	prompt.box_size = prompt_box_size
-	if prompt_font != null:
-		prompt.font = prompt_font
+	prompt.question_font_size = font_size
+	prompt.option_font_size = font_size
+	prompt.font = prompt_font
 
 
 func _show_lines(lines: Array[String]) -> void:
@@ -112,7 +115,10 @@ func _show_lines(lines: Array[String]) -> void:
 	if dlg == null or not dlg.has_method("start_dialogue"):
 		return
 
-	dlg.call("start_dialogue", lines, null)
+	var formatted: Array[String] = []
+	for line in lines:
+		formatted.append("[font_size=%d]%s[/font_size]" % [font_size, line])
+	dlg.call("start_dialogue", formatted, null)
 
 	if dlg.has_signal("finished"):
 		await dlg.finished
