@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const MENU_AUDIO = preload("res://audio/ui/world_menu.tres")
+
 @onready var ui_root: Node = $UiRoot
 @onready var menu_root: Control = ui_root.get_node_or_null("MenuRoot")
 
@@ -125,6 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_open:
 		return
 
+	var previous := selected_index
 	if event.is_action_pressed("move_up"):
 		selected_index = 0
 		_update_selection_frame()
@@ -146,11 +149,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_crossmenu_visuals()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("action"):
+		MENU_AUDIO.confirm(self)
 		_activate_selected()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel"):
 		_close_menu()
 		get_viewport().set_input_as_handled()
+	if selected_index != previous:
+		MENU_AUDIO.move(self)
 
 
 func _toggle_menu() -> void:

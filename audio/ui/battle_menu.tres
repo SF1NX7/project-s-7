@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MenuSounds" format=3]
+
+[ext_resource type="Script" path="res://script/audio/menu_sounds.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://audio/ui/battle_menu_move.wav" id="2_move"]
+[ext_resource type="AudioStream" path="res://audio/ui/battle_menu_confirm.wav" id="3_confirm"]
+
+[resource]
+script = ExtResource("1_script")
+move_sound = ExtResource("2_move")
+confirm_sound = ExtResource("3_confirm")

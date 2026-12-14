@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Battle cross menu matching the adventure MenuRoot layout and editor workflow.
 signal command_selected(command: String)
 
+const MENU_AUDIO = preload("res://audio/ui/battle_menu.tres")
+
 @export_group("Connections")
 @export var cursor_path: NodePath = ^"../BattleCursor"
 @export var turn_path: NodePath = ^"../BattleTurn"
@@ -66,6 +68,7 @@ func _input(event: InputEvent) -> void:
 		key = key_event.keycode
 
 	if is_open:
+		var previous := selected_index
 		match key:
 			KEY_W, KEY_UP:
 				selected_index = 0
@@ -80,16 +83,20 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 			KEY_E:
+				MENU_AUDIO.confirm(self)
 				command_selected.emit(COMMANDS[selected_index])
 				get_viewport().set_input_as_handled()
 				return
 			_:
 				return
+		if selected_index != previous:
+			MENU_AUDIO.move(self)
 		_update_visuals()
 		get_viewport().set_input_as_handled()
 		return
 
 	if key == KEY_E and _is_cursor_on_active_hero():
+		MENU_AUDIO.confirm(self)
 		open_menu()
 		get_viewport().set_input_as_handled()
 

@@ -76,3 +76,22 @@ func _process(delta: float) -> void:
 	if _progress >= 1.0:
 		previous.stop()
 		set_process(false)
+
+
+# Keep both tracks and any unfinished map crossfade at their current position.
+var _fight_count := 0
+var _previous_mode: ProcessMode = Node.PROCESS_MODE_INHERIT
+
+func suspend_for_fight() -> void:
+	if _fight_count == 0:
+		_previous_mode = process_mode
+		process_mode = Node.PROCESS_MODE_DISABLED
+	_fight_count += 1
+
+
+func resume_after_fight() -> void:
+	if _fight_count == 0:
+		return
+	_fight_count -= 1
+	if _fight_count == 0:
+		process_mode = _previous_mode

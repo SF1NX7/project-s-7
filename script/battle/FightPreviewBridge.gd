@@ -41,6 +41,28 @@ extends Node
 ## Следующее нажатие подтверждает сообщение.
 @export var press_to_reveal_full_text: bool = true
 
+@export_group("Звук боевого текста")
+## Короткий звук на букву или цифру. Очистите поле для отключения.
+@export var typing_sound: AudioStream = preload("res://audio/battle/text_tick.wav")
+@export_range(-60.0, 6.0, 0.5) var typing_volume_db := -15.0
+@export_range(0.5, 2.0, 0.01) var typing_pitch := 1.0
+@export_range(0.0, 0.4, 0.01) var typing_pitch_variation := 0.04
+@export_group("LEVEL UP")
+## Один сигнал на каждый новый уровень. На страницах прибавок не повторяется.
+@export var level_up_sound: AudioStream = preload("res://audio/battle/level_up.wav")
+@export_range(-60.0, 6.0, 0.5) var level_up_volume_db := -7.0
+@export_range(0.5, 2.0, 0.01) var level_up_pitch := 1.0
+
+@export_group("LEVEL UP Animation")
+## Кадры эффекта. Пустое поле отключает только анимацию.
+@export var level_up_frames: SpriteFrames
+## Имя анимации внутри SpriteFrames.
+@export var level_up_animation: StringName = &"default"
+## Смещение относительно центра спрайта героя.
+@export var level_up_offset := Vector2.ZERO
+@export_range(0.1, 8.0, 0.05) var level_up_scale := 1.0
+@export_range(0.1, 5.0, 0.05) var level_up_speed := 1.0
+
 @export_group("Переходы FightScene")
 ## Включить плавное затемнение при входе в FightScene и выходе из неё.
 @export var fade_enabled: bool = true
@@ -139,11 +161,33 @@ func _battle_text(template: String, values: Dictionary = {}) -> String:
 	return template.format(values)
 
 
+var _audible_char := RegEx.create_from_string(r"[\p{L}\p{N}]")
+var _text_rng := RandomNumberGenerator.new()
+
+
+func _message_player(output: RichTextLabel, channel: String, clip: AudioStream, volume: float) -> AudioStreamPlayer:
+	var player := output.get_node_or_null(NodePath(channel)) as AudioStreamPlayer
+	if player == null:
+		player = AudioStreamPlayer.new()
+		player.name = channel
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
+		output.add_child(player)
+	player.stop()
+	player.stream = clip
+	player.volume_db = volume
+	return player
+
+
 func _show_message(output: RichTextLabel, message: String, tree: SceneTree, hold_seconds: float) -> void:
 	if output != null:
 		output.text = message
 		output.visible_characters = -1
 		if typewriter_enabled:
+			var parsed := output.get_parsed_text()
+			var voice: AudioStreamPlayer
+			if typing_sound != null:
+				voice = _message_player(output, "TypingVoice", typing_sound, typing_volume_db)
+				voice.max_polyphony = 6
 			output.visible_characters = 0
 			_typing_message = true
 			_skip_typing = false
@@ -156,6 +200,11 @@ func _show_message(output: RichTextLabel, message: String, tree: SceneTree, hold
 				if _skip_typing or not is_instance_valid(output):
 					break
 				output.visible_characters = character_index + 1
+				if voice != null and character_index < parsed.length() and _audible_char.search(parsed[character_index]) != null:
+					voice.pitch_scale = typing_pitch + _text_rng.randf_range(-typing_pitch_variation, typing_pitch_variation)
+					voice.play()
+			if _skip_typing and is_instance_valid(voice):
+				voice.stop()
 			if is_instance_valid(output):
 				output.visible_characters = -1
 			_typing_message = false
@@ -192,7 +241,36 @@ func _show_fight_loot(output: RichTextLabel, tree: SceneTree, enemy_unit: Node2D
 
 ## Level-ups appear in the SAME FightScene dialogue, after actual XP is claimed.
 ## Level-up header stays separate; stat changes are paged in groups of two lines.
-func _show_level_up_events(output: RichTextLabel, tree: SceneTree, events: Array) -> void:
+func _play_level_up_effect(body: AnimatedSprite2D) -> void:
+	if level_up_frames == null or not is_instance_valid(body) or not body.is_inside_tree():
+		return
+	var clip := level_up_animation
+	if not level_up_frames.has_animation(clip):
+		var names := level_up_frames.get_animation_names()
+		if names.size() != 1:
+			push_warning("LEVEL UP: нет анимации " + str(clip))
+			return
+		clip = names[0]
+	if level_up_frames.get_frame_count(clip) == 0 or level_up_frames.get_animation_speed(clip) <= 0.0:
+		return
+	var old := body.get_node_or_null("LevelUpEffect") as AnimatedSprite2D
+	if old != null:
+		old.free()
+	var effect := AnimatedSprite2D.new()
+	effect.name = "LevelUpEffect"
+	effect.process_mode = Node.PROCESS_MODE_ALWAYS
+	effect.sprite_frames = level_up_frames.duplicate() as SpriteFrames
+	effect.sprite_frames.set_animation_loop(clip, false)
+	effect.position = level_up_offset
+	effect.scale = Vector2.ONE * level_up_scale
+	effect.speed_scale = level_up_speed
+	effect.z_index = 10
+	effect.animation_finished.connect(effect.queue_free)
+	body.add_child(effect)
+	effect.play(clip)
+
+
+func _show_level_up_events(output: RichTextLabel, tree: SceneTree, events: Array, body: AnimatedSprite2D = null) -> void:
 	if battle_text_rules == null:
 		return
 	for value in events:
@@ -201,6 +279,11 @@ func _show_level_up_events(output: RichTextLabel, tree: SceneTree, events: Array
 		var event: Dictionary = value
 		var hero_name: String = str(event.get("hero", "Герой"))
 		var hero_level: int = int(event.get("level", 1))
+		_play_level_up_effect(body)
+		if is_instance_valid(output) and level_up_sound != null:
+			var fanfare := _message_player(output, "LevelUpSignal", level_up_sound, level_up_volume_db)
+			fanfare.pitch_scale = level_up_pitch
+			fanfare.play()
 		await _show_message(output, _battle_text(battle_text_rules.level_up, {"hero": hero_name, "level": hero_level}), tree, result_hold_seconds)
 		var changes: Dictionary = event.get("stats", {})
 		var stat_names: Dictionary = {
@@ -438,7 +521,7 @@ func _show_one_preview(entry: Dictionary) -> void:
 	if is_instance_valid(_combat) and _combat.has_method("claim_pending_experience_for_fight"):
 		var level_events: Array = _combat.call("claim_pending_experience_for_fight")
 		await _show_fight_xp(output, tree)
-		await _show_level_up_events(output, tree, level_events)
+		await _show_level_up_events(output, tree, level_events, hero)
 	# Сначала закрываем FightScene затемнением, потом убираем её из дерева.
 	if fade_enabled:
 		await _fade_to(1.0, fade_out_seconds, tree)
@@ -568,7 +651,7 @@ func _show_one_heal_preview(entry: Dictionary) -> void:
 		var level_events: Array = _combat.call("claim_pending_experience_for_fight")
 		if _combat.has_method("take_fight_xp_messages"):
 			_combat.call("take_fight_xp_messages") # Healing already shows EXP beside recovered HP.
-		await _show_level_up_events(output, tree, level_events)
+		await _show_level_up_events(output, tree, level_events, actor_sprite if not enemy_actor else null)
 
 	if fade_enabled:
 		await _fade_to(1.0, fade_out_seconds, tree)
@@ -1145,7 +1228,7 @@ func present_magic(caster: Node2D, spell: SpellData, result: Dictionary) -> void
 	if is_instance_valid(_combat) and _combat.has_method("claim_pending_magic_experience_for_fight"):
 		var level_events: Array = _combat.call("claim_pending_magic_experience_for_fight")
 		await _show_fight_xp(output, tree)
-		await _show_level_up_events(output, tree, level_events)
+		await _show_level_up_events(output, tree, level_events, hero)
 	if fade_enabled:
 		await _fade_to(1.0, fade_out_seconds, tree)
 	_overlay.queue_free()

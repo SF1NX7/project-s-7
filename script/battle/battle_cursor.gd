@@ -1,5 +1,7 @@
 extends Node2D
 
+const MENU_AUDIO = preload("res://audio/ui/battle_menu.tres")
+
 @export_group("Grid")
 @export_range(1, 128, 1) var cell_size: int = 32
 @export var grid_origin: Vector2 = Vector2.ZERO
@@ -126,6 +128,7 @@ func _move(direction: Vector2i) -> void:
 	if next_cell == selected_cell:
 		return
 	selected_cell = next_cell
+	MENU_AUDIO.move(self)
 	_update_cursor()
 	cell_changed.emit(selected_cell)
 

@@ -1,6 +1,8 @@
 extends Node
 ## Battle turn controller. Stable queue with optional allied/enemy turn grouping.
 
+const MENU_AUDIO = preload("res://audio/ui/battle_menu.tres")
+
 @export_group("References")
 @export var units_path: NodePath = ^"../Units"
 @export var cursor_path: NodePath = ^"../BattleCursor"
@@ -460,6 +462,7 @@ func _spell_target_input(key: Key) -> void:
 func _move_spell_center(step: Vector2i) -> void:
 	if _pending_spell == null:
 		return
+	var previous := _spell_center
 	if _pending_spell.free_targeting:
 		var next_cell: Vector2i = _spell_center + step
 		if _spell_centers.has(next_cell):
@@ -471,6 +474,8 @@ func _move_spell_center(step: Vector2i) -> void:
 		var index: int = _spell_single_cells.find(_spell_center)
 		var increment: int = 1 if step.x + step.y > 0 else -1
 		_set_spell_center(_spell_single_cells[posmod(index + increment, _spell_single_cells.size())])
+	if previous != _spell_center:
+		MENU_AUDIO.move(self)
 
 
 
@@ -614,6 +619,7 @@ func _confirm_spell_targeting() -> void:
 		_is_switching = false
 		_show_attack_notice(str(result.get("reason", "Магия недоступна")))
 		return
+	MENU_AUDIO.confirm(self)
 	_end_spell_targeting(true)
 	# Do not allow movement or menu input during the batch.
 	var movement: Node2D = get_node_or_null(^"../BattleMove") as Node2D
@@ -815,6 +821,8 @@ func _focus_item_target() -> void:
 
 func _cycle_item_target(step: int) -> void:
 	if _item_targeting_active and not _item_targets.is_empty():
+		if _item_targets.size() > 1:
+			MENU_AUDIO.move(self)
 		_item_target_index = posmod(_item_target_index + step, _item_targets.size())
 		_focus_item_target()
 
@@ -870,6 +878,7 @@ func _confirm_item_targeting() -> void:
 		_is_switching = false
 		_show_attack_notice(str(result.get("reason", "Не удалось использовать предмет.")))
 		return
+	MENU_AUDIO.confirm(self)
 	_end_item_targeting()
 	print("S7 HEAL: ", treating_unit.name, " -> ", unit.name, ", HP +", int(result.get("healed", 0)))
 	# Завершаем ход только после закрытия FightScene и фиксации реального HP.
@@ -1001,6 +1010,8 @@ func _input(event: InputEvent) -> void:
 func _cycle_attack_target(step: int) -> void:
 	if not _attack_targeting_active or _attack_targets.is_empty() or _cursor == null:
 		return
+	if _attack_targets.size() > 1:
+		MENU_AUDIO.move(self)
 	_attack_target_index = posmod(_attack_target_index + step, _attack_targets.size())
 	var target: Node2D = _attack_targets[_attack_target_index]
 	if not is_instance_valid(target):
@@ -1071,6 +1082,7 @@ func _confirm_hero_attack() -> void:
 		push_warning("BattleTurn: метод BattleCombat.physical_attack не найден.")
 		return
 
+	MENU_AUDIO.confirm(self)
 	var attacking_unit: Node2D = active_unit
 	var attacking_hero: HeroData = active_hero
 	_is_switching = true

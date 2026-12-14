@@ -1,6 +1,8 @@
 extends Control
 class_name MainMenuSlotsCustom
 
+const MENU_AUDIO = preload("res://audio/ui/main_menu.tres")
+
 # Project S-7: keyboard-only start menu.
 # W/S or arrow keys: select; E/Enter: confirm; Esc: back.
 # Settings: left/right changes Master audio volume.
@@ -75,6 +77,7 @@ func _ready() -> void:
 	for b: BaseButton in _main_items + _new_items + _load_items + _settings_items:
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(MENU_AUDIO.confirm.bind(self))
 
 	start_button.pressed.connect(_open_new_game_slots)
 	load_button.pressed.connect(_open_load_game_slots)
@@ -127,8 +130,7 @@ func _input(event: InputEvent) -> void:
 		else:
 			return
 	else:
-		return
-	get_viewport().set_input_as_handled()
+		return	get_viewport().set_input_as_handled()
 
 func _show_main() -> void:
 	_set_mode(MenuMode.MAIN)
@@ -159,11 +161,13 @@ func _set_mode(mode: MenuMode) -> void:
 	title_node.visible = (mode == MenuMode.MAIN or not hide_title_in_slot_menus)
 	_update_visuals()
 
-func _move_selection(delta: int) -> void:
+func _move_selection(delta: int, audible := true) -> void:
 	var items: Array[BaseButton] = _current_items()
 	for step: int in range(items.size()):
 		var index: int = posmod(_selected_index + (step + 1) * delta, items.size())
 		if not items[index].disabled:
+			if audible and index != _selected_index:
+				MENU_AUDIO.move(self)
 			_selected_index = index
 			_update_visuals()
 			return
@@ -171,7 +175,7 @@ func _move_selection(delta: int) -> void:
 func _ensure_valid_selection() -> void:
 	var items: Array[BaseButton] = _current_items()
 	if not items.is_empty() and items[_selected_index].disabled:
-		_move_selection(1)
+		_move_selection(1, false)
 
 func _current_items() -> Array[BaseButton]:
 	match _mode:

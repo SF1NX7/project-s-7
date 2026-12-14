@@ -5,6 +5,8 @@ extends Node
 ## Enemy current HP is stored on each spawned unit via metadata.
 ## Hero current HP is stored in its HeroData resource.
 
+const MENU_AUDIO = preload("res://audio/ui/battle_menu.tres")
+
 signal combat_resolved(attacker: Node2D, target: Node2D, result: Dictionary)
 signal exchange_planned(exchange: Dictionary)
 signal unit_defeated(unit: Node2D, is_enemy: bool)
@@ -1214,15 +1216,22 @@ func _input(event: InputEvent) -> void:
 	match key:
 		KEY_W, KEY_A, KEY_UP, KEY_LEFT:
 			get_viewport().set_input_as_handled()
+			var previous := _result_selected_index
 			_focus_result_button(_result_selected_index - 1)
+			if previous != _result_selected_index:
+				MENU_AUDIO.move(self)
 		KEY_S, KEY_D, KEY_DOWN, KEY_RIGHT:
 			get_viewport().set_input_as_handled()
+			var previous := _result_selected_index
 			_focus_result_button(_result_selected_index + 1)
+			if previous != _result_selected_index:
+				MENU_AUDIO.move(self)
 		KEY_E, KEY_ENTER, KEY_KP_ENTER:
 			get_viewport().set_input_as_handled()
 			if _result_selected_index >= 0 and _result_selected_index < _result_buttons.size():
 				var selected_button: Button = _result_buttons[_result_selected_index]
 				if is_instance_valid(selected_button) and not selected_button.disabled:
+					MENU_AUDIO.confirm(self)
 					selected_button.pressed.emit()
 
 
