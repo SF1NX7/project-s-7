@@ -1966,7 +1966,13 @@ gizmo_extents = 16.0
 
 [node name="BattleTrigger" parent="." unique_id=1166232213 instance=ExtResource("17_5tkp4")]
 position = Vector2(240, 16)
+battle_scene = null
+show_pre_battle_dialogue = null
 pre_battle_dialogue = ExtResource("18_xo6f8")
+pixel_size = 30.0
+dissolve_color = null
+one_time_encounter = null
+encounter_id_override = null
 
 [node name="WanderArea_NPC1" type="Area2D" parent="." unique_id=728991181]
 

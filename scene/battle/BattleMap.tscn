@@ -22,6 +22,8 @@
 [ext_resource type="Script" uid="uid://bjfcbyspncr7a" path="res://script/battle/CombatRules.gd" id="19_ry66a"]
 [ext_resource type="Script" uid="uid://g2j1a07bpb1w" path="res://script/battle/FightPreviewBridge.gd" id="20_ry66a"]
 [ext_resource type="PackedScene" path="res://scene/audio/SceneMusic.tscn" id="22_gg0e3"]
+[ext_resource type="Texture2D" uid="uid://lmkl2xd8rgom" path="res://art/anim/fight_anim/LevelUp.png" id="23_omp8e"]
+[ext_resource type="AudioStream" uid="uid://j5ndlswsi04e" path="res://audio/battle/level_up.ogg" id="23_twbhi"]
 [ext_resource type="AudioStream" uid="uid://dukyolvouedi8" path="res://audio/music/tactical_music.ogg" id="24_sa860"]
 [ext_resource type="Script" uid="uid://drgpcrhvdrlpi" path="res://script/battle/battle_footsteps.gd" id="50_footsteps"]
 
@@ -1346,6 +1348,70 @@ metadata/_custom_type_script = "uid://ckka4abhi62jf"
 [sub_resource type="Resource" id="Resource_sh5ts"]
 script = ExtResource("19_ry66a")
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_twbhi"]
+atlas = ExtResource("23_omp8e")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fyjl5"]
+atlas = ExtResource("23_omp8e")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c6cyd"]
+atlas = ExtResource("23_omp8e")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_do26m"]
+atlas = ExtResource("23_omp8e")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ss711"]
+atlas = ExtResource("23_omp8e")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_par1c"]
+atlas = ExtResource("23_omp8e")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vt8wn"]
+atlas = ExtResource("23_omp8e")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l158c"]
+atlas = ExtResource("23_omp8e")
+region = Rect2(896, 0, 128, 128)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_xa13a"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_twbhi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fyjl5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c6cyd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_do26m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ss711")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_par1c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vt8wn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l158c")
+}],
+"loop": 1,
+"name": &"LevelUp",
+"speed": 6.0
+}]
+
 [node name="BattleMap" type="Node2D" unique_id=493176808]
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=221117507]
@@ -1470,8 +1536,13 @@ return_after_victory = false
 [node name="FightPreviewBridge" type="Node2D" parent="." unique_id=1601772689]
 script = ExtResource("20_ry66a")
 typewriter_chars_per_second = 50.0
-level_up_volume_db = -10.0
-level_up_pitch = 0.72
+level_up_sound = ExtResource("23_twbhi")
+level_up_volume_db = -14.0
+level_up_pitch = 0.5
+level_up_frames = SubResource("SpriteFrames_xa13a")
+level_up_offset = Vector2(0, -16)
+level_up_scale = 1.2000000000000002
+level_up_speed = 1.25
 fade_out_seconds = 0.4
 
 [node name="SceneMusic" parent="." unique_id=791576557 instance=ExtResource("22_gg0e3")]

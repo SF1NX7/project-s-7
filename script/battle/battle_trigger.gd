@@ -5,6 +5,14 @@ const PRE_BATTLE_SCENE: String = "res://scene/battle/PreBattleDialogue.tscn"
 
 @export_file("*.tscn") var battle_scene: String = "res://scene/battle/BattleTest.tscn"
 
+@export_group("Encounter Audio")
+## Звук обычного триггера. Очистите поле для отключения.
+@export var trigger_sound: AudioStream = preload("res://audio/encounters/trigger.wav")
+## Резерв для будущих случайных встреч. Сейчас не воспроизводится.
+@export var random_sound: AudioStream = preload("res://audio/encounters/random.wav")
+@export_range(-60.0, 6.0, 0.5) var encounter_volume_db := -7.0
+@export_range(0.5, 2.0, 0.01) var encounter_pitch := 1.0
+
 @export_group("Перед боем")
 ## Assign a dialogue sequence ONLY to encounters that require an intro.
 @export var show_pre_battle_dialogue: bool = true
@@ -36,6 +44,25 @@ func _ready() -> void:
 			monitoring = false
 			print("S7 ENCOUNTER: сюжетная встреча уже побеждена: ", _encounter_key())
 
+func _play_encounter_sound() -> void:
+	var clip := trigger_sound
+	if clip == null:
+		return
+	var sound := AudioStreamPlayer.new()
+	sound.name = "EncounterSound"
+	sound.process_mode = Node.PROCESS_MODE_ALWAYS
+	sound.stream = clip
+	sound.volume_db = encounter_volume_db
+	sound.pitch_scale = encounter_pitch
+	sound.finished.connect(sound.queue_free)
+	get_tree().root.add_child(sound)
+	sound.play()
+	# Also release accidentally looped imports after one pass.
+	var length := clip.get_length()
+	if length > 0.0:
+		get_tree().create_timer(length / encounter_pitch + 0.1).timeout.connect(sound.queue_free)
+
+
 func _on_body_entered(body: Node2D) -> void:
 	if _starting or not body.is_in_group("player"):
 		return
@@ -65,6 +92,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if inventory_service != null and inventory_service.has_method("get_item_ids"):
 		inventory_service.call("get_item_ids")
 	_starting = true
+	_play_encounter_sound()
 	set_deferred("monitoring", false)
 
 	if "can_move" in body:
