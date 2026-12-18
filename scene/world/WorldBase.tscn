@@ -1875,6 +1875,9 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.032967977, 0.032967992, 0.03296798, 1)
 
+[node name="LocationLightning" type="CanvasModulate" parent="." unique_id=1935961972]
+color = Color(0.8779814, 0.9095101, 0.9821486, 1)
+
 [node name="Water" type="TileMapLayer" parent="." unique_id=926406091]
 tile_set = SubResource("TileSet_gdht7")
 

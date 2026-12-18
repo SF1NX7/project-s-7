@@ -1,0 +1,60 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://script/world/light_source.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://art/s7_wall_torch.svg" id="2_art"]
+[ext_resource type="AudioStream" path="res://audio/other/s7_fire_loop.wav" id="3_sound"]
+
+[sub_resource type="AtlasTexture" id="Atlas_a"]
+atlas = ExtResource("2_art")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_b"]
+atlas = ExtResource("2_art")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_c"]
+atlas = ExtResource("2_art")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_d"]
+atlas = ExtResource("2_art")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="Frames_torch"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Atlas_a")}, {"duration": 1.0, "texture": SubResource("Atlas_b")}, {"duration": 1.0, "texture": SubResource("Atlas_c")}, {"duration": 1.0, "texture": SubResource("Atlas_d")}],
+"loop": true,
+"name": &"default",
+"speed": 9.0
+}]
+
+[sub_resource type="Gradient" id="Gradient_soft"]
+offsets = PackedFloat32Array(0, 0.25, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.75, 1, 1, 1, 0.26, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_soft"]
+gradient = SubResource("Gradient_soft")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="LightSource" type="Node2D"]
+script = ExtResource("1_script")
+frames = SubResource("Frames_torch")
+sound = ExtResource("3_sound")
+
+[node name="Light" type="PointLight2D" parent="."]
+texture = SubResource("Texture_soft")
+texture_filter = 2
+
+[node name="Image" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+
+[node name="Animated" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = SubResource("Frames_torch")
+
+[node name="Audio" type="AudioStreamPlayer2D" parent="."]
