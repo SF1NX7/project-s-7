@@ -1863,6 +1863,18 @@ sources/8 = SubResource("TileSetAtlasSource_t5v5v")
 [node name="WorldBase" type="Node2D" unique_id=269618916]
 script = ExtResource("1_gsnhg")
 
+[node name="Background" type="CanvasLayer" parent="." unique_id=558233951]
+layer = -100
+
+[node name="Color" type="ColorRect" parent="Background" unique_id=1083362687]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.032967977, 0.032967992, 0.03296798, 1)
+
 [node name="Water" type="TileMapLayer" parent="." unique_id=926406091]
 tile_set = SubResource("TileSet_gdht7")
 
