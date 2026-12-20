@@ -1,5 +1,8 @@
 extends CharacterBody2D
 
+signal secret_step(direction: Vector2i)
+signal secret_turn(direction: Vector2i)
+
 var tile_size: int = 32
 var move_speed: float = 128.0
 var moving: bool = false
@@ -57,6 +60,7 @@ func _finish_current_step(delta: float, force_idle: bool = false) -> void:
 		global_position = target_position
 		moving = false
 		reserved_cell_valid = false
+		if not force_idle: secret_step.emit(Vector2i(last_direction))
 
 		# Do not switch to idle between grid steps while a movement key is still held.
 		# Otherwise the walk animation restarts every tile and only 1-2 frames are visible.
@@ -87,7 +91,11 @@ func start_move(direction: Vector2) -> void:
 	if moving:
 		return
 
+	var turned := last_direction != direction
 	last_direction = direction
+	if turned:
+		secret_turn.emit(Vector2i(direction))
+		if not can_move: return
 
 	var next_position = global_position + direction * tile_size
 	var next_feet_position = $CollisionShape2D.global_position + direction * tile_size
@@ -109,6 +117,11 @@ func start_move(direction: Vector2) -> void:
 		play_idle_animation()
 		return
 		
+	for box in get_tree().get_nodes_in_group("puzzle_blocks"):
+		if world_to_cell(box.global_position) == cell and not box.push(self,direction):
+			play_idle_animation()
+			return
+
 	play_walk_animation(direction)
 
 	target_position = next_position
@@ -151,6 +164,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					elif is_in_front_of_player(area.global_position):
 						can_interact = true
 
+					if can_interact and node.has_method("accepts_interaction") and not node.accepts_interaction(self):
+						break
 					if can_interact:
 						_call_interact_safely(node)
 						return

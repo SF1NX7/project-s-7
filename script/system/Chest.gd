@@ -42,6 +42,10 @@ var _showing_inventory_full: bool = false
 @onready var hit_area: Area2D = get_node_or_null("HitArea") as Area2D
 
 
+@export_group("Secrets")
+## Блокировать открытие сундука до действия Unlock Chest. По умолчанию выключено.
+@export var secret_locked := false
+
 func _ready() -> void:
 	add_to_group("chests")
 	# If this chest was opened in loaded save, mark it opened immediately.
@@ -57,6 +61,7 @@ func _ready() -> void:
 
 
 func interact(_player: Node = null) -> void:
+	if secret_locked: return
 	if _showing_inventory_full:
 		return
 	if opened and one_time:

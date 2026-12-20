@@ -92,6 +92,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if inventory_service != null and inventory_service.has_method("get_item_ids"):
 		inventory_service.call("get_item_ids")
 	_starting = true
+	get_tree().call_group("secret_puzzles", "before_battle")
 	_play_encounter_sound()
 	set_deferred("monitoring", false)
 

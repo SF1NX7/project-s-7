@@ -48,6 +48,7 @@ signal load_failed(slot: int, reason: String)
 const SAVE_VERSION: int = 1
 
 var opened_chests: Dictionary = {}
+var puzzle_state: Dictionary = {}
 var opened_secrets: Dictionary = {}
 
 
@@ -95,6 +96,7 @@ func is_secret_opened(secret_id: String) -> bool:
 func clear_world_state() -> void:
 	opened_chests.clear()
 	opened_secrets.clear()
+	puzzle_state.clear()
 
 
 func get_slot_path(slot: int = -1) -> String:
@@ -188,6 +190,8 @@ func start_new_game(slot: int, scene_path: String = "") -> void:
 	var s: int = int(clamp(slot, 1, max_slots))
 	current_save_slot = s
 	clear_world_state()
+	Game_State.flags.clear()
+	Game_State.quests.clear()
 	_clear_runtime_inventory_before_new_game()
 
 	var path: String = scene_path
@@ -252,12 +256,15 @@ func _apply_world_state_from_save(data: Dictionary) -> void:
 	# Therefore loading must always reset world state first.
 	opened_chests.clear()
 	opened_secrets.clear()
+	puzzle_state.clear()
 
 	if data.has("opened_chests"):
 		var chests_value: Variant = data["opened_chests"]
 		if typeof(chests_value) == TYPE_DICTIONARY:
 			opened_chests = (chests_value as Dictionary).duplicate(true)
 
+	if data.get("puzzle_state") is Dictionary:
+		puzzle_state = data["puzzle_state"].duplicate(true)
 	if data.has("opened_secrets"):
 		var secrets_value: Variant = data["opened_secrets"]
 		if typeof(secrets_value) == TYPE_DICTIONARY:
@@ -280,6 +287,7 @@ func _collect_save_data() -> Dictionary:
 	data["equipment"] = _collect_equipment()
 	data["inventory_item_ids"] = _collect_inventory_item_ids()
 	data["opened_chests"] = opened_chests.duplicate(true)
+	data["puzzle_state"] = puzzle_state.duplicate(true)
 	data["opened_secrets"] = opened_secrets.duplicate(true)
 	data["game_state"] = _collect_game_state()
 	return data
@@ -433,6 +441,8 @@ func _collect_party_status() -> Array[Dictionary]:
 		out.append({
 			"index": i,
 			"hero_name": hero.hero_name,
+			"level": hero.level, "xp": hero.xp, "xp_to_next": hero.xp_to_next,
+			"growth_stats": _secret_stats(hero),
 			"hp_current": clampi(hp, 0, max_hp),
 			"mp_current": clampi(mp, 0, max_mp)
 		})
@@ -442,6 +452,14 @@ func _collect_party_status() -> Array[Dictionary]:
 
 	return out
 
+
+func _secret_stats(hero: HeroData) -> Dictionary:
+	var result := {}
+	if hero.base_stats:
+		for prop in hero.base_stats.get_property_list():
+			if prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and prop.type == TYPE_INT:
+				result[prop.name] = hero.base_stats.get(prop.name)
+	return result
 
 func _apply_party_status(data: Dictionary) -> void:
 	if not data.has("party_status"):
@@ -468,6 +486,13 @@ func _apply_party_status(data: Dictionary) -> void:
 		if hero == null:
 			continue
 
+		if entry.get("hero_name") == hero.hero_name and entry.has("level"):
+			hero.level = int(entry.level)
+			hero.xp = int(entry.xp)
+			hero.xp_to_next = int(entry.xp_to_next)
+			for stat in _secret_stats(hero):
+				if entry.growth_stats.has(stat):
+					hero.base_stats.set(stat, int(entry.growth_stats[stat]))
 		var max_hp: int = _get_hero_max_hp(hero)
 		var max_mp: int = _get_hero_max_mp(hero)
 
@@ -819,6 +844,7 @@ func _apply_inventory_items(data: Dictionary) -> void:
 	var inv: Node = _find_inventory_screen()
 	if inv != null:
 		_replace_inventory_screen_items(inv, restored_items)
+		Inventory_Service.set_items_from_array(restored_items)
 		return
 
 	# If InventoryScreen does not exist yet, queue into InventoryService.
@@ -1053,3 +1079,24 @@ func _find_game_state() -> Node:
 			return found
 
 	return null
+
+# Keep inventory quantities and party state across secret passages.
+func secret_travel(destination: String, marker: String) -> void:
+	var snapshot := {"gold":_collect_gold(),"party_status":_collect_party_status()}
+	var screen := _find_inventory_screen()
+	var loot: Array[Resource] = Inventory_Service.items.duplicate()
+	if screen and "starting_items" in screen:
+		loot.assign(screen.starting_items)
+		loot.append_array(Inventory_Service._queued_items)
+	Global.next_spawn_id = marker
+	var err := get_tree().change_scene_to_file(destination)
+	if err != OK:
+		Global.next_spawn_id = ""
+		push_error(error_string(err))
+		return
+	await get_tree().scene_changed
+	screen = _find_inventory_screen()
+	if screen: _replace_inventory_screen_items(screen,loot)
+	Inventory_Service.set_items_from_array(loot)
+	_apply_gold(snapshot)
+	_apply_party_status(snapshot)

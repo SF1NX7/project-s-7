@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scene/world/WorldBase.tscn" id="1"]
+[ext_resource type="Script" path="res://script/system/secret_demo.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scene/objects/SecretWall.tscn" id="3"]
+[ext_resource type="Script" path="res://script/system/secret_action.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scene/objects/PuzzleController.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scene/objects/SecretTrigger.tscn" id="6"]
+[ext_resource type="Resource" path="res://data/items/helm_1.tres" id="7"]
+
+[sub_resource type="Resource" id="Travel"]
+script = ExtResource("4")
+kind = 10
+destination = "res://scene/world/SecretLab.tscn"
+key = "spawn_0"
+
+[node name="Backrooms" instance=ExtResource("1")]
+script = ExtResource("2")
+backrooms = true
+
+[node name="spawn_0" parent="." index="14"]
+position = Vector2(16,80)
+
+[node name="Passage" parent="." instance=ExtResource("3")]
+position = Vector2(16,144)
+secret_id = "demo.Backrooms.portal"
+one_time = false
+opened_text = ""
+actions = Array[ExtResource("4")]([SubResource("Travel")])
+
+[node name="Cache" parent="." instance=ExtResource("3")]
+position = Vector2(240,-112)
+secret_id = "demo.backrooms.cache"
+item_data = ExtResource("7")
+gold = 137
+experience = 5
+opened_text = "На дне ящика лежит записка. «Выход на юге»."

@@ -87,7 +87,8 @@ func _process(_delta: float) -> void:
 	_restore_after_load()
 
 
-func _on_scene_changed(scene: Node) -> void:
+func _on_scene_changed(scene: Node = null) -> void:
+	if scene == null: scene = get_tree().current_scene
 	if not return_pending or scene == null:
 		return
 	print("S7 RETURN: загружена сцена ", scene.scene_file_path)
