@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/level_up.ogg-32d8d51036af5d8be6945c0d98ec64df
 [params]
 
 loop=false
-loop_offset=0
-bpm=0
-beat_count=0
-bar_beats=4
+loop_offset=0.0
+bpm=120.0
+beat_count=3
+bar_beats=3

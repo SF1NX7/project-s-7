@@ -273,10 +273,12 @@ func _on_equip_item_selected(item: ItemData) -> void:
 		_on_equip_pick_canceled()
 		return
 
+	# The UI already removed exactly one copy. Stop the service restoring it next frame.
+	Inventory_Service.discard_item(item)
 	# Preserve the previous item and publish the replacement to Inventory_Service.
 	equip_screen.call("set_equipped_item", _pending_hero_idx, _pending_slot, item)
 	if previous != null:
-		inventory_screen.call("add_item_to_inventory", previous)
+		Inventory_Service.add_item(previous)
 
 	inventory_screen.visible = false
 	equip_screen.visible = true
@@ -295,7 +297,7 @@ func _on_request_unequip(hero_idx: int, slot: ItemData.EquipSlot, item: ItemData
 	if item == null:
 		return
 	if inventory_screen and inventory_screen.has_method("add_item_to_inventory"):
-		inventory_screen.call("add_item_to_inventory", item)
+		Inventory_Service.add_item(item)
 	else:
 		push_warning("InventoryScreen missing add_item_to_inventory().")
 

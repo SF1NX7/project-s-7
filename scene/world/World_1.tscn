@@ -33,6 +33,8 @@
 [ext_resource type="PackedScene" uid="uid://d22ucplxlxvs" path="res://scene/ui/PartyHpHotspot.tscn" id="27_t8ryi"]
 [ext_resource type="PackedScene" path="res://scene/audio/SceneMusic.tscn" id="28_6pr5i"]
 [ext_resource type="AudioStream" uid="uid://dixoouumestqj" path="res://audio/music/wood_music1.ogg" id="33_b45s4"]
+[ext_resource type="PackedScene" uid="uid://c257qt5bqo264" path="res://scene/ambient/AmbientEffects.tscn" id="34_b45s4"]
+[ext_resource type="Texture2D" uid="uid://cm83cdgj7mvry" path="res://art/Tiles/Other/Clouds2.png" id="35_l5lw1"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bev6x"]
 texture = ExtResource("2_kuyyy")
@@ -979,7 +981,6 @@ already_opened_text = "Здесь ничего нет."
 [node name="DialogueUI" parent="." unique_id=203183458 groups=["dialogue_ui"] instance=ExtResource("21_by30h")]
 
 [node name="FadeLayer" parent="." unique_id=3859083 instance=ExtResource("22_kuyyy")]
-visible = false
 
 [node name="WanderArea_NPC1" type="Area2D" parent="." unique_id=419219353]
 
@@ -1011,3 +1012,19 @@ message_lines = Array[String](["Вы касаетесь куста... И чув�
 music = ExtResource("33_b45s4")
 volume_db = -3.0
 fade_seconds = 0.2
+
+[node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("34_b45s4")]
+cloud_opacity = 0.76
+cloud_coverage = 1.0
+cloud_scale = 1.0
+cloud_softness = 0.5
+cloud_pixel_size = 4.0
+cloud_edge_blur = 1.0
+cloud_warp_strength = 1.0
+cloud_speed = 0.13
+cloud_random_movement = false
+cloud_random_strength = 0.3
+cloud_random_frequency = 0.26
+cloud_texture = ExtResource("35_l5lw1")
+cloud_texture_tiles = 1.0
+cloud_texture_alpha_cutoff = 0.1
