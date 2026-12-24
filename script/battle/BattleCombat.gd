@@ -214,6 +214,9 @@ func physical_attack(attacker: Node2D, target: Node2D) -> Dictionary:
 	if _is_enemy(attacker) == _is_enemy(target):
 		result["reason"] = "Friendly fire disabled."
 		return result
+	if not can_strike(attacker, target):
+		result["reason"] = "Цель вне зоны физической атаки."
+		return result
 	var first_hp: int = get_current_hp(attacker)
 	var second_hp: int = get_current_hp(target)
 	if first_hp <= 0 or second_hp <= 0:
@@ -224,7 +227,7 @@ func physical_attack(attacker: Node2D, target: Node2D) -> Dictionary:
 	var virtual_hp: Dictionary = {attacker.get_instance_id(): first_hp, target.get_instance_id(): second_hp}
 	_plan_strike(attacker, target, "attack", virtual_hp, actions)
 	# Ни контратака, ни дополнительный удар не допускаются после гибели участника.
-	if _still_fighting(attacker, target, virtual_hp) and _roll_percent(_effective_chance(counter_chance, target, counter_per_luck)):
+	if _still_fighting(attacker, target, virtual_hp) and can_strike(target, attacker) and _roll_percent(_effective_chance(counter_chance, target, counter_per_luck)):
 		_plan_strike(target, attacker, "counter", virtual_hp, actions)
 	if _still_fighting(attacker, target, virtual_hp) and _roll_percent(_effective_chance(extra_attack_chance, attacker, extra_attack_per_luck)):
 		_plan_strike(attacker, target, "extra", virtual_hp, actions)
@@ -1364,3 +1367,26 @@ func _change_to_saved_world() -> Error:
 
 func _set_transition_progress(value: float, material: ShaderMaterial) -> void:
 	material.set_shader_parameter("progress", value)
+
+func hero_offsets(unit: Node2D) -> Dictionary:
+	var hero := _hero_data(unit) as HeroData
+	var weapon: ItemData
+	if hero != null:
+		var service := get_node_or_null("/root/Inventory_Service")
+		if service != null and service.has_equipped_weapon_state(hero.hero_name):
+			weapon = service.get_equipped_weapon(hero.hero_name)
+		else:
+			weapon = hero.audio_weapon_card
+	if weapon == null:
+		return ItemData.attack_offsets(1, int(_turn.hero_attack_range), 0, [])
+	return ItemData.attack_offsets(weapon.min_attack_range, weapon.max_attack_range, weapon.range_shape, weapon.custom_cells)
+
+func can_strike(source: Node2D, victim: Node2D) -> bool:
+	var origin: Vector2i = _turn._attack_world_to_cell(source.global_position)
+	var dest: Vector2i = _turn._attack_world_to_cell(victim.global_position)
+	if not _is_enemy(source):
+		return hero_offsets(source).has(dest - origin)
+	if _enemy_ai == null:
+		return ItemData.attack_offsets(1,1,0,[]).has(dest - origin)
+	var profile: EnemyAIProfile = _enemy_ai._profile_for(source)
+	return _enemy_ai.in_attack_zone(origin, dest, profile, _enemy_ai.enemy_offsets(profile))

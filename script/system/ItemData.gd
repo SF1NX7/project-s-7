@@ -84,8 +84,36 @@ var required_profs_mask: int = 0
 ## Высота дуги в пикселях. Ноль даёт прямой полёт.
 @export_range(0, 250, 1) var arc_height: float = 20.0
 ## Смещение от центра спрайта стрелка. По горизонтали положительное значение направлено к цели.
-@export var spawn_offset := Vector2(26, -8)
+@export var spawn_offset: Vector2 = Vector2(26, -8)
 ## Смещение точки попадания относительно цели при выстреле слева.
-@export var target_offset := Vector2(0, -6)
+@export var target_offset: Vector2 = Vector2(0, -6)
 ## Масштаб стрелы.
 @export_range(0.1, 5, 0.1) var projectile_scale: float = 1.0
+
+@export_group("Attack Range")
+## Ближняя граница включительно. Для лука без выстрела в упор задайте 2.
+@export_range(1,32) var min_attack_range: int = 1
+## Предельная дальность включительно. Если меньше минимума, используется минимум.
+@export_range(1,32) var max_attack_range: int = 1
+## Diamond — сумма шагов по осям. Cross — прямые. Diagonal — диагонали. Square — квадрат. Custom — заданные клетки.
+@export_enum("Diamond","Cross","Diagonal","Square","Custom") var range_shape: int = 0
+## Только Custom. Смещения от атакующего в клетках карты. Вправо +X, вниз +Y. Минимум и максимум не применяются.
+@export var custom_cells: Array[Vector2i] = []
+
+static func attack_offsets(low: int, high: int, shape: int, custom: Array) -> Dictionary:
+	var offsets: Dictionary = {}
+	if shape == 4:
+		for cell: Vector2i in custom:
+			if cell != Vector2i.ZERO: offsets[cell] = true
+		return offsets
+	low = clampi(low, 1, 32)
+	high = clampi(high, low, 32)
+	for x in range(-high, high + 1):
+		for y in range(-high, high + 1):
+			var dx := absi(x)
+			var dy := absi(y)
+			if shape == 1 and dx != 0 and dy != 0: continue
+			if shape == 2 and dx != dy: continue
+			var distance := dx + dy if shape == 0 else maxi(dx, dy)
+			if distance >= low and distance <= high: offsets[Vector2i(x,y)] = true
+	return offsets

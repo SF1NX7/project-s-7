@@ -128,7 +128,7 @@ func _run_enemy_turn(unit: Node2D, data: Resource) -> void:
 			unit.call("play_idle")
 		if is_instance_valid(target) and _combat.get_current_hp(target)>0:
 			if target != unit: _face_acting_unit(unit,target)
-			if plan.action == "attack" and _manhattan(_pos(unit),_pos(target))<=profile.attack_range:
+			if plan.action == "attack" and _combat.can_strike(unit,target):
 				var hit: Dictionary = _combat.physical_attack(unit,target)
 				if not hit.ok: push_warning(str(hit.reason))
 			elif plan.action in ["spell","potion"]:
@@ -379,13 +379,11 @@ func _prepare(actor: Node2D,p: EnemyAIProfile) -> void:
 		if move: reach=clampi(reach if move.use_hero_movement else move.movement_radius,move.movement_minimum,move.movement_maximum)
 		var paths := {}
 		_flood(_pos(h),h,paths,{},reach)
-		var radius := int(_turn.hero_attack_range)
+		var offsets: Dictionary = _combat.hero_offsets(h)
 		var cells := {}
 		for origin: Vector2i in paths:
-			for x in range(-radius,radius+1):
-				var r := radius-absi(x)
-				for y in range(-r,r+1):
-					if x or y: cells[origin+Vector2i(x,y)]=true
+			for offset: Vector2i in offsets:
+				cells[origin+offset]=true
 		var dmg := _physical(h,actor)
 		var magic := {}
 		if _level>=3 and hero.magic_tree:
@@ -447,6 +445,7 @@ func _decide(actor: Node2D,p: EnemyAIProfile,mov: int,dist: Dictionary,state: Di
 	var danger_scale := p.safety_weight*(p.self_preservation+100-p.courage)/100.0
 	var hp := int(_combat.get_current_hp(actor))
 	var mp := int(_combat.get_current_mp(actor))
+	var zone := enemy_offsets(p)
 	var preferred := p.preferred_distance
 	if p.role==Role.ARCHER and preferred==1: preferred=p.attack_range
 	if p.role in [Role.MAGE,Role.HEALER,Role.SUPPORT]: preferred=maxi(preferred,3)
@@ -467,7 +466,7 @@ func _decide(actor: Node2D,p: EnemyAIProfile,mov: int,dist: Dictionary,state: Di
 					if focus and focus.get_ref()==h: value+=p.cooperation*0.1
 		var damage := _physical(actor,h)
 		var counter: float = _combat._effective_chance(_combat.counter_chance,h,_combat.counter_per_luck)/100.0
-		target_info[h]=[value,damage,counter*_physical(h,actor),int(_combat.get_current_hp(h)),_path_costs(_pos(h),actor)]
+		target_info[h]=[value,damage,counter*_physical(h,actor),int(_combat.get_current_hp(h)),_path_costs(_pos(h),actor),_combat.hero_offsets(h)]
 	var has_potion := p.can_use_items and p.potion!=null and p.potion.use_effect!=null and p.potion.use_effect.hp_restore>0 and int(state.get("potions",p.potion_count))>0
 	for c: Vector2i in dist:
 		if dist[c]>mov: continue
@@ -510,7 +509,7 @@ func _decide(actor: Node2D,p: EnemyAIProfile,mov: int,dist: Dictionary,state: Di
 		for h in _foes:
 			var gap := _manhattan(c,_pos(h))
 			var info: Array=target_info[h]
-			var attack: bool = _combat.enable_physical_attacks and gap<=p.attack_range and (not p.require_line_of_sight or _clear_ray(c,_pos(h)))
+			var attack: bool = _combat.enable_physical_attacks and in_attack_zone(c,_pos(h),p,zone)
 			var score := position_score+float(info[0])-absf(gap-preferred)*(1+p.distance_weight)
 			if attack:
 				score+=30+p.aggression*0.2+(25 if _rage else 0)
@@ -522,7 +521,7 @@ func _decide(actor: Node2D,p: EnemyAIProfile,mov: int,dist: Dictionary,state: Di
 							var avoided := float(risk.get(h,0))
 							score+=minf(1.0,avoided/hp)*18*danger_scale
 							if total>=hp and total-avoided<hp: score+=22*danger_scale
-					elif _level>=2: score-=float(info[2])/hp*24*danger_scale
+					elif _level>=2 and info[5].has(c-_pos(h)): score-=float(info[2])/hp*24*danger_scale
 				if _level==3:
 					for ally in _friends:
 						if ally!=actor and _manhattan(_pos(ally),_pos(h))==1:
@@ -643,3 +642,9 @@ func _debug_plan(plan: Dictionary,p: EnemyAIProfile,route: Array[Vector2i]) -> v
 		if p.show_selected_target and is_instance_valid(plan.target):
 			_overlay.draw_arc(_overlay.to_local(plan.target.global_position),15,0,TAU,24,Color.YELLOW,2)
 	)
+
+func enemy_offsets(profile: EnemyAIProfile) -> Dictionary:
+	return ItemData.attack_offsets(profile.min_attack_range, profile.attack_range, profile.range_shape, profile.custom_cells)
+
+func in_attack_zone(origin: Vector2i, dest: Vector2i, profile: EnemyAIProfile, zone: Dictionary) -> bool:
+	return zone.has(dest-origin) and (not profile.require_line_of_sight or _clear_ray(origin,dest))

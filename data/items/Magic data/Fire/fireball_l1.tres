@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="SpellData" format=3]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://c2evxjth31h0y"]
 
-[ext_resource type="Script" path="res://script/system/SpellData.gd" id="1_in5fy"]
-[ext_resource type="Texture2D" path="res://data/items/Magic data/Fire/fireball.png" id="1_ttr4t"]
-[ext_resource type="Texture2D" path="res://data/magic_animations/Fireball_impact1.png" id="2_ttr4t"]
-[ext_resource type="Texture2D" path="res://data/magic_animations/Fireball_projectile1.png" id="3_rv3cb"]
-[ext_resource type="AudioStream" path="res://audio/magic/fire_impact.wav" id="sfx_impact"]
-[ext_resource type="AudioStream" path="res://audio/magic/fire_launch.wav" id="sfx_launch"]
-[ext_resource type="Script" path="res://script/audio/sound_cue.gd" id="spell_sound"]
+[ext_resource type="Script" uid="uid://bu35dva6wp5a6" path="res://script/system/SpellData.gd" id="1_in5fy"]
+[ext_resource type="Texture2D" uid="uid://dtdpgmp5jj6pl" path="res://data/items/Magic data/Fire/fireball.png" id="1_ttr4t"]
+[ext_resource type="Texture2D" uid="uid://cvda4wx355msv" path="res://data/magic_animations/Fireball_impact1.png" id="2_ttr4t"]
+[ext_resource type="Texture2D" uid="uid://4kbcl6lx3mkj" path="res://data/magic_animations/Fireball_projectile1.png" id="3_rv3cb"]
+[ext_resource type="AudioStream" uid="uid://cdrjx0fpcjvvj" path="res://audio/magic/fire_impact.wav" id="sfx_impact"]
+[ext_resource type="AudioStream" uid="uid://b6xo0jyv4ic5f" path="res://audio/magic/fire_launch.wav" id="sfx_launch"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="spell_sound"]
 
 [sub_resource type="Resource" id="Resource_xq7j4"]
 script = ExtResource("spell_sound")

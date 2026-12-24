@@ -39,8 +39,14 @@ enum Role { WARRIOR, ARCHER, MAGE, HEALER, TANK, ASSASSIN, SUPPORT, BOSS }
 @export_group("Vision And Territory")
 ## Дальность обнаружения в клетках.
 @export_range(0,64) var detection_range := 8
-## Максимальная дальность физического удара. Для лучника задайте 3 или 4.
-@export_range(1,32) var attack_range := 1
+## Ближняя граница включительно. Для лука без выстрела в упор задайте 2.
+@export_range(1,32) var min_attack_range: int = 1
+## Предельная дальность включительно. Если меньше минимума, используется минимум.
+@export_range(1,32) var attack_range: int = 1
+## Diamond — сумма шагов по осям. Cross — прямые. Diagonal — диагонали. Square — квадрат. Custom — заданные клетки.
+@export_enum("Diamond","Cross","Diagonal","Square","Custom") var range_shape: int = 0
+## Только Custom. Смещения от атакующего в клетках карты. Вправо +X, вниз +Y. Минимум и максимум не применяются.
+@export var custom_cells: Array[Vector2i] = []
 ## Граница перемещения часового и патруля от поста.
 @export_range(0,64) var leash_range := 10
 ## Препятствия Blocked перекрывают обзор и прямую атаку.

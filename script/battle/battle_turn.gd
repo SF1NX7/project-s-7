@@ -889,6 +889,8 @@ func _confirm_item_targeting() -> void:
 func _start_attack_targeting() -> void:
 	if not is_instance_valid(active_unit) or _cursor == null or _units == null:
 		return
+	if _combat == null: return
+	var zone: Dictionary = _combat.hero_offsets(active_unit)
 	var hero_cell: Vector2i = _attack_world_to_cell(active_unit.global_position)
 	var targets: Array[Node2D] = []
 	for child in _units.get_children():
@@ -900,8 +902,7 @@ func _start_attack_targeting() -> void:
 		if int(enemy.get_meta("hp_current", 1)) <= 0:
 			continue
 		var enemy_cell: Vector2i = _attack_world_to_cell(enemy.global_position)
-		var distance: int = absi(hero_cell.x - enemy_cell.x) + absi(hero_cell.y - enemy_cell.y)
-		if distance <= hero_attack_range:
+		if zone.has(enemy_cell - hero_cell):
 			targets.append(enemy)
 	if targets.is_empty():
 		_show_attack_notice(no_targets_message)
@@ -915,6 +916,7 @@ func _start_attack_targeting() -> void:
 			return a.get_instance_id() < b.get_instance_id()
 		return da < db
 	)
+	_show_physical_zone(hero_cell, zone)
 	_attack_targets = targets
 	_attack_target_index = 0
 	_attack_targeting_active = true
@@ -1025,6 +1027,8 @@ func _cycle_attack_target(step: int) -> void:
 
 
 func _end_attack_targeting() -> void:
+	if is_instance_valid(_physical_zone):
+		_physical_zone.queue_free()
 	_attack_targeting_active = false
 	_attack_targets.clear()
 	_attack_target_index = 0
@@ -1074,9 +1078,8 @@ func _confirm_hero_attack() -> void:
 		return
 	var start_cell: Vector2i = _attack_world_to_cell(active_unit.global_position)
 	var target_cell: Vector2i = _attack_world_to_cell(target.global_position)
-	var distance: int = absi(start_cell.x - target_cell.x) + absi(start_cell.y - target_cell.y)
-	if distance > hero_attack_range:
-		_show_attack_notice("Цель слишком далеко")
+	if _combat == null or not _combat.can_strike(active_unit, target):
+		_show_attack_notice("Цель вне зоны атаки")
 		return
 	if _combat == null or not _combat.has_method("physical_attack"):
 		push_warning("BattleTurn: метод BattleCombat.physical_attack не найден.")
@@ -1363,3 +1366,24 @@ func _unit_is_alive(unit: Variant) -> bool:
 			if hero != null and hero.hero_name == unit.name:
 				return int(hero.hp_current) > 0
 	return false
+
+var _physical_zone: Node2D
+
+func _show_physical_zone(origin: Vector2i, offsets: Dictionary) -> void:
+	if is_instance_valid(_physical_zone): _physical_zone.queue_free()
+	var layer := Node2D.new()
+	_cursor.get_parent().add_child(layer)
+	_physical_zone = layer
+	layer.position = _cursor.grid_origin
+	layer.z_index = _cursor.z_index - 1
+	var first: Vector2i = _cursor.first_cell
+	var bounds := Rect2i(first, _cursor.grid_size)
+	var side: int = _cursor.cell_size
+	layer.draw.connect(func():
+		for offset: Vector2i in offsets:
+			var cell := origin + offset
+			if not bounds.has_point(cell): continue
+			var rect := Rect2(Vector2((cell-first)*side), Vector2.ONE*side).grow(-1)
+			layer.draw_rect(rect, Color(1,0.43,0.1,0.21))
+			layer.draw_rect(rect, Color(1,0.72,0.26,0.76),false,1.0)
+	)
