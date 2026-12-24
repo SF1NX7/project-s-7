@@ -21,8 +21,11 @@ highlight_strength = 0.22
 pulse_speed = 2.9
 tactical_panel_scene = ExtResource("3_jt45t")
 
-[node name="BattleCombat" parent="BattleMap" index="13" unique_id=1542915884]
+[node name="BattleCombat" parent="BattleMap" index="14" unique_id=1542915884]
 dodge_chance = 3.0
+
+[node name="SceneMusic" parent="BattleMap" index="16" unique_id=791576557]
+volume_db = -9.0
 
 [editable path="BattleMap"]
 [editable path="BattleMap/Spawns"]

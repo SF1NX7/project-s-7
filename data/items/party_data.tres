@@ -3,8 +3,9 @@
 [ext_resource type="Script" uid="uid://drif5nqii2jwo" path="res://script/player/HeroData.gd" id="1_hero"]
 [ext_resource type="Script" uid="uid://b66sdjwiqfrg2" path="res://script/player/PartyData.gd" id="2_party"]
 [ext_resource type="Resource" uid="uid://cfspmqlral7bh" path="res://data/heroes/hero_01_max.tres" id="3_max"]
+[ext_resource type="Resource" uid="uid://cf56nd8vbj86k" path="res://data/heroes/hero_03_birn.tres" id="4_h7okd"]
 [ext_resource type="Resource" uid="uid://p5q720spptl6" path="res://data/heroes/hero_02_sara.tres" id="4_sara"]
 
 [resource]
 script = ExtResource("2_party")
-heroes = Array[ExtResource("1_hero")]([ExtResource("3_max"), ExtResource("4_sara")])
+heroes = Array[ExtResource("1_hero")]([ExtResource("3_max"), ExtResource("4_sara"), ExtResource("4_h7okd")])

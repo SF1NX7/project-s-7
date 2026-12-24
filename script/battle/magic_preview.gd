@@ -30,9 +30,22 @@ var _drag: String = ""
 var _show_points: bool = true
 var _show_path: bool = true
 var _loop: bool = false
+var _mode := 0
+var _result := 0
+var _reverse := false
+var _rate := 1.0
+var _original_rate := 1.0
+var _weapon := ItemData.new()
+var _loadouts: Dictionary = {}
+var _weapon_sound := true
+var _bridge := preload("res://script/battle/FightPreviewBridge.gd").new()
+var _magic_fields: Array[Node] = []
+var _shot_fields: Array[Node] = []
+var _reaction_busy := false
 var _preview_hold: float = 1.5
 
 func _ready() -> void:
+	get_window().title = "Battle Preview"
 	var root := HBoxContainer.new()
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -56,8 +69,8 @@ func _ready() -> void:
 	preview.gui_input.connect(_preview_input.bind(preview))
 	# Keep the playback action directly below the scene viewport.
 	var play_button := Button.new()
-	play_button.text = "▶  Play Preview"
-	play_button.tooltip_text = "Play the currently selected spell effect"
+	play_button.text = "▶  Воспроизвести"
+	play_button.tooltip_text = "Повторное нажатие завершает цикл после текущей атаки"
 	play_button.custom_minimum_size.y = 32.0
 	play_button.add_theme_font_size_override("font_size", 11)
 	play_button.pressed.connect(_play)
@@ -65,7 +78,7 @@ func _ready() -> void:
 	_status = Label.new()
 	_status.add_theme_font_size_override("font_size", 10)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.text = "Select caster, target and spell resources."
+	_status.text = "Выберите участников и режим атаки."
 	left.add_child(_status)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.x = 260
@@ -75,7 +88,11 @@ func _ready() -> void:
 	_fields.add_theme_constant_override("separation", 3)
 	_fields.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_fields)
-	for key: String in ["Caster", "Target", "Spell"]:
+	_choice("Режим", ["Магия", "Ближний бой", "Стрельба"], func(i: int): _mode = i; _sync())
+	_choice("Атакует", ["Слева", "Справа"], func(i: int): _reverse = i == 1; _activate_weapon(); _sync())
+	_choice("Результат", ["Попадание", "Уклонение", "Критический удар", "Гибель", "Контратака", "Двойной удар"], func(i: int): _result = i)
+	_choice("Скорость", ["0.25×", "0.5×", "1×", "2×"], func(i: int): _rate = [0.25, 0.5, 1.0, 2.0][i], 2)
+	for key: String in ["Caster", "Target", "Spell", "Weapon"]:
 		var b := MenuButton.new()
 		b.text = "▾  " + _role_label(key)
 		b.flat = false
@@ -86,12 +103,27 @@ func _ready() -> void:
 		b.about_to_popup.connect(_fill_menu.bind(key))
 		b.get_popup().index_pressed.connect(_choose_card.bind(key))
 		_controls[key] = b
+	var first := _fields.get_child_count()
+	_button("Сохранить в оружие", _save_weapon)
+	_texture_button("Стрела PNG", "projectile_texture")
+	_button("Тестовая стрела", _clear_texture)
+	_number("Кадр выпуска", "release_frame", 0, 63, 1)
+	_number("Полёт, с", "flight_duration", 0.05, 3.0, 0.01)
+	_number("Дуга", "shot_arc", 0, 250, 1)
+	_number("Масштаб", "shot_scale", 0.1, 5, 0.1)
+	_number("Вылет X", "sx", -500, 500, 1)
+	_number("Вылет Y", "sy", -500, 500, 1)
+	_number("Цель X", "tx", -500, 500, 1)
+	_number("Цель Y", "ty", -500, 500, 1)
+	_shot_fields = _fields.get_children().slice(first)
+	_toggle("Звуки оружия", true, func(v: bool): _weapon_sound = v)
+	_toggle("Повторять", false, func(v: bool): _loop = v)
+	_controls["repeat"] = _fields.get_child(-1)
+	_toggle("Показать точки", true, _toggle_points)
+	_toggle("Показать траекторию", true, _toggle_path)
+	first = _fields.get_child_count()
 	_button("Save Settings (.tres)", _save)
 	_button("Transfer shared points to spell", _migrate_shared_points)
-	_toggle("Loop Preview", false, func(v: bool): _loop = v)
-	_toggle("Show Attachment Points", true, _toggle_points)
-	_toggle("Show Trajectory", true, _toggle_path)
-	_section("Spell-specific trajectory (each .tres separately)")
 	_section("Spell identity and battle values")
 	_text_input("ID", "id")
 	_text_input("Title", "title")
@@ -143,6 +175,8 @@ func _ready() -> void:
 	_spell_toggle("Play Main Effect Once", "play_main_effect_once")
 	_spell_toggle("Keep Between Targets", "keep_effect_between_targets")
 	_number("Preview Fire Hold", "preview_hold", 0.1, 10, 0.1)
+	_magic_fields = _fields.get_children().slice(first)
+	_magic_fields.append(_controls["Spell"])
 	_dialog = FileDialog.new()
 	_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	_dialog.access = FileDialog.ACCESS_RESOURCES
@@ -154,6 +188,9 @@ func _ready() -> void:
 	_catalog_popup.id_pressed.connect(_catalog_chosen)
 	_fight = Fight.instantiate() as Node2D
 	_fight.set_script(null)
+	var swing := _fight.get_node_or_null("FightSwingAudio")
+	if swing != null: swing.free()
+	_fight.get_node("HeroAnchor/HeroVisual/Weapon").hide()
 	var hud := _fight.get_node_or_null("HUD")
 	if hud != null:
 		_fight.remove_child(hud)
@@ -168,6 +205,7 @@ func _ready() -> void:
 	_fight.add_child(_markers)
 	_markers.draw.connect(_draw_markers)
 	_spell = SpellData.new()
+	_activate_weapon()
 	_sync()
 
 func _button(label_text: String, action: Callable) -> Button:
@@ -370,11 +408,20 @@ func _selected(path: String) -> void:
 		if tex == null:
 			_status.text = "Not a valid imported image: " + path
 			return
-		_spell.set(key, tex)
-		_status.text = "Texture selected. Save Settings to keep it."
+		if key == "projectile_texture":
+			_weapon.projectile_texture = tex
+		else:
+			_spell.set(key, tex)
+		_status.text = "Текстура выбрана. Сохраните настройки."
 		_sync()
 		return
 	var data: Resource = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	if _selecting == "Weapon":
+		if not _allowed(data as ItemData):
+			_status.text = "Этому герою оружие недоступно."
+			return
+		_set_weapon(data, path)
+		return
 	if _selecting == "Spell":
 		if not data is SpellData:
 			_status.text = "Select a SpellData resource."
@@ -431,6 +478,8 @@ func _accept_character(data: Resource, path: String, role: String, catalog_index
 		_status.text = "This card needs Battle Sprite Frames with idle."
 		return
 	var sprite: AnimatedSprite2D = _hero if role == "Caster" else _enemy
+	_loadouts.erase(sprite)
+	_overlay(sprite, null)
 	sprite.sprite_frames = frames
 	_idle(sprite)
 	if role == "Caster":
@@ -438,11 +487,12 @@ func _accept_character(data: Resource, path: String, role: String, catalog_index
 	else:
 		_target = data
 	_paths[role] = path
+	_activate_weapon()
 	_catalog_indices[role] = catalog_index
 	var button: Button = _controls[role]
 	var display: String = String(data.get("display_name")) if data is EnemyData else String(data.get("hero_name"))
 	button.text = "▾  " + _role_label(role) + " · " + display.strip_edges()
-	_status.text = "Drag green/red points or change values. Save explicitly."
+	_status.text = "Перетащите маркеры для настройки траектории."
 	_sync()
 
 func _idle(sprite: AnimatedSprite2D) -> void:
@@ -457,9 +507,26 @@ func _extra(card: Resource, field: String) -> Vector2:
 
 func _sync() -> void:
 	_syncing = true
+	for field in _magic_fields:
+		field.visible = _mode == 0
+	for field in _shot_fields:
+		field.visible = _mode == 2
+	for role in ["Caster","Target","Spell","Weapon"]:
+		_controls[role].disabled = _playing
+	_controls["Weapon"].visible = (_target if _reverse else _caster) is HeroData
+	_controls["projectile_texture"].text = _weapon.projectile_texture.resource_path.get_file() if _weapon.projectile_texture else "Тестовая"
+	_markers.visible = not _playing and _mode != 1
+	_drag = "" if _playing else _drag
 	for key: String in _sliders:
 		var spin: SpinBox = _controls[key]
 		match key:
+			"release_frame", "flight_duration": spin.value = _weapon.get(key)
+			"shot_arc": spin.value = _weapon.arc_height
+			"shot_scale": spin.value = _weapon.projectile_scale
+			"sx": spin.value = _weapon.spawn_offset.x
+			"sy": spin.value = _weapon.spawn_offset.y
+			"tx": spin.value = _weapon.target_offset.x
+			"ty": spin.value = _weapon.target_offset.y
 			"scx": spin.value = _spell.cast_offset.x
 			"scy": spin.value = _spell.cast_offset.y
 			"six": spin.value = _spell.impact_offset.x
@@ -498,7 +565,15 @@ func _changed(value: float, key: String) -> void:
 		return
 	var slider: HSlider = _sliders[key]
 	slider.set_value_no_signal(value)
-	if key == "scx":
+	if key in ["release_frame", "flight_duration"]:
+		_weapon.set(key, value)
+	elif key == "shot_arc": _weapon.arc_height = value
+	elif key == "shot_scale": _weapon.projectile_scale = value
+	elif key == "sx": _weapon.spawn_offset.x = value
+	elif key == "sy": _weapon.spawn_offset.y = value
+	elif key == "tx": _weapon.target_offset.x = value
+	elif key == "ty": _weapon.target_offset.y = value
+	elif key == "scx":
 		_spell.cast_offset.x = value
 	elif key == "scy":
 		_spell.cast_offset.y = value
@@ -517,24 +592,31 @@ func _changed(value: float, key: String) -> void:
 	_markers.queue_redraw()
 
 func _start() -> Vector2:
-	return Visual.attachment(_hero, _caster, "magic_cast_point", _spell.cast_offset)
+	var actor := _enemy if _reverse else _hero
+	var v: Vector2 = _weapon.spawn_offset if _mode == 2 else _spell.cast_offset + _extra(_target if _reverse else _caster, "magic_cast_point")
+	return actor.to_global(actor.offset + _mirror(v))
+
+func _mirror(v: Vector2) -> Vector2:
+	return Vector2(-v.x, v.y) if _reverse else v
 
 func _end() -> Vector2:
-	return Visual.attachment(_enemy, _target, "magic_impact_point", _spell.impact_offset)
+	var actor := _hero if _reverse else _enemy
+	var v: Vector2 = _weapon.target_offset if _mode == 2 else _spell.impact_offset + _extra(_caster if _reverse else _target, "magic_impact_point")
+	return actor.to_global(actor.offset + _mirror(v))
 
 func _draw_markers() -> void:
 	if _spell == null:
 		return
 	var a := _markers.to_local(_start())
 	var b := _markers.to_local(_end())
-	if _show_path and _spell.visual_mode in [0, 2]:
-		if _spell.visual_mode == 2:
+	if _show_path and (_mode == 2 or _spell.visual_mode in [0, 2]):
+		if _mode == 0 and _spell.visual_mode == 2:
 			a = Vector2(b.x, -80)
 		var points := PackedVector2Array()
 		# Same formula as the running effect.
 		for i in range(65):
 			var t := float(i) / 64.0
-			points.append(Visual._point(a, b, t, _spell))
+			points.append(_arc(a,b,t) if _mode == 2 else Visual._point(a, b, t, _spell))
 		_markers.draw_polyline(points, Color(1, 0.78, 0.25), 1.5, true)
 	if _show_points:
 		_cross(_markers.to_local(_start()), Color(0.2, 1, 0.5))
@@ -546,7 +628,7 @@ func _cross(pt: Vector2, color: Color) -> void:
 	_markers.draw_line(pt - Vector2(0, 12), pt + Vector2(0, 12), color, 1.5)
 
 func _preview_input(event: InputEvent, preview: TextureRect) -> void:
-	if _playing or not _show_points:
+	if _playing or _mode == 1 or not _show_points:
 		return
 	if not (event is InputEventMouseButton or event is InputEventMouseMotion):
 		return
@@ -561,56 +643,23 @@ func _preview_input(event: InputEvent, preview: TextureRect) -> void:
 		if not click.pressed:
 			_drag = ""
 			return
-		if _caster != null and pt.distance_to(_start()) < 18.0: _drag = "cast"
-		elif _target != null and pt.distance_to(_end()) < 18.0: _drag = "hit"
+		if pt.distance_to(_start()) < 18.0: _drag = "cast"
+		elif pt.distance_to(_end()) < 18.0: _drag = "hit"
 	if event is InputEventMouseMotion and (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
 		_drag = ""
 	if _drag == "cast":
-		_spell.cast_offset = _hero.to_local(pt) - _hero.offset - _extra(_caster, "magic_cast_point")
+		var actor := _enemy if _reverse else _hero
+		var v := _mirror(actor.to_local(pt) - actor.offset)
+		if _mode == 2: _weapon.spawn_offset = v
+		else: _spell.cast_offset = v - _extra(_target if _reverse else _caster, "magic_cast_point")
 	elif _drag == "hit":
-		_spell.impact_offset = _enemy.to_local(pt) - _enemy.offset - _extra(_target, "magic_impact_point")
+		var actor := _hero if _reverse else _enemy
+		var v := _mirror(actor.to_local(pt) - actor.offset)
+		if _mode == 2: _weapon.target_offset = v
+		else: _spell.impact_offset = v - _extra(_caster if _reverse else _target, "magic_impact_point")
 	else:
 		return
 	_sync()
-
-func _play() -> void:
-	if _playing:
-		_loop = false
-		return
-	if not _paths.has("Spell"):
-		_status.text = "Select a spell first."
-		return
-	if _hero.sprite_frames == null:
-		_status.text = "Select caster to play the animation."
-		return
-	_playing = true
-	_sync()
-	_status.text = "Preview playing. Press Play again to stop looping."
-	while true:
-		_visual = Visual.new()
-		_visual.setup(_fight)
-		await _visual.darken(_spell.screen_darkness, _spell.darken_duration)
-		if _spell.audio_cast != null:
-			_spell.audio_cast.play_one_shot(get_tree().root)
-		if _hero.sprite_frames.has_animation(&"attack") and _hero.sprite_frames.get_frame_count(&"attack") > 0:
-			_hero.play(&"attack")
-			var seconds: float = 0.0
-			for i in range(_hero.sprite_frames.get_frame_count(&"attack")):
-				seconds += _hero.sprite_frames.get_frame_duration(&"attack", i)
-			await get_tree().create_timer(seconds / maxf(1.0, _hero.sprite_frames.get_animation_speed(&"attack"))).timeout
-			_idle(_hero)
-		await _visual.play_spell(_spell, _start(), _end())
-		if _spell.has_lingering_effect:
-			await _visual.start_lingering(_spell, _end())
-			await get_tree().create_timer(_preview_hold).timeout
-			_visual.stop_lingering()
-		await _visual.darken(0.0, _spell.darken_duration)
-		_visual.queue_free()
-		await get_tree().process_frame
-		if not _loop: break
-	_playing = false
-	_sync()
-	_status.text = "Preview finished. Save if satisfied."
 
 func _migrate_shared_points() -> void:
 	# Legacy previews edited the character cards instead of the selected spell.
@@ -618,6 +667,9 @@ func _migrate_shared_points() -> void:
 	# by transferring the character attachment positions into spell offsets.
 	if _playing or _spell == null or not _paths.has("Spell"):
 		_status.text = "Select a spell first."
+		return
+	if _reverse:
+		_status.text = "Для переноса общих точек выберите атаку слева."
 		return
 	if _caster == null or _target == null:
 		_status.text = "Select both caster and target before migrating."
@@ -692,7 +744,7 @@ func _toggle_path(value: bool) -> void:
 	_markers.queue_redraw()
 
 func _role_label(role: String) -> String:
-	return {"Caster": "Слева", "Target": "Справа", "Spell": "Магия"}[role]
+	return {"Caster": "Слева", "Target": "Справа", "Spell": "Магия", "Weapon": "Оружие"}[role]
 
 func _collect_cards(folder: String, groups: Dictionary) -> void:
 	for file in DirAccess.get_files_at(folder):
@@ -717,7 +769,8 @@ func _fill_menu(role: String) -> void:
 	menu.clear()
 	menu.add_theme_font_size_override("font_size", 11)
 	var groups := {"SpellData": []} if role == "Spell" else {"HeroData": [], "EnemyData": [], "EnemyCatalog": []}
-	var names := {"HeroData": "Герои", "EnemyData": "Враги", "EnemyCatalog": "Каталоги врагов", "SpellData": "Заклинания"}
+	if role == "Weapon": groups = {"ItemData":[]}
+	var names := {"ItemData":"Оружие", "HeroData": "Герои", "EnemyData": "Враги", "EnemyCatalog": "Каталоги врагов", "SpellData": "Заклинания"}
 	for folder in ["res://data", "res://scene"]:
 		_collect_cards(folder, groups)
 	for kind: String in groups:
@@ -727,9 +780,12 @@ func _fill_menu(role: String) -> void:
 			continue
 		menu.add_separator(names[kind])
 		for path: String in paths:
+			if role == "Weapon":
+				var item := load(path) as ItemData
+				if not _allowed(item): continue
 			var title := path.get_file().get_basename()
 			var stream := FileAccess.open(path, FileAccess.READ)
-			var field: String = {"HeroData":"hero_name", "EnemyData":"display_name", "SpellData":"title"}.get(kind, "")
+			var field: String = {"HeroData":"hero_name", "EnemyData":"display_name", "SpellData":"title","ItemData":"title"}.get(kind, "")
 			if stream != null and field != "":
 				var in_resource := false
 				while not stream.eof_reached():
@@ -745,6 +801,8 @@ func _fill_menu(role: String) -> void:
 			menu.set_item_metadata(menu.item_count - 1, path)
 			menu.set_item_tooltip(menu.item_count - 1, path)
 	menu.add_separator()
+	if role == "Weapon":
+		menu.add_item("Без оружия")
 	menu.add_item("Открыть файл…")
 	menu.reset_size()
 
@@ -755,5 +813,249 @@ func _choose_card(index: int, role: String) -> void:
 	if index == menu.item_count - 1:
 		_pick(role)
 		return
+	if role == "Weapon" and index == menu.item_count - 2:
+		_set_weapon(null, "")
+		return
 	_selecting = role
 	_selected(menu.get_item_metadata(index))
+
+func _choice(caption: String, options: Array, action: Callable, initial := 0) -> void:
+	var row := HBoxContainer.new()
+	_fields.add_child(row)
+	var label := Label.new()
+	label.text = caption
+	label.custom_minimum_size.x = 90
+	label.add_theme_font_size_override("font_size", 10)
+	row.add_child(label)
+	var choice := OptionButton.new()
+	choice.fit_to_longest_item = false
+	choice.clip_text = true
+	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	choice.add_theme_font_size_override("font_size", 10)
+	for option in options: choice.add_item(option)
+	choice.select(initial)
+	row.add_child(choice)
+	choice.item_selected.connect(func(i: int):
+		if _playing:
+			choice.select(int(choice.get_meta("last", initial)))
+			return
+		choice.set_meta("last", i)
+		action.call(i)
+	)
+
+func _clear_texture() -> void:
+	if _playing: return
+	_weapon.projectile_texture = null
+	_sync()
+
+func _save_weapon() -> void:
+	if _playing: return
+	if not _paths.has("Weapon"):
+		_status.text = "Сначала выберите оружие."
+		return
+	var path: String = _paths["Weapon"]
+	var fresh := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as ItemData
+	if fresh == null or fresh.id != _weapon.id or fresh.item_class != ItemData.ItemClass.WPN:
+		_status.text = "Карточка изменилась. Выберите оружие заново."
+		return
+	for key in ["release_frame","flight_duration","spawn_offset","target_offset","arc_height","projectile_texture","projectile_scale"]:
+		fresh.set(key, _weapon.get(key))
+	_status.text = "Сохранено · " + path.get_file() if ResourceSaver.save(fresh, path) == OK else "Ошибка записи оружия."
+
+func _arc(a: Vector2, b: Vector2, t: float) -> Vector2:
+	return a.lerp(b,t) + Vector2.UP * (4.0 * _weapon.arc_height * t * (1.0-t))
+
+func _move_arrow(t: float, arrow: Node2D, a: Vector2, b: Vector2) -> void:
+	arrow.position = _arc(a,b,t)
+	arrow.rotation = (b-a + Vector2.UP * (4.0 * _weapon.arc_height * (1.0-2.0*t))).angle()
+
+func _shot(actor: AnimatedSprite2D, victim: AnimatedSprite2D) -> void:
+	var frames := actor.sprite_frames
+	var count := frames.get_frame_count(&"attack") if frames.has_animation(&"attack") else 0
+	if count > 0:
+		actor.stop()
+		actor.play(&"attack")
+		var frame := mini(count-1, _weapon.release_frame)
+		var delay := 0.0
+		for i in frame: delay += frames.get_frame_duration(&"attack",i)
+		if delay > 0:
+			await get_tree().create_timer(delay / maxf(0.1,frames.get_animation_speed(&"attack") * actor.speed_scale)).timeout
+		actor.pause()
+		actor.frame = frame
+	_sound(actor, "swing")
+	var arrow := Sprite2D.new()
+	arrow.texture = _weapon.projectile_texture
+	arrow.scale = Vector2.ONE * _weapon.projectile_scale
+	arrow.z_index = 90
+	if arrow.texture == null:
+		arrow.draw.connect(func():
+			arrow.draw_rect(Rect2(-13,-1,24,2),Color("eab976"))
+			arrow.draw_colored_polygon(PackedVector2Array([Vector2(15,0),Vector2(8,-4),Vector2(8,4)]),Color.WHITE)
+			for y in [-3,2]: arrow.draw_rect(Rect2(-14,y,6,2),Color("fb7347"))
+		)
+	_fight.add_child(arrow)
+	var a := _fight.to_local(_start())
+	var b := _fight.to_local(_end())
+	_move_arrow(0,arrow,a,b)
+	var move := arrow.create_tween()
+	move.tween_method(_move_arrow.bind(arrow,a,b),0.0,1.0,_weapon.flight_duration)
+	if _result == 1:
+		await get_tree().create_timer(maxf(0.001,_weapon.flight_duration - 0.13)).timeout
+		_react(victim)
+		if move.is_running(): await move.finished
+		var pass_by := arrow.create_tween()
+		pass_by.tween_property(arrow,"position",b+Vector2.RIGHT.rotated(arrow.rotation)*180,0.17)
+		await pass_by.finished
+	else:
+		await move.finished
+		_sound(actor, "impact")
+		_react(victim)
+	arrow.queue_free()
+	if count > 0:
+		actor.play(&"attack")
+		var remaining := 0.0
+		for i in range(actor.frame,count): remaining += frames.get_frame_duration(&"attack",i)
+		await get_tree().create_timer(remaining / maxf(0.1,frames.get_animation_speed(&"attack") * actor.speed_scale)).timeout
+	_idle(actor)
+
+func _react(victim: AnimatedSprite2D) -> void:
+	_reaction_busy = true
+	if _result == 1:
+		await _bridge._play_dodge(victim,get_tree())
+	else:
+		if _result == 2:
+			var flash := ColorRect.new()
+			flash.size = Vector2(640,360)
+			flash.z_index = 110
+			flash.color = Color(1,0.08,0.02,0.48)
+			_fight.add_child(flash)
+			var tween := flash.create_tween()
+			tween.tween_property(flash,"modulate:a",0.0,0.22)
+			tween.tween_callback(flash.queue_free)
+		await _bridge._play_hit(victim,get_tree())
+		if _result == 3:
+			var fade := victim.create_tween()
+			fade.tween_property(victim,"modulate:a",0.0,0.4)
+			await fade.finished
+			await get_tree().create_timer(0.35).timeout
+	_reaction_busy = false
+
+func _strike(actor: AnimatedSprite2D, victim: AnimatedSprite2D, mode: int) -> void:
+	if mode == 0:
+		_visual = Visual.new()
+		_visual.setup(_fight)
+		await _visual.darken(_spell.screen_darkness, _spell.darken_duration)
+		if _spell.audio_cast != null: _spell.audio_cast.play_one_shot(get_tree().root)
+		await _bridge._play_attack(actor,get_tree())
+		if _spell.effect_type == SpellData.EffectType.DAMAGE:
+			_visual.contact.connect(_react.bind(victim), CONNECT_ONE_SHOT)
+		var hit := _end()
+		var missed := _result == 1 and _spell.effect_type == SpellData.EffectType.DAMAGE
+		if missed: hit += _mirror(Vector2(110,-24))
+		await _visual.play_spell(_spell,_start(),hit,not missed)
+		if _spell.has_lingering_effect and not missed:
+			await _visual.start_lingering(_spell,hit)
+			await get_tree().create_timer(_preview_hold).timeout
+			_visual.stop_lingering()
+		await _visual.darken(0.0,_spell.darken_duration)
+		_visual.queue_free()
+	elif mode == 1:
+		_sound(actor, "swing")
+		await _bridge._play_attack(actor,get_tree())
+		if _result != 1: _sound(actor, "impact")
+		await _react(victim)
+	else:
+		await _shot(actor,victim)
+	while _reaction_busy: await get_tree().process_frame
+
+func _play() -> void:
+	if _playing:
+		_loop = false
+		_controls["repeat"].set_pressed_no_signal(false)
+		_status.text = "Цикл завершится после атаки."
+		return
+	if _mode == 0 and not _paths.has("Spell"):
+		_status.text = "Выберите заклинание."
+		return
+	var actor := _enemy if _reverse else _hero
+	var victim := _hero if _reverse else _enemy
+	var original := victim.modulate
+	_playing = true
+	_activate_weapon()
+	_original_rate = Engine.time_scale
+	Engine.time_scale = _original_rate * _rate
+	_sync()
+	_status.text = "Повторное нажатие завершит цикл."
+	while true:
+		await _strike(actor,victim,_mode)
+		if _result >= 4 and (_mode != 0 or _spell.effect_type == SpellData.EffectType.DAMAGE):
+			await get_tree().create_timer(0.23).timeout
+			if _result == 4: await _strike(victim,actor,1)
+			else: await _strike(actor,victim,_mode)
+		victim.modulate = original
+		_idle(actor)
+		_idle(victim)
+		if not _loop: break
+		await get_tree().create_timer(0.35).timeout
+		if not _loop: break
+	Engine.time_scale = _original_rate
+	_playing = false
+	_sync()
+	_status.text = "Просмотр завершён."
+
+func _exit_tree() -> void:
+	if _playing: Engine.time_scale = _original_rate
+	_bridge.free()
+
+func _allowed(item: ItemData) -> bool:
+	var hero := (_target if _reverse else _caster) as HeroData
+	if hero == null or item == null or item.equip_slot != ItemData.EquipSlot.WEAPON:
+		return false
+	return item.required_profs_mask == 0 or (item.required_profs_mask & hero.allowed_profs_mask) != 0
+
+func _overlay(body: AnimatedSprite2D, item: ItemData) -> void:
+	var layer := body.get_node_or_null("EquippedWeapon")
+	if layer == null and item != null and item.battle_sprite_frames != null:
+		layer = preload("res://script/battle/weapon_overlay.gd").new()
+		layer.name = "EquippedWeapon"
+		body.add_child(layer)
+	if layer != null:
+		layer.call("setup", body, item.battle_sprite_frames if item != null else null)
+
+func _activate_weapon() -> void:
+	var body := _enemy if _reverse else _hero
+	if not _loadouts.has(body):
+		_loadouts[body] = {"item":ItemData.new(), "path":""}
+	_weapon = _loadouts[body].item
+	var path: String = _loadouts[body].path
+	var side := "справа" if _reverse else "слева"
+	_paths.erase("Weapon")
+	if path != "": _paths["Weapon"] = path
+	_controls["Weapon"].text = "▾  Оружие " + side + " · " + (_weapon.title if path != "" else "нет")
+
+func _set_weapon(item: ItemData, path: String) -> void:
+	var body := _enemy if _reverse else _hero
+	_loadouts[body] = {"item":item if item != null else ItemData.new(),"path":path}
+	_activate_weapon()
+	_overlay(body,item)
+	_status.text = "Только для просмотра. Экипировка в игре не изменена."
+	if item != null and item.battle_sprite_frames == null:
+		_status.text = "Нет Battle Sprite Frames. Звуки и параметры снаряда доступны."
+	_sync()
+
+func _sound(actor: AnimatedSprite2D, event: String) -> void:
+	if not _weapon_sound: return
+	var card := _caster if actor == _hero else _target
+	var cue: SoundCue
+	if card is HeroData:
+		if _loadouts.has(actor) and _loadouts[actor].path != "":
+			var item: ItemData = _loadouts[actor].item
+			if event == "impact" and _result == 2:
+				cue = item.audio_weapon_critical
+			if cue == null or cue.clips.is_empty():
+				cue = item.get("audio_weapon_" + event) as SoundCue
+		if cue == null or cue.clips.is_empty():
+			cue = card.get("audio_default_" + event) as SoundCue
+	elif card is EnemyData:
+		cue = card.get("audio_weapon_" + event) as SoundCue
+	if cue != null: cue.play_one_shot(self)

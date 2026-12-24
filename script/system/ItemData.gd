@@ -73,3 +73,19 @@ var required_profs_mask: int = 0
 @export var audio_weapon_swing: SoundCue
 @export var audio_weapon_impact: SoundCue
 @export var audio_weapon_critical: SoundCue
+
+@export_group("Projectile Preview")
+## Изображение направлено вправо. Без текстуры в визуализаторе появится тестовая стрела.
+@export var projectile_texture: Texture2D
+## Номер кадра attack с нуля. Слишком большое значение ограничивается последним кадром.
+@export_range(0, 63) var release_frame: int = 3
+## Длительность полёта в секундах.
+@export_range(0.05, 3.0, 0.01) var flight_duration: float = 0.32
+## Высота дуги в пикселях. Ноль даёт прямой полёт.
+@export_range(0, 250, 1) var arc_height: float = 20.0
+## Смещение от центра спрайта стрелка. По горизонтали положительное значение направлено к цели.
+@export var spawn_offset := Vector2(26, -8)
+## Смещение точки попадания относительно цели при выстреле слева.
+@export var target_offset := Vector2(0, -6)
+## Масштаб стрелы.
+@export_range(0.1, 5, 0.1) var projectile_scale: float = 1.0

@@ -14,6 +14,6 @@ dest_files=["res://.godot/imported/Fight_music1.ogg-8552712fd3f95a5d4f9364c3e18e
 
 loop=true
 loop_offset=0.0
-bpm=0.0
-beat_count=0
+bpm=160.0
+beat_count=80
 bar_beats=4

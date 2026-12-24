@@ -1,4 +1,5 @@
 extends Node2D
+signal contact
 ## Temporary visual layer, owned by the current FightScene.
 var _shade: ColorRect
 var _lingering_sprite: AnimatedSprite2D
@@ -77,6 +78,7 @@ func play_spell(spell: SpellData, cast_world: Vector2, hit_world: Vector2, hit_t
 			tween.tween_method(_move_sprite.bind(projectile, start, end, spell), 0.0, 1.0, duration)
 			await tween.finished
 			projectile.queue_free()
+	contact.emit()
 	if hit_target and spell.audio_impact != null:
 		spell.audio_impact.play_one_shot(sound_host)
 	if spell.audio_explosion != null:
