@@ -19,6 +19,14 @@ enum AIStyle { AGGRESSIVE, DEFENSIVE, PASSIVE, RANGED, SUPPORT }
 @export var portrait_victory: Texture2D
 @export var portrait_defeat: Texture2D
 
+@export_group("Tactical Animations")
+## Ходьба и ожидание в четырёх направлениях. При пустом поле используется старая сцена.
+@export var tactical_sprite_frames: SpriteFrames
+## Смещение изображения относительно центра клетки.
+@export var tactical_offset := Vector2(0,-16)
+## Скорость анимации шага в кадрах в секунду.
+@export_range(1,30,0.5) var tactical_fps := 8.0
+
 @export_group("Battle Animations")
 ## Кадры крупного плана FightScene: idle, attack, evasion.
 ## Пустой ресурс оставляет прежний механизм отображения.
@@ -44,11 +52,13 @@ enum AIStyle { AGGRESSIVE, DEFENSIVE, PASSIVE, RANGED, SUPPORT }
 @export_range(-24, 24, 1) var movement_modifier: int = 0
 
 @export_group("Artificial Intelligence")
-@export var ai_style: AIStyle = AIStyle.AGGRESSIVE
+## Назначьте New EnemyAIProfile для индивидуального поведения. Пустое поле использует BattleEnemyAI → Fallback Profile.
 @export var ai_profile: EnemyAIProfile
-@export_range(0, 30, 1) var detection_range: int = 8
-@export_range(1, 20, 1) var attack_range: int = 1
-@export_range(0, 30, 1) var leash_range: int = 8
+# Сохраняем старые данные для карт без обоих профилей.
+@export_storage var ai_style: AIStyle = AIStyle.AGGRESSIVE
+@export_storage var detection_range: int = 8
+@export_storage var attack_range: int = 1
+@export_storage var leash_range: int = 8
 
 @export_group("Rewards")
 ## Level for XP diminishing returns. Each spawned unit may use its own copy of this EnemyData.

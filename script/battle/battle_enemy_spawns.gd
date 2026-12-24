@@ -79,7 +79,7 @@ func _spawn_from_marker(
 			String(selected_id), marker.name
 		])
 		return
-	if enemy_entry.scene == null:
+	if enemy_entry.scene == null and enemy_entry.tactical_sprite_frames == null:
 		push_error("EnemySpawns: Scene is missing for enemy at %s." % marker.name)
 		return
 
@@ -99,12 +99,14 @@ func _spawn_enemy_at(
 				])
 			return
 
-	var instance := enemy_entry.scene.instantiate() as Node2D
+	var packed: PackedScene = enemy_entry.scene if enemy_entry.scene else preload("res://scene/battle/BattleUnit.tscn")
+	var instance := packed.instantiate() as Node2D
 	if instance == null:
 		push_error("EnemySpawns: enemy scene root must be Node2D.")
 		return
 
 	instance.name = "Enemy_%s_%d" % [String(enemy_entry.enemy_id), number]
+	preload("res://script/battle/battle_hero_animation.gd").configure(instance,enemy_entry)
 	units.add_child(instance)
 	instance.global_position = marker.global_position
 	instance.set_meta("enemy_id", String(enemy_entry.enemy_id))

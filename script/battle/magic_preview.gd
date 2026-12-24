@@ -59,16 +59,16 @@ func _ready() -> void:
 	play_button.text = "▶  Play Preview"
 	play_button.tooltip_text = "Play the currently selected spell effect"
 	play_button.custom_minimum_size.y = 32.0
-	play_button.add_theme_font_size_override("font_size", 13)
+	play_button.add_theme_font_size_override("font_size", 11)
 	play_button.pressed.connect(_play)
 	left.add_child(play_button)
 	_status = Label.new()
-	_status.add_theme_font_size_override("font_size", 12)
+	_status.add_theme_font_size_override("font_size", 10)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.text = "Select caster, target and spell resources."
 	left.add_child(_status)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.x = 370
+	scroll.custom_minimum_size.x = 260
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
 	_fields = VBoxContainer.new()
@@ -76,10 +76,18 @@ func _ready() -> void:
 	_fields.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_fields)
 	for key: String in ["Caster", "Target", "Spell"]:
-		var b := _button("Select " + key, _pick.bind(key))
+		var b := MenuButton.new()
+		b.text = "▾  " + _role_label(key)
+		b.flat = false
+		b.clip_text = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override("font_size", 11)
+		_fields.add_child(b)
+		b.about_to_popup.connect(_fill_menu.bind(key))
+		b.get_popup().index_pressed.connect(_choose_card.bind(key))
 		_controls[key] = b
 	_button("Save Settings (.tres)", _save)
-	_button("Move shared points into selected spell (once)", _migrate_shared_points)
+	_button("Transfer shared points to spell", _migrate_shared_points)
 	_toggle("Loop Preview", false, func(v: bool): _loop = v)
 	_toggle("Show Attachment Points", true, _toggle_points)
 	_toggle("Show Trajectory", true, _toggle_path)
@@ -165,15 +173,16 @@ func _ready() -> void:
 func _button(label_text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = label_text
-	button.add_theme_font_size_override("font_size", 12)
+	button.add_theme_font_size_override("font_size", 10)
 	button.pressed.connect(action)
 	_fields.add_child(button)
 	return button
 
 func _section(title_text: String) -> void:
 	var heading := Label.new()
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heading.text = title_text
-	heading.add_theme_font_size_override("font_size", 13)
+	heading.add_theme_font_size_override("font_size", 11)
 	heading.add_theme_color_override("font_color", Color(0.85, 0.79, 0.49))
 	_fields.add_child(heading)
 	var separator := HSeparator.new()
@@ -182,7 +191,7 @@ func _section(title_text: String) -> void:
 func _spell_toggle(label_text: String, key: String) -> void:
 	var toggle := CheckButton.new()
 	toggle.text = label_text
-	toggle.add_theme_font_size_override("font_size", 12)
+	toggle.add_theme_font_size_override("font_size", 10)
 	toggle.toggled.connect(_bool_changed.bind(key))
 	_fields.add_child(toggle)
 	_controls[key] = toggle
@@ -197,12 +206,13 @@ func _dropdown(label_text: String, key: String, values: Array[String]) -> void:
 	_fields.add_child(row)
 	var label := Label.new()
 	label.text = label_text
-	label.custom_minimum_size.x = 120
-	label.add_theme_font_size_override("font_size", 12)
+	label.custom_minimum_size.x = 92
+	label.clip_text = true
+	label.add_theme_font_size_override("font_size", 10)
 	row.add_child(label)
 	var option := OptionButton.new()
 	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	option.add_theme_font_size_override("font_size", 12)
+	option.add_theme_font_size_override("font_size", 10)
 	for value in values:
 		option.add_item(value)
 	option.item_selected.connect(_dropdown_changed.bind(key))
@@ -219,13 +229,15 @@ func _texture_button(label_text: String, key: String) -> void:
 	_fields.add_child(row)
 	var label := Label.new()
 	label.text = label_text
-	label.custom_minimum_size.x = 120
-	label.add_theme_font_size_override("font_size", 12)
+	label.custom_minimum_size.x = 92
+	label.clip_text = true
+	label.add_theme_font_size_override("font_size", 10)
 	row.add_child(label)
 	var button := Button.new()
+	button.clip_text = true
 	button.text = "Select PNG"
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 12)
+	button.add_theme_font_size_override("font_size", 10)
 	button.pressed.connect(_pick_texture.bind(key))
 	row.add_child(button)
 	_controls[key] = button
@@ -242,12 +254,13 @@ func _text_input(label_text: String, key: String) -> void:
 	_fields.add_child(row)
 	var label := Label.new()
 	label.text = label_text
-	label.custom_minimum_size.x = 120
-	label.add_theme_font_size_override("font_size", 12)
+	label.custom_minimum_size.x = 92
+	label.clip_text = true
+	label.add_theme_font_size_override("font_size", 10)
 	row.add_child(label)
 	var edit := LineEdit.new()
 	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	edit.add_theme_font_size_override("font_size", 12)
+	edit.add_theme_font_size_override("font_size", 10)
 	edit.text_changed.connect(_text_changed.bind(key))
 	row.add_child(edit)
 	_controls[key] = edit
@@ -259,7 +272,7 @@ func _text_changed(value: String, key: String) -> void:
 func _toggle(label_text: String, initial: bool, action: Callable) -> void:
 	var check := CheckButton.new()
 	check.text = label_text
-	check.add_theme_font_size_override("font_size", 12)
+	check.add_theme_font_size_override("font_size", 10)
 	check.button_pressed = initial
 	check.toggled.connect(action)
 	_fields.add_child(check)
@@ -272,14 +285,15 @@ func _number(label_text: String, key: String, low: float, high: float, step_size
 	var label := Label.new()
 	label.text = _short_label(label_text)
 	label.tooltip_text = label_text
-	label.custom_minimum_size.x = 120
-	label.add_theme_font_size_override("font_size", 12)
+	label.custom_minimum_size.x = 92
+	label.clip_text = true
+	label.add_theme_font_size_override("font_size", 10)
 	row.add_child(label)
 	var slider := HSlider.new()
 	slider.min_value = low
 	slider.max_value = high
 	slider.step = step_size
-	slider.custom_minimum_size.x = 92
+	slider.custom_minimum_size.x = 52
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.tooltip_text = label_text
 	row.add_child(slider)
@@ -287,9 +301,10 @@ func _number(label_text: String, key: String, low: float, high: float, step_size
 	spin.min_value = low
 	spin.max_value = high
 	spin.step = step_size
-	spin.custom_minimum_size.x = 82
+	spin.custom_minimum_size.x = 66
+	spin.get_line_edit().add_theme_font_size_override("font_size", 10)
 	spin.size_flags_horizontal = Control.SIZE_SHRINK_END
-	spin.add_theme_font_size_override("font_size", 12)
+	spin.add_theme_font_size_override("font_size", 10)
 	spin.tooltip_text = label_text
 	row.add_child(spin)
 	_controls[key] = spin
@@ -329,7 +344,7 @@ func _slider_changed(value: float, key: String) -> void:
 func _rotation_toggle() -> void:
 	var toggle := CheckButton.new()
 	toggle.text = "Rotate Along Path"
-	toggle.add_theme_font_size_override("font_size", 12)
+	toggle.add_theme_font_size_override("font_size", 10)
 	toggle.toggled.connect(_rotation_mode_changed)
 	_fields.add_child(toggle)
 	_controls["rotate_along_path"] = toggle
@@ -367,7 +382,7 @@ func _selected(path: String) -> void:
 		_spell = data as SpellData
 		_paths["Spell"] = path
 		var spell_button: Button = _controls["Spell"]
-		spell_button.text = "Spell: " + path.get_file().get_basename()
+		spell_button.text = "▾  Магия · " + str(_spell.title) + " (" + path.get_file().get_basename() + ")"
 		_status.text = "Spell selected. Save explicitly."
 		_sync()
 		return
@@ -426,7 +441,7 @@ func _accept_character(data: Resource, path: String, role: String, catalog_index
 	_catalog_indices[role] = catalog_index
 	var button: Button = _controls[role]
 	var display: String = String(data.get("display_name")) if data is EnemyData else String(data.get("hero_name"))
-	button.text = role + ": " + display.strip_edges()
+	button.text = "▾  " + _role_label(role) + " · " + display.strip_edges()
 	_status.text = "Drag green/red points or change values. Save explicitly."
 	_sync()
 
@@ -437,13 +452,11 @@ func _idle(sprite: AnimatedSprite2D) -> void:
 func _extra(card: Resource, field: String) -> Vector2:
 	if card == null:
 		return Vector2.ZERO
-	var point: Vector2 = card.get(field)
-	return point
+	var point: Variant = card.get(field)
+	return point if point is Vector2 else Vector2.ZERO
 
 func _sync() -> void:
 	_syncing = true
-	var c: Vector2 = _extra(_caster, "magic_cast_point")
-	var h: Vector2 = _extra(_target, "magic_impact_point")
 	for key: String in _sliders:
 		var spin: SpinBox = _controls[key]
 		match key:
@@ -616,8 +629,10 @@ func _migrate_shared_points() -> void:
 		return
 	_spell.cast_offset += cast_shared
 	_spell.impact_offset += hit_shared
-	_caster.set("magic_cast_point", Vector2.ZERO)
-	_target.set("magic_impact_point", Vector2.ZERO)
+	if _caster.get("magic_cast_point") is Vector2:
+		_caster.set("magic_cast_point", Vector2.ZERO)
+	if _target.get("magic_impact_point") is Vector2:
+		_target.set("magic_impact_point", Vector2.ZERO)
 	_sync()
 	_status.text = "Transferred shared points into this spell. Save Settings now. Other spells will use their own offsets."
 
@@ -627,6 +642,10 @@ func _save() -> void:
 	var loaded: Dictionary = {}
 	for role: String in ["Caster", "Target", "Spell"]:
 		if not _paths.has(role):
+			continue
+		if role == "Caster" and not (_caster.get("magic_cast_point") is Vector2):
+			continue
+		if role == "Target" and not (_target.get("magic_impact_point") is Vector2):
 			continue
 		var path: String = _paths[role]
 		if not loaded.has(path):
@@ -671,3 +690,70 @@ func _toggle_points(value: bool) -> void:
 func _toggle_path(value: bool) -> void:
 	_show_path = value
 	_markers.queue_redraw()
+
+func _role_label(role: String) -> String:
+	return {"Caster": "Слева", "Target": "Справа", "Spell": "Магия"}[role]
+
+func _collect_cards(folder: String, groups: Dictionary) -> void:
+	for file in DirAccess.get_files_at(folder):
+		if file.get_extension() != "tres":
+			continue
+		var path := folder.path_join(file)
+		var stream := FileAccess.open(path, FileAccess.READ)
+		if stream == null:
+			continue
+		var header := stream.get_line()
+		stream.close()
+		for kind: String in groups:
+			if header.contains('script_class="' + kind + '"'):
+				groups[kind].append(path)
+				break
+	for sub in DirAccess.get_directories_at(folder):
+		if not sub.begins_with("."):
+			_collect_cards(folder.path_join(sub), groups)
+
+func _fill_menu(role: String) -> void:
+	var menu: PopupMenu = _controls[role].get_popup()
+	menu.clear()
+	menu.add_theme_font_size_override("font_size", 11)
+	var groups := {"SpellData": []} if role == "Spell" else {"HeroData": [], "EnemyData": [], "EnemyCatalog": []}
+	var names := {"HeroData": "Герои", "EnemyData": "Враги", "EnemyCatalog": "Каталоги врагов", "SpellData": "Заклинания"}
+	for folder in ["res://data", "res://scene"]:
+		_collect_cards(folder, groups)
+	for kind: String in groups:
+		var paths: Array = groups[kind]
+		paths.sort()
+		if paths.is_empty():
+			continue
+		menu.add_separator(names[kind])
+		for path: String in paths:
+			var title := path.get_file().get_basename()
+			var stream := FileAccess.open(path, FileAccess.READ)
+			var field: String = {"HeroData":"hero_name", "EnemyData":"display_name", "SpellData":"title"}.get(kind, "")
+			if stream != null and field != "":
+				var in_resource := false
+				while not stream.eof_reached():
+					var line := stream.get_line()
+					if line == "[resource]":
+						in_resource = true
+					elif in_resource and line.begins_with(field + " = "):
+						var display := line.split(" = ", true, 1)[1].strip_edges().trim_prefix("&").trim_prefix('"').trim_suffix('"')
+						if display != "":
+							title = display + " · " + title
+						break
+			menu.add_item(title)
+			menu.set_item_metadata(menu.item_count - 1, path)
+			menu.set_item_tooltip(menu.item_count - 1, path)
+	menu.add_separator()
+	menu.add_item("Открыть файл…")
+	menu.reset_size()
+
+func _choose_card(index: int, role: String) -> void:
+	if _playing:
+		return
+	var menu: PopupMenu = _controls[role].get_popup()
+	if index == menu.item_count - 1:
+		_pick(role)
+		return
+	_selecting = role
+	_selected(menu.get_item_metadata(index))

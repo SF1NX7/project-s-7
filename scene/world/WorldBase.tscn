@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://dr1b3kc2gigj6"]
+[gd_scene format=3 uid="uid://dr1b3kc2gigj6"]
 
 [ext_resource type="Script" uid="uid://b38rcuyqblun3" path="res://script/world/world.gd" id="1_gsnhg"]
 [ext_resource type="Texture2D" uid="uid://cx28vqpn3bpr" path="res://art/Tiles/PropsCollections.png" id="2_e4de4"]
@@ -1885,7 +1885,7 @@ tile_set = SubResource("TileSet_gdht7")
 tile_set = SubResource("TileSet_ennxi")
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=1705195146]
-tile_map_data = PackedByteArray("AAD5//v/CAAFAAEAAAD5//z/CAAFAAEAAAD6//3/CAAFAAEAAAD7//3/CAAFAAEAAAD7//z/CAAFAAEAAAD7//v/CAAFAAEAAAD6//v/CAAFAAEAAAD6//z/CAAFAAEAAAD5//3/CAAFAAEAAAD8//7/CAAGAAIAAAD7//7/CAAFAAIAAAD6//7/CAAFAAIAAAD5//7/CAAFAAIAAAD4//7/CAAEAAIAAAD4//r/CAAEAAAAAAD8//r/CAAGAAAAAAD8//3/CAAGAAEAAAD8//z/CAAGAAEAAAD8//v/CAAGAAEAAAD7//r/CAAFAAAAAAD6//r/CAAFAAAAAAD5//r/CAAFAAAAAAD4//3/CAAEAAEAAAD4//z/CAAEAAEAAAD4//v/CAAEAAEAAAA=")
+position = Vector2(16, -16)
 tile_set = SubResource("TileSet_lxuvu")
 
 [node name="GroundDecor" type="TileMapLayer" parent="." unique_id=1251862857]
@@ -1907,6 +1907,7 @@ tile_set = SubResource("TileSet_gdht7")
 tile_set = SubResource("TileSet_gdht7")
 
 [node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("13_hhisb")]
+visible = false
 cloud_color = Color(1, 1, 1, 0.933)
 cloud_opacity = 0.63
 cloud_coverage = 0.14

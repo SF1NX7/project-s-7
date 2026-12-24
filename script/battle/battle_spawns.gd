@@ -1,7 +1,10 @@
 extends Node2D
 
 ## Seven editable deployment points for a tactical battle.
-## This stage spawns the leader only; other party members are not spawned yet.
+const UNIT = preload("res://scene/battle/BattleUnit.tscn")
+const VISUAL = preload("res://script/battle/battle_hero_animation.gd")
+## Автоматически добавить героев из BattleTurn.party по порядку. До семи мест.
+@export var use_party_cards := true
 
 @export_group("Deployment")
 @export var units_path: NodePath = ^"../Units"
@@ -42,6 +45,22 @@ func _ready() -> void:
         else:
             seen[cell] = index + 1
 
+    var turn := get_node_or_null("../BattleTurn")
+    var team: PartyData = turn.get("party") as PartyData if turn else null
+    if use_party_cards and team and not team.heroes.is_empty():
+        for i in mini(points.size(),team.heroes.size()):
+            var h: HeroData = team.heroes[i]
+            if not h or (h.hero_name == "Max" and not spawn_leader) or (h.hero_name == "Sara" and not spawn_sara):
+                continue
+            var packed: PackedScene = UNIT
+            if h.hero_name == "Max" and leader_scene: packed = leader_scene
+            elif h.hero_name == "Sara" and sara_scene: packed = sara_scene
+            elif not h.tactical_sprite_frames:
+                push_warning("Missing tactical frames: "+h.hero_name)
+                continue
+            _spawn_named_unit(units,points[i],packed,h.hero_name,i+1,h)
+        return
+
     if spawn_leader and leader_scene != null:
         _spawn_named_unit(units, points[0], leader_scene, "Max", 1)
 
@@ -49,7 +68,7 @@ func _ready() -> void:
         _spawn_named_unit(units, points[1], sara_scene, "Sara", 2)
 
 
-func _spawn_named_unit(units: Node2D, point: Marker2D, unit_scene: PackedScene, unit_name: String, spawn_index: int) -> void:
+func _spawn_named_unit(units: Node2D, point: Marker2D, unit_scene: PackedScene, unit_name: String, spawn_index: int, card: HeroData = null) -> void:
     if units.get_node_or_null(NodePath(unit_name)) != null:
         push_warning("BattleSpawns: %s already exists in Units." % unit_name)
         return
@@ -69,6 +88,7 @@ func _spawn_named_unit(units: Node2D, point: Marker2D, unit_scene: PackedScene, 
         return
 
     unit.name = unit_name
+    VISUAL.configure(unit,card)
     units.add_child(unit)
     unit.global_position = point.global_position
     occupied_cells[cell] = unit
@@ -76,7 +96,7 @@ func _spawn_named_unit(units: Node2D, point: Marker2D, unit_scene: PackedScene, 
 
 func _cell_for_world_position(world_pos: Vector2) -> Vector2i:
     var grid_pos: Vector2 = to_local(world_pos)
-    return Vector2i(roundi(grid_pos.x / float(cell_size)), roundi(grid_pos.y / float(cell_size)))
+    return Vector2i(floori(grid_pos.x / float(cell_size)), floori(grid_pos.y / float(cell_size)))
 
 
 ## Use these checks later for friendly AND enemy movement.

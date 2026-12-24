@@ -2208,7 +2208,7 @@ volume_db = 0.0
 fade_seconds = 0.15
 
 [node name="LightSource" parent="." unique_id=600622081 instance=ExtResource("18_4sr0o")]
-position = Vector2(-192, -256)
+position = Vector2(-176, -256)
 animation_speed = 0.7
 energy = 1.25
 radius = 83.0

@@ -2,6 +2,8 @@ extends Resource
 class_name HeroData
 
 @export_group("Identity")
+## Постоянный код карточки. Имя героя также должно быть уникальным.
+@export var hero_id: StringName
 @export var hero_name: String = "Hero"
 @export var profession_name: String = "Class"
 @export var portrait: Texture2D
@@ -39,6 +41,14 @@ class_name HeroData
 	"THROWING:262144"
 )
 var allowed_profs_mask: int = 0
+
+@export_group("Tactical Animations")
+## Ходьба и ожидание в четырёх направлениях. При пустом поле используется старая сцена.
+@export var tactical_sprite_frames: SpriteFrames
+## Смещение изображения относительно центра клетки.
+@export var tactical_offset := Vector2(0,-16)
+## Скорость анимации шага в кадрах в секунду.
+@export_range(1,30,0.5) var tactical_fps := 8.0
 
 @export_group("Battle Animations")
 ## Individual FightScene SpriteFrames: idle, attack, evasion.

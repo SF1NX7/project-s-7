@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://wr4id2jb22q3" path="res://art/Portrait/Heroes/Max/MaxVictory.png" id="5_0yvdg"]
 [ext_resource type="Resource" uid="uid://b43u342xb6605" path="res://data/talents/talent_leadership.tres" id="7_0lt7l"]
 [ext_resource type="Texture2D" uid="uid://8o1l3kfm6odj" path="res://art/talents/talentLeadership.png" id="7_bltfu"]
+[ext_resource type="SpriteFrames" uid="uid://dwu0dgnyfj7b" path="res://scene/characters/max_walk.tres" id="s7walk"]
 
 [sub_resource type="Resource" id="Resource_yjryn"]
 script = ExtResource("2_8u6al")
@@ -29,6 +30,7 @@ metadata/_custom_type_script = "uid://crdx2krqtdpx"
 
 [resource]
 script = ExtResource("3_8dbka")
+hero_id = &"max"
 hero_name = "Max"
 profession_name = "Мечник"
 portrait = ExtResource("2_3b4md")
@@ -36,6 +38,7 @@ portrait_attack = ExtResource("3_0lt7l")
 portrait_hit = ExtResource("4_bltfu")
 portrait_victory = ExtResource("5_0yvdg")
 allowed_profs_mask = 130
+tactical_sprite_frames = ExtResource("s7walk")
 battle_sprite_frames = ExtResource("2_0yvdg")
 base_stats = SubResource("Resource_tkf0n")
 base_movement = 6

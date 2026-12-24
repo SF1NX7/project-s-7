@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://d2ftdwv0ucmem" path="res://scene/battle/enemies/Goblin.tscn" id="3_scene"]
 [ext_resource type="Texture2D" uid="uid://w2lk2805iv4" path="res://art/Portrait/Enemies/goblin1/GoblinHit.png" id="4_4ciye"]
 [ext_resource type="Resource" uid="uid://cy6n0261cs7eq" path="res://data/items/Potions/hp_small.tres" id="4_rleaa"]
+[ext_resource type="SpriteFrames" uid="uid://bqupamo05xuy3" path="res://scene/characters/goblin_walk.tres" id="s7walk"]
 
 [sub_resource type="Resource" id="Resource_6v5yo"]
 script = ExtResource("2_gpyd6")
@@ -36,6 +37,8 @@ scene = ExtResource("3_scene")
 portrait = ExtResource("2_ohjnc")
 portrait_attack = ExtResource("3_o5mil")
 portrait_hit = ExtResource("4_4ciye")
+tactical_sprite_frames = ExtResource("s7walk")
+tactical_offset = Vector2(0, -8)
 battle_sprite_frames = ExtResource("2_o5mil")
 magic_impact_point = Vector2(-10.870605, 39.918716)
 max_hp = 10

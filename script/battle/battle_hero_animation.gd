@@ -10,6 +10,17 @@ var _facing: Vector2i = Vector2i.DOWN
 var _moving: bool = false
 @onready var _sprite: AnimatedSprite2D = get_node_or_null(sprite_path) as AnimatedSprite2D
 
+static func configure(unit: Node2D, card: Resource) -> void:
+    if not card or not card.get("tactical_sprite_frames"):
+        return
+    var sprite := unit.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+    if sprite:
+        sprite.sprite_frames = card.tactical_sprite_frames.duplicate()
+        sprite.offset = card.tactical_offset
+        sprite.animation = &"Idle_down"
+        if "walking_fps" in unit:
+            unit.walking_fps = card.tactical_fps
+
 func _ready() -> void:
     _facing = initial_facing
     play_idle()

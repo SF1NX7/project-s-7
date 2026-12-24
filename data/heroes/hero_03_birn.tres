@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="HeroData" format=3 uid="uid://cf56nd8vbj86k"]
+
+[ext_resource type="AudioStream" uid="uid://kf66fvenxrcs" path="res://audio/voice/voice_sara.wav" id="1_j468k"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="2_0yh7j"]
+[ext_resource type="AudioStream" uid="uid://de7d3r5n0m3cj" path="res://audio/other/step1.wav" id="3_5rtmt"]
+[ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="4_lnarj"]
+[ext_resource type="SpriteFrames" uid="uid://dym4w5p3sw2x5" path="res://data/battle_animations/birn_battle.tres" id="5_j468k"]
+[ext_resource type="Resource" uid="uid://cahp85q1vhurl" path="res://data/items/Magic data/sara_magic_tree.tres" id="6_ph5cj"]
+[ext_resource type="Texture2D" uid="uid://bqoya6s6m2msj" path="res://art/Portrait/Heroes/Birn/BirnIdle.png" id="7_5rtmt"]
+[ext_resource type="Texture2D" uid="uid://u2c3mbdi7ebn" path="res://art/Portrait/Heroes/Birn/BirnAttack.png" id="8_lnarj"]
+[ext_resource type="Texture2D" uid="uid://bnogjuyqsfakh" path="res://art/Portrait/Heroes/Birn/BirnHit.png" id="9_gemlq"]
+[ext_resource type="Script" uid="uid://drif5nqii2jwo" path="res://script/player/HeroData.gd" id="10_h2knk"]
+[ext_resource type="Texture2D" uid="uid://cxv1fgl57c132" path="res://art/Portrait/Heroes/Birn/BirnVictory.png" id="10_ph5cj"]
+[ext_resource type="Texture2D" uid="uid://430que0m5sf5" path="res://art/talents/talentResonance.png" id="11_u7yai"]
+[ext_resource type="SpriteFrames" uid="uid://clmq8bio25r2d" path="res://scene/characters/birn_walk.tres" id="12_77jnb"]
+[ext_resource type="Resource" uid="uid://b068ia6id3mas" path="res://data/talents/talent_resonance.tres" id="12_pi2dy"]
+
+[sub_resource type="Resource" id="Resource_6r8m2"]
+script = ExtResource("2_0yh7j")
+clips = Array[AudioStream]([ExtResource("1_j468k")])
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
+
+[sub_resource type="Resource" id="Resource_ovwpv"]
+script = ExtResource("2_0yh7j")
+clips = Array[AudioStream]([ExtResource("3_5rtmt")])
+random_pitch = 0.06
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
+
+[sub_resource type="Resource" id="Resource_wsnol"]
+script = ExtResource("4_lnarj")
+hp = 80
+mp = 10
+attack = 1
+magic = 4
+defense = 1
+resistance = 1
+speed = 2
+luck = 8
+metadata/_custom_type_script = "uid://crdx2krqtdpx"
+
+[resource]
+script = ExtResource("10_h2knk")
+hero_name = "Birn"
+profession_name = "Лучник"
+portrait = ExtResource("7_5rtmt")
+portrait_attack = ExtResource("8_lnarj")
+portrait_hit = ExtResource("9_gemlq")
+portrait_victory = ExtResource("10_ph5cj")
+allowed_profs_mask = 136
+tactical_sprite_frames = ExtResource("12_77jnb")
+battle_sprite_frames = ExtResource("5_j468k")
+base_stats = SubResource("Resource_wsnol")
+xp = 96
+hp_current = 80
+mp_current = 10
+talent_icon = ExtResource("11_u7yai")
+talent_name = "Резонанс"
+talent_desc = "Первое заклинание в битве требует на  25% меньше маны"
+talent_rule = ExtResource("12_pi2dy")
+magic_tree = ExtResource("6_ph5cj")
+audio_dialogue_voice = SubResource("Resource_6r8m2")
+audio_footstep = SubResource("Resource_ovwpv")
+metadata/_custom_type_script = "uid://drif5nqii2jwo"

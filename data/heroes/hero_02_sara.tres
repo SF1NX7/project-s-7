@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://ccmtdo4hvn3yx" path="res://art/Portrait/Heroes/Sara/SaraHit.png" id="5_fhh2c"]
 [ext_resource type="Texture2D" uid="uid://430que0m5sf5" path="res://art/talents/talentResonance.png" id="7_flgip"]
 [ext_resource type="Resource" uid="uid://b068ia6id3mas" path="res://data/talents/talent_resonance.tres" id="8_fhh2c"]
+[ext_resource type="SpriteFrames" uid="uid://b5f2fcnt040yn" path="res://scene/characters/sara_walk.tres" id="s7walk"]
 
 [sub_resource type="Resource" id="Resource_6r8m2"]
 script = ExtResource("2_d56nk")
@@ -38,12 +39,14 @@ metadata/_custom_type_script = "uid://crdx2krqtdpx"
 
 [resource]
 script = ExtResource("4_iivhf")
+hero_id = &"sara"
 hero_name = "Sara"
 profession_name = "Маг"
 portrait = ExtResource("3_b5xyd")
 portrait_attack = ExtResource("4_flgip")
 portrait_hit = ExtResource("5_fhh2c")
 allowed_profs_mask = 80
+tactical_sprite_frames = ExtResource("s7walk")
 battle_sprite_frames = ExtResource("2_iivhf")
 base_stats = SubResource("Resource_wsnol")
 xp = 96
