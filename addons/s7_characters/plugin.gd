@@ -2,6 +2,8 @@
 extends EditorPlugin
 
 const Factory = preload("factory.gd")
+const MENU := "S7 Characters"
+var window: Window
 var panel: VBoxContainer
 var kind: OptionButton
 var title: LineEdit
@@ -10,7 +12,36 @@ var info: Label
 var template: EditorResourcePicker
 
 func _enter_tree() -> void:
+	add_tool_menu_item(MENU, _open_window)
+
+func _open_window() -> void:
+	if not is_instance_valid(window):
+		_build_window()
+	if window.visible:
+		window.grab_focus()
+		return
+	var scale := EditorInterface.get_editor_scale()
+	window.popup_centered_clamped(Vector2i(Vector2(460, 420) * scale), 0.85)
+	title.grab_focus()
+
+func _build_window() -> void:
+	window = Window.new()
+	window.visible = false
+	window.title = MENU
+	window.exclusive = false
+	window.transient = true
+	window.close_requested.connect(window.hide)
+	EditorInterface.get_base_control().add_child(window)
+	var scroll := ScrollContainer.new()
+	window.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(margin)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, roundi(14 * EditorInterface.get_editor_scale()))
 	panel = VBoxContainer.new()
+	margin.add_child(panel)
 	panel.name = "S7 Characters"
 	kind = OptionButton.new()
 	kind.add_item("Герой")
@@ -35,7 +66,7 @@ func _enter_tree() -> void:
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.text = "Для копирования перетащите карточку .tres в поле шаблона. Откройте результат в FileSystem."
 	panel.add_child(info)
-	add_control_to_dock(DOCK_SLOT_LEFT_BR,panel)
+
 
 func _button(caption: String, copy: bool) -> void:
 	var button := Button.new()
@@ -57,6 +88,9 @@ func _create(copy: bool) -> void:
 	info.text = "Создано "+card.resource_path+"\n"+("Добавьте карточку в Party Data → Heroes." if kind.selected==0 else "Назначьте карточку точке появления врага.")
 
 func _exit_tree() -> void:
-	remove_control_from_docks(panel)
-	panel.queue_free()
+	remove_tool_menu_item(MENU)
+	if is_instance_valid(window):
+		window.hide()
+		window.queue_free()
+		window = null
 

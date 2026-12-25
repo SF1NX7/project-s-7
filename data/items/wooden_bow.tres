@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="1_805d1"]
 [ext_resource type="Texture2D" uid="uid://dlkh823nsggah" path="res://art/items/Weapon/bow/WoosBow_icon.png" id="2_85who"]
 [ext_resource type="Texture2D" uid="uid://djrp2o4b1b6dc" path="res://art/items/Weapon/bow/wood_bow.png" id="3_li5rw"]
+[ext_resource type="Texture2D" uid="uid://thnycb2te4q0" path="res://art/items/Weapon/bow/arrow_1.png" id="4_85who"]
 [ext_resource type="Script" uid="uid://t1mc6m4ghibm" path="res://script/system/ItemData.gd" id="4_t8wa7"]
 
 [sub_resource type="Resource" id="Resource_etaqt"]
@@ -21,6 +22,7 @@ item_class = 0
 equip_slot = 4
 required_profs_mask = 8
 bonuses = SubResource("Resource_etaqt")
+projectile_texture = ExtResource("4_85who")
 release_frame = 40
 arc_height = 0.0
 spawn_offset = Vector2(71.08046, 11.2595215)

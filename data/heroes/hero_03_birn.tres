@@ -5,7 +5,6 @@
 [ext_resource type="AudioStream" uid="uid://de7d3r5n0m3cj" path="res://audio/other/step1.wav" id="3_5rtmt"]
 [ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="4_lnarj"]
 [ext_resource type="SpriteFrames" uid="uid://dym4w5p3sw2x5" path="res://data/battle_animations/birn_battle.tres" id="5_j468k"]
-[ext_resource type="Resource" uid="uid://cahp85q1vhurl" path="res://data/items/Magic data/sara_magic_tree.tres" id="6_ph5cj"]
 [ext_resource type="Texture2D" uid="uid://bqoya6s6m2msj" path="res://art/Portrait/Heroes/Birn/BirnIdle.png" id="7_5rtmt"]
 [ext_resource type="Texture2D" uid="uid://u2c3mbdi7ebn" path="res://art/Portrait/Heroes/Birn/BirnAttack.png" id="8_lnarj"]
 [ext_resource type="Texture2D" uid="uid://bnogjuyqsfakh" path="res://art/Portrait/Heroes/Birn/BirnHit.png" id="9_gemlq"]
@@ -40,6 +39,7 @@ metadata/_custom_type_script = "uid://crdx2krqtdpx"
 
 [resource]
 script = ExtResource("10_h2knk")
+hero_id = &"birn"
 hero_name = "Birn"
 profession_name = "Лучник"
 portrait = ExtResource("7_5rtmt")
@@ -57,7 +57,6 @@ talent_icon = ExtResource("11_u7yai")
 talent_name = "Резонанс"
 talent_desc = "Первое заклинание в битве требует на  25% меньше маны"
 talent_rule = ExtResource("12_pi2dy")
-magic_tree = ExtResource("6_ph5cj")
 audio_dialogue_voice = SubResource("Resource_6r8m2")
 audio_footstep = SubResource("Resource_ovwpv")
 metadata/_custom_type_script = "uid://drif5nqii2jwo"

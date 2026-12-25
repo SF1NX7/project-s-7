@@ -21,6 +21,10 @@ const MENU_AUDIO = preload("res://audio/ui/battle_menu.tres")
 @export var debug_turn_order: bool = false
 
 @export_group("Attack Targeting")
+## Подсвечивать все доступные клетки при выборе физической цели.
+@export var show_attack_zone := true
+## Цвет клеток. Форма и анимация берутся из Magic Highlight Effects.
+@export var attack_zone_color := Color(0.32,0.68,1.0,0.24)
 ## Дальность обычной атаки в клетках (по горизонтали и вертикали).
 @export_range(1, 12, 1) var hero_attack_range: int = 1
 ## Текст подсказки, если рядом с героем нет подходящей цели.
@@ -204,7 +208,7 @@ func _on_command_selected(command: String) -> void:
 		return
 	if _menu == null or _menu.get("is_open") != true:
 		return
-	if _battle_magic_open or _spell_targeting:
+	if _attack_targeting_active or _item_targeting_active or _battle_magic_open or _spell_targeting:
 		return
 	if command == "magic":
 		_open_battle_magic()
@@ -230,6 +234,7 @@ func _on_command_selected(command: String) -> void:
 ## Open the existing global inventory UI, using its real grid/tabs/cursor.
 ## Stage 1: USE selects an item; target selection and effects are not implemented here.
 func _open_battle_magic() -> void:
+	if _attack_targeting_active: _end_attack_targeting()
 	if _battle_magic_open or _battle_inventory_open or active_hero == null:
 		return
 	var movement: Node = get_node_or_null(^"../BattleMove")
@@ -444,7 +449,7 @@ func _set_spell_center(cell: Vector2i) -> void:
 
 func _spell_target_input(key: Key) -> void:
 	match key:
-		KEY_Q, KEY_ESCAPE:
+		KEY_Q, KEY_ESCAPE, KEY_TAB:
 			_end_spell_targeting(true)
 			_open_battle_magic()
 		KEY_E, KEY_ENTER, KEY_KP_ENTER:
@@ -480,6 +485,10 @@ func _move_spell_center(step: Vector2i) -> void:
 
 
 func _process(delta: float) -> void:
+	if _attack_targeting_active and is_instance_valid(_physical_zone):
+		_magic_fx_clock += delta
+		_physical_zone.queue_redraw()
+		return
 	if not _spell_targeting or not is_instance_valid(_spell_overlay):
 		return
 	if magic_enable_pulse or magic_enable_particles or magic_enable_animated_border:
@@ -487,7 +496,7 @@ func _process(delta: float) -> void:
 		_spell_overlay.queue_redraw()
 
 
-func _magic_style(rect: Rect2, fill_color: Color, border_color: Color, width: int) -> void:
+func _magic_style(rect: Rect2, fill_color: Color, border_color: Color, width: int, canvas: Node2D = null) -> void:
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
 		return
 	var style := StyleBoxFlat.new()
@@ -499,7 +508,7 @@ func _magic_style(rect: Rect2, fill_color: Color, border_color: Color, width: in
 		radius = mini(roundi(magic_corner_radius), floori(minf(rect.size.x, rect.size.y) * 0.5))
 	style.set_corner_radius_all(radius)
 	style.anti_aliasing = false
-	_spell_overlay.draw_style_box(style, rect)
+	(canvas if canvas != null else _spell_overlay).draw_style_box(style, rect)
 
 
 func _magic_alpha(color: Color, opacity: float) -> Color:
@@ -512,7 +521,8 @@ func _magic_pulse(phase: float) -> float:
 	return 1.0 - magic_pulse_strength * (0.5 + 0.5 * sin(_magic_fx_clock * TAU * magic_pulse_speed + phase))
 
 
-func _draw_magic_cell(rect: Rect2, cell: Vector2i, color: Color, affected: bool) -> void:
+func _draw_magic_cell(rect: Rect2, cell: Vector2i, color: Color, affected: bool, canvas: Node2D = null) -> void:
+	if canvas == null: canvas = _spell_overlay
 	var inset: float = minf(magic_cell_inset, rect.size.x * 0.2)
 	var inner: Rect2 = rect.grow(-inset)
 	var phase: float = float(cell.x + cell.y) * 0.65
@@ -524,8 +534,8 @@ func _draw_magic_cell(rect: Rect2, cell: Vector2i, color: Color, affected: bool)
 			edge.a *= 0.6 + 0.4 * (0.5 + 0.5 * sin(_magic_fx_clock * TAU * maxf(0.2, magic_pulse_speed) - phase))
 		if magic_enable_glow:
 			var glow_color: Color = _magic_alpha(Color(color.r, color.g, color.b, 1.0), magic_glow_strength * 0.18 * pulse)
-			_magic_style(inner.grow(1.0), Color.TRANSPARENT, glow_color, 2)
-	_magic_style(inner, _magic_alpha(color, pulse * magic_fill_opacity), edge, 1 if affected else 0)
+			_magic_style(inner.grow(1.0), Color.TRANSPARENT, glow_color, 2, canvas)
+	_magic_style(inner, _magic_alpha(color, pulse * magic_fill_opacity), edge, 1 if affected else 0, canvas)
 	if not affected or not magic_enable_particles:
 		return
 	# Deterministic particles; no random flickering between frames.
@@ -539,7 +549,7 @@ func _draw_magic_cell(rect: Rect2, cell: Vector2i, color: Color, affected: bool)
 		var point := inner.position + Vector2(2.0 + px * span.x, 2.0 + (1.0 - life) * span.y)
 		var spark: Color = color.lerp(Color.WHITE, 0.65)
 		spark.a = sin(life * PI) * 0.8
-		_spell_overlay.draw_rect(Rect2(point.floor(), Vector2.ONE * (2.0 if i % 3 == 0 else 1.0)), spark)
+		canvas.draw_rect(Rect2(point.floor(), Vector2.ONE * (2.0 if i % 3 == 0 else 1.0)), spark)
 
 
 func _draw_magic_marker(rect: Rect2, color: Color) -> void:
@@ -916,10 +926,11 @@ func _start_attack_targeting() -> void:
 			return a.get_instance_id() < b.get_instance_id()
 		return da < db
 	)
-	_show_physical_zone(hero_cell, zone)
+	if show_attack_zone: _show_physical_zone(hero_cell, zone)
 	_attack_targets = targets
 	_attack_target_index = 0
 	_attack_targeting_active = true
+	_menu.set_process_input(false)
 	if _menu != null and _menu.has_method("close_menu"):
 		_menu.call("close_menu")
 	var movement: Node = get_node_or_null(^"../BattleMove")
@@ -966,6 +977,26 @@ func _show_attack_notice(message: String) -> void:
 
 ## На этапе выбора цели Q или Esc возвращают обычный курсор.
 func _input(event: InputEvent) -> void:
+	if _battle_magic_open:
+		if event is InputEventKey and event.pressed and not event.echo and is_instance_valid(_battle_magic) and _battle_magic.visible:
+			var code: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+			match code:
+				KEY_Q, KEY_ESCAPE, KEY_TAB:
+					_battle_magic.close()
+				KEY_E, KEY_ENTER, KEY_KP_ENTER:
+					_battle_magic._confirm_battle_spell()
+				KEY_A, KEY_D, KEY_W, KEY_S, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN:
+					var nav := InputEventAction.new()
+					nav.pressed = true
+					match code:
+						KEY_A, KEY_LEFT: nav.action = &"move_left"
+						KEY_D, KEY_RIGHT: nav.action = &"move_right"
+						KEY_W, KEY_UP: nav.action = &"move_up"
+						KEY_S, KEY_DOWN: nav.action = &"move_down"
+					_battle_magic._handle_grid_nav(nav)
+				_: return
+			get_viewport().set_input_as_handled()
+		return
 	if not (_attack_targeting_active or _item_targeting_active or _spell_targeting) or not (event is InputEventKey):
 		return
 	var key_event: InputEventKey = event as InputEventKey
@@ -992,8 +1023,14 @@ func _input(event: InputEvent) -> void:
 				return
 		get_viewport().set_input_as_handled()
 		return
+	if key == KEY_TAB:
+		_end_attack_targeting()
+		_focus_cursor()
+		# BattleMove handles the same Tab in _unhandled_key_input.
+		return
 	if key == KEY_Q or key == KEY_ESCAPE:
 		_end_attack_targeting()
+		_focus_cursor()
 		_restore_after_attack_cancel()
 		get_viewport().set_input_as_handled()
 	elif key == KEY_E or key == KEY_ENTER or key == KEY_KP_ENTER:
@@ -1027,8 +1064,9 @@ func _cycle_attack_target(step: int) -> void:
 
 
 func _end_attack_targeting() -> void:
-	if is_instance_valid(_physical_zone):
-		_physical_zone.queue_free()
+	if _attack_targeting_active and is_instance_valid(_menu):
+		_menu.set_process_input(not _battle_stopped and not _is_switching and active_enemy_data == null)
+	_clear_physical_zone()
 	_attack_targeting_active = false
 	_attack_targets.clear()
 	_attack_target_index = 0
@@ -1320,6 +1358,7 @@ func _enemy_int(entry: Resource, keys: Array[String], fallback: int) -> int:
 
 ## Вызывается из BattleCombat, когда битва завершилась.
 func stop_battle() -> void:
+	if _attack_targeting_active: _end_attack_targeting()
 	if _spell_targeting:
 		_end_spell_targeting(false)
 	if _battle_magic_open:
@@ -1369,21 +1408,30 @@ func _unit_is_alive(unit: Variant) -> bool:
 
 var _physical_zone: Node2D
 
+func _clear_physical_zone() -> void:
+	if is_instance_valid(_physical_zone):
+		_physical_zone.hide()
+		_physical_zone.queue_free()
+	_physical_zone = null
+
 func _show_physical_zone(origin: Vector2i, offsets: Dictionary) -> void:
-	if is_instance_valid(_physical_zone): _physical_zone.queue_free()
-	var layer := Node2D.new()
-	_cursor.get_parent().add_child(layer)
-	_physical_zone = layer
-	layer.position = _cursor.grid_origin
-	layer.z_index = _cursor.z_index - 1
+	_clear_physical_zone()
+	_physical_zone = Node2D.new()
+	_physical_zone.name = "PhysicalAttackZone"
+	var parent := _units.get_parent()
+	parent.add_child(_physical_zone)
+	parent.move_child(_physical_zone, _units.get_index())
+	_physical_zone.z_index = magic_overlay_z_index
+	_physical_zone.draw.connect(_draw_physical_zone.bind(origin,offsets))
+
+func _draw_physical_zone(origin: Vector2i, offsets: Dictionary) -> void:
+	if not _attack_targeting_active or not is_instance_valid(_physical_zone): return
 	var first: Vector2i = _cursor.first_cell
 	var bounds := Rect2i(first, _cursor.grid_size)
 	var side: int = _cursor.cell_size
-	layer.draw.connect(func():
-		for offset: Vector2i in offsets:
-			var cell := origin + offset
-			if not bounds.has_point(cell): continue
-			var rect := Rect2(Vector2((cell-first)*side), Vector2.ONE*side).grow(-1)
-			layer.draw_rect(rect, Color(1,0.43,0.1,0.21))
-			layer.draw_rect(rect, Color(1,0.72,0.26,0.76),false,1.0)
-	)
+	var grid := _cursor.get_parent() as Node2D
+	for offset: Vector2i in offsets:
+		var cell := origin + offset
+		if not bounds.has_point(cell): continue
+		var pos := _physical_zone.to_local(grid.to_global(_cursor.grid_origin + Vector2((cell-first)*side)))
+		_draw_magic_cell(Rect2(pos, Vector2.ONE*side),cell,attack_zone_color,true,_physical_zone)
