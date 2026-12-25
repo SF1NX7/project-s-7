@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://pbxitodfrqy2" path="res://script/battle/pre_battle_dialogue_sequence.gd" id="1"]
 [ext_resource type="Script" uid="uid://cbun7qi4g1j6l" path="res://script/battle/pre_battle_event.gd" id="2"]
-[ext_resource type="Resource" uid="uid://cfspmqlral7bh" path="res://data/heroes/hero_01_max.tres" id="3"]
+[ext_resource type="Resource" uid="uid://bkbupxnuh225m" path="res://data/heroes/hero_01_max.tres" id="3"]
 [ext_resource type="Resource" uid="uid://ci1b187eemjxn" path="res://data/items/enemy_data.tres" id="3_1jq57"]
-[ext_resource type="Resource" uid="uid://p5q720spptl6" path="res://data/heroes/hero_02_sara.tres" id="4"]
+[ext_resource type="Resource" uid="uid://v2fseqea3jn7" path="res://data/heroes/hero_02_sara.tres" id="4"]
 [ext_resource type="Texture2D" uid="uid://dwcvpgum5gqum" path="res://art/background 1.png" id="5"]
 [ext_resource type="Script" uid="uid://dt8r1sqnc1aqb" path="res://script/battle/pre_battle_dialogue_line.gd" id="5_jurys"]
 

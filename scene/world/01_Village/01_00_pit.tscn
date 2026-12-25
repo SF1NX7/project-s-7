@@ -67,6 +67,31 @@ texture_region_size = Vector2i(32, 32)
 7:5/0 = 0
 7:4/0 = 0
 6:4/0 = 0
+4:4/0 = 0
+3:6/0 = 0
+2:6/0 = 0
+1:6/0 = 0
+0:6/0 = 0
+0:7/0 = 0
+0:8/0 = 0
+1:8/0 = 0
+2:8/0 = 0
+3:8/0 = 0
+3:7/0 = 0
+2:7/0 = 0
+1:7/0 = 0
+7:6/0 = 0
+6:6/0 = 0
+8:4/0 = 0
+9:4/0 = 0
+10:4/0 = 0
+10:3/0 = 0
+9:3/0 = 0
+8:3/0 = 0
+8:2/0 = 0
+9:2/0 = 0
+10:2/0 = 0
+4:5/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xa2bu"]
 texture = ExtResource("3_ww8cb")
@@ -1841,6 +1866,31 @@ texture_region_size = Vector2i(32, 32)
 0:4/0 = 0
 0:5/0 = 0
 1:5/0 = 0
+7:6/0 = 0
+6:6/0 = 0
+8:4/0 = 0
+9:4/0 = 0
+10:4/0 = 0
+10:3/0 = 0
+9:3/0 = 0
+8:3/0 = 0
+8:2/0 = 0
+9:2/0 = 0
+10:2/0 = 0
+4:4/0 = 0
+4:5/0 = 0
+3:6/0 = 0
+3:7/0 = 0
+2:7/0 = 0
+2:6/0 = 0
+1:6/0 = 0
+1:7/0 = 0
+0:7/0 = 0
+0:8/0 = 0
+0:6/0 = 0
+1:8/0 = 0
+2:8/0 = 0
+3:8/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5tkp4"]
 texture = ExtResource("4_wh1on")
@@ -2146,7 +2196,7 @@ tile_set = SubResource("TileSet_lxuvu")
 tile_set = SubResource("TileSet_gdht7")
 
 [node name="Blocked" type="TileMapLayer" parent="." unique_id=1715345316]
-tile_map_data = PackedByteArray("AAD5//f/BgABAAYAAAD5//j/BgADAAYAAAD4//f/BgABAAYAAAD4//j/BgADAAYAAAD3//f/BgABAAYAAAD3//j/BgADAAYAAAD2//f/BgABAAYAAAD2//j/BgADAAYAAAD1//f/BgAAAAYAAAD1//j/BgAAAAcAAAD6//f/BgABAAYAAAD6//j/BgADAAYAAAD7//f/BgABAAYAAAD7//j/BgADAAYAAAD8//f/BgABAAYAAAD8//j/BgADAAYAAAD9//f/BgABAAYAAAD9//j/BgADAAYAAAD+//f/BgAGAAYAAAD+//j/BgAKAAcAAAD+//n/BgAKAAcAAAD+//v/BgAKAAcAAAD+//3/BgAKAAcAAAD+//7/BgAKAAgAAAD1//n/BgAHAAcAAAD1//r/BgAHAAcAAAD1//v/BgAHAAcAAAD1//z/BgAHAAcAAAD1//3/BgAHAAcAAAD1//7/BgAHAAgAAAD8////BgADAAYAAAD7////BgADAAYAAAD6////BgADAAYAAAD5////BgADAAYAAAD4////BgADAAYAAAD3////BgADAAYAAAD2////BgADAAYAAAD1////BgAHAAkAAAD+//z/BgAKAAcAAAD2//r/AAAAAAEAAAD2//v/AAAAAAEAAAD2//z/AAAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAD5//f/AAABAAcAAAD5//j/AAABAAgAAAD4//f/AAAAAAcAAAD4//j/AAAAAAgAAAD3//f/AAABAAcAAAD3//j/AAABAAgAAAD2//f/AAAAAAcAAAD2//j/AAAAAAgAAAD1//f/BgAAAAYAAAD1//j/BgAAAAcAAAD6//f/AAAAAAcAAAD6//j/AAAAAAgAAAD7//f/AAABAAcAAAD7//j/AAABAAgAAAD8//f/AAAAAAcAAAD8//j/AAAAAAgAAAD9//f/AAABAAcAAAD9//j/AAABAAgAAAD+//f/BgAGAAYAAAD+//j/BgAKAAcAAAD+//n/BgAKAAcAAAD+//v/BgAKAAcAAAD+//3/BgAKAAcAAAD1//n/BgAHAAcAAAD1//r/BgAHAAcAAAD1//v/BgAHAAcAAAD1//z/BgAHAAcAAAD1//3/BgAHAAcAAAD+//z/BgAKAAcAAAD2//r/AAAAAAEAAAD2//v/AAAAAAEAAAD2//z/AAAAAAEAAAD2//7/AAAAAAgAAAD3//7/AAABAAgAAAD4//7/AAAAAAgAAAD5//7/AAABAAgAAAD6//7/AAAAAAgAAAD7//7/AAABAAgAAAD8//7/AAAAAAgAAAD9//7/AAABAAgAAAA=")
 tile_set = SubResource("TileSet_s5aen")
 
 [node name="YSortObjects" type="Node2D" parent="." unique_id=246098082]
@@ -2156,7 +2206,7 @@ y_sort_enabled = true
 position = Vector2(-176, -112)
 
 [node name="Roof" type="TileMapLayer" parent="." unique_id=225290900]
-tile_map_data = PackedByteArray("AAD5//7/AwAIAAQAAAD6//7/AwAIAAQAAAD7//7/AwAIAAQAAAD8//7/AwAIAAQAAAD9////AwAIAAUAAAD9//7/AwAJAAgAAAD4//7/AwAIAAQAAAD3//7/AwAIAAQAAAD2//7/AwAIAAgAAAD+////AwAKAAkAAAD+//7/AwAKAAgAAAD2//v/AAAAAAAAAAD2//r/AAAAAAAAAAD2//n/AAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAD2//v/AAAAAAAAAAD2//r/AAAAAAAAAAD2//n/AAAAAAAAAAD2//3/AAAAAAcAAAD3//3/AAABAAcAAAD4//3/AAAAAAcAAAD5//3/AAABAAcAAAD6//3/AAAAAAcAAAD7//3/AAABAAcAAAD8//3/AAAAAAcAAAD9//3/AAABAAcAAAA=")
 tile_set = SubResource("TileSet_gdht7")
 
 [node name="Roof2" type="TileMapLayer" parent="." unique_id=1818014181]
@@ -2197,7 +2247,7 @@ dust_random_strength = 1.0
 visible = false
 
 [node name="spawn_0" type="Marker2D" parent="." unique_id=114873027]
-position = Vector2(-176, -48)
+position = Vector2(-176, -112)
 rotation = 0.7853982
 scale = Vector2(0.99999994, 0.99999994)
 gizmo_extents = 16.0
