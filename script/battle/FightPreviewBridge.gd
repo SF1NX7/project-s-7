@@ -719,6 +719,7 @@ func _equipped_weapon_for_unit(unit: Node2D) -> ItemData:
 func _configure_weapon_overlay(sprite: AnimatedSprite2D, unit: Node2D) -> void:
 	if sprite == null:
 		return
+	preload("res://script/battle/character_shadow.gd").attach(sprite, _unit_visual_data(unit))
 	var layer: Node = sprite.get_node_or_null("EquippedWeapon")
 	var weapon: ItemData = _equipped_weapon_for_unit(unit)
 	if layer == null and weapon != null and weapon.battle_sprite_frames != null:

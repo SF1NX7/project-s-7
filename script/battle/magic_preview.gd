@@ -103,6 +103,10 @@ func _ready() -> void:
 		b.about_to_popup.connect(_fill_menu.bind(key))
 		b.get_popup().index_pressed.connect(_choose_card.bind(key))
 		_controls[key] = b
+	_button("Тени персонажей", _toggle_shadows)
+	_shadow_box = VBoxContainer.new()
+	_shadow_box.hide()
+	_fields.add_child(_shadow_box)
 	var first := _fields.get_child_count()
 	_button("Сохранить в оружие", _save_weapon)
 	_texture_button("Стрела PNG", "projectile_texture")
@@ -200,6 +204,8 @@ func _ready() -> void:
 	_enemy = _fight.get_node("EnemyAnchor/EnemyVisual/Body") as AnimatedSprite2D
 	_idle(_hero)
 	_idle(_enemy)
+	ShadowFx.attach(_hero, HeroData.new())
+	ShadowFx.attach(_enemy, EnemyData.new())
 	_markers = Node2D.new()
 	_markers.z_index = 101
 	_fight.add_child(_markers)
@@ -489,6 +495,9 @@ func _accept_character(data: Resource, path: String, role: String, catalog_index
 	_paths[role] = path
 	_activate_weapon()
 	_catalog_indices[role] = catalog_index
+	ShadowFx.attach(sprite, data)
+	_shadow_side = role
+	_rebuild_shadows()
 	var button: Button = _controls[role]
 	var display: String = String(data.get("display_name")) if data is EnemyData else String(data.get("hero_name"))
 	button.text = "▾  " + _role_label(role) + " · " + display.strip_edges()
@@ -1059,3 +1068,182 @@ func _sound(actor: AnimatedSprite2D, event: String) -> void:
 	elif card is EnemyData:
 		cue = card.get("audio_weapon_" + event) as SoundCue
 	if cue != null: cue.play_one_shot(self)
+
+const ShadowFx = preload("res://script/battle/character_shadow.gd")
+var _shadow_box: VBoxContainer
+var _shadow_side := "Caster"
+var _shadow_map := false
+var _sample: AnimatedSprite2D
+const SHADOW_LABELS := {
+	"enabled":"Показывать тень","size_mode":"Размер","width":"Ширина","height":"Высота",
+	"width_multiplier":"Множитель X","height_multiplier":"Множитель Y","offset":"Смещение",
+	"follow_sprite_scale":"Учитывать масштаб","color":"Цвет","opacity":"Непрозрачность",
+	"pixelated":"Пиксельный контур","pixel_size":"Шаг пикселя","soft_edges":"Мягкий край",
+	"softness":"Мягкость","layers":"Градации","inner_shadow":"Затемнить центр",
+	"dynamic_shadow":"Движение","attack_reaction":"Атака","evasion_reaction":"Уклонение","breathing":"Дыхание"
+}
+
+func _toggle_shadows() -> void:
+	_shadow_box.visible = not _shadow_box.visible
+	_rebuild_shadows()
+
+func _shadow_options(items: Array, index: int, action: Callable, host: Control) -> void:
+	var button := OptionButton.new()
+	button.add_theme_font_size_override("font_size",11)
+	for label in items: button.add_item(label)
+	button.select(index)
+	button.item_selected.connect(action)
+	host.add_child(button)
+
+func _shadow_card() -> Resource:
+	return _caster if _shadow_side == "Caster" else _target
+
+func _prefix() -> String:
+	return "tactical_shadow_" if _shadow_map else "fight_shadow_"
+
+func _shadow_number(row: Control, value: float, limits: Array, action: Callable) -> void:
+	var spin := SpinBox.new()
+	spin.min_value = float(limits[0])
+	spin.max_value = float(limits[1])
+	spin.step = float(limits[2])
+	spin.value = value
+	spin.get_line_edit().add_theme_font_size_override("font_size",10)
+	spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spin.value_changed.connect(action)
+	row.add_child(spin)
+
+func _rebuild_shadows() -> void:
+	for n in _shadow_box.get_children():
+		_shadow_box.remove_child(n)
+		n.queue_free()
+	_sample = null
+	if not _shadow_box.visible: return
+	_shadow_options(["Слева","Справа"],int(_shadow_side=="Target"),func(i: int):
+		_shadow_side = "Caster" if i == 0 else "Target"
+		_rebuild_shadows(),_shadow_box)
+	var data := _shadow_card()
+	if data == null:
+		var hint := Label.new()
+		hint.text = "Выберите карточку персонажа"
+		hint.add_theme_font_size_override("font_size",10)
+		_shadow_box.add_child(hint)
+		return
+	_shadow_options(["Крупный план","Тактическая карта"],int(_shadow_map),func(i: int):
+		_shadow_map = i == 1
+		_rebuild_shadows(),_shadow_box)
+	if _shadow_map:
+		var bg := ColorRect.new()
+		bg.custom_minimum_size.y = 94
+		bg.color = Color("#899864")
+		bg.clip_contents = true
+		_shadow_box.add_child(bg)
+		var frames := data.get("tactical_sprite_frames") as SpriteFrames
+		if frames and frames.has_animation(&"Idle_down"):
+			_sample = AnimatedSprite2D.new()
+			_sample.sprite_frames = frames
+			_sample.position = Vector2(120,69)
+			_sample.scale = Vector2.ONE * 1.5
+			_sample.offset = data.get("tactical_offset")
+			_sample.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			bg.add_child(_sample)
+			_sample.play(&"Idle_down")
+			ShadowFx.attach(_sample,data,true)
+			if frames.has_animation(&"Down"):
+				var walk := CheckButton.new()
+				walk.text = "Проверить ходьбу"
+				walk.add_theme_font_size_override("font_size",10)
+				walk.toggled.connect(func(on: bool):
+					if is_instance_valid(_sample): _sample.play(&"Down" if on else &"Idle_down"))
+				_shadow_box.add_child(walk)
+		else:
+			_status.text = "Нет тактических кадров Idle_down."
+	_shadow_options(["Пресеты…","Classic","Pixel","Soft","Pixel Soft","Dynamic","None"],0,_preset_shadow,_shadow_box)
+	var save := Button.new()
+	save.text = "Сохранить тень · " + str(data.get("hero_name" if data is HeroData else "display_name"))
+	save.clip_text = true
+	save.add_theme_font_size_override("font_size",11)
+	save.pressed.connect(_save_shadow)
+	_shadow_box.add_child(save)
+	for prop in data.get_property_list():
+		var key := String(prop.name)
+		if not key.begins_with(_prefix()): continue
+		var field := key.trim_prefix(_prefix())
+		if not SHADOW_LABELS.has(field): continue
+		var value: Variant = data.get(key)
+		var row := HBoxContainer.new()
+		_shadow_box.add_child(row)
+		var label := Label.new()
+		label.text = SHADOW_LABELS[field]
+		label.add_theme_font_size_override("font_size",10)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var change := _shadow_change.bind(field)
+		if field == "size_mode":
+			_shadow_options(["Auto","Manual"],int(value),change,row)
+		elif value is bool:
+			var toggle := CheckButton.new()
+			toggle.button_pressed = value
+			toggle.toggled.connect(change)
+			row.add_child(toggle)
+		elif value is Color:
+			var picker := ColorPickerButton.new()
+			picker.custom_minimum_size.x = 85
+			picker.color = value
+			picker.edit_alpha = false
+			picker.color_changed.connect(change)
+			row.add_child(picker)
+		elif value is Vector2:
+			for axis in 2:
+				_shadow_number(row,value[axis],[-2048,2048,1],_shadow_axis.bind(axis))
+		else:
+			_shadow_number(row,float(value),Array(String(prop.hint_string).split(",")),change)
+
+func _shadow_axis(v: float, axis: int) -> void:
+	var pt: Vector2 = _shadow_card().get(_prefix()+"offset")
+	pt[axis] = v
+	_shadow_change(pt,"offset")
+
+func _shadow_change(value: Variant, field: String) -> void:
+	var data := _shadow_card()
+	if not data: return
+	var key := _prefix()+field
+	if data.get(key) is int: value = int(value)
+	data.set(key,value)
+	var body := _hero if _shadow_side=="Caster" else _enemy
+	body.get_node("S7Shadow").refresh()
+	if is_instance_valid(_sample): _sample.get_node("S7Shadow").refresh()
+
+func _preset_shadow(i: int) -> void:
+	if i == 0: return
+	_shadow_change(i != 6,"enabled")
+	if i != 6:
+		_shadow_change(i in [2,4,5],"pixelated")
+		_shadow_change(i in [3,4,5],"soft_edges")
+		_shadow_change(8 if i==3 else 3,"layers")
+		_shadow_change(0.55,"softness")
+		for key in ["dynamic_shadow","attack_reaction","evasion_reaction","breathing","inner_shadow"]:
+			_shadow_change(i==5,key)
+	_rebuild_shadows()
+
+func _save_shadow() -> void:
+	var data := _shadow_card()
+	if data == null: return
+	var path: String = _paths[_shadow_side]
+	var root := ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE)
+	var dest: Resource = root
+	var index: int = _catalog_indices[_shadow_side]
+	_status.text = "Карточка изменилась или недоступна. Загрузите её заново."
+	if index >= 0:
+		if not root is EnemyCatalog or index >= root.enemies.size(): return
+		dest = root.enemies[index]
+		if dest and not dest.is_built_in(): return
+	if not dest or dest.get_script() != data.get_script(): return
+	var keys := ["hero_id","hero_name"] if data is HeroData else ["enemy_id","display_name"]
+	for key in keys:
+		if dest.get(key) != data.get(key): return
+	for field in SHADOW_LABELS:
+		var key := _prefix()+str(field)
+		dest.set(key,data.get(key))
+	if ResourceSaver.save(root,path) == OK:
+		_status.text = ("Тень карты" if _shadow_map else "Тень боя") + " сохранена · " + path.get_file()
+	else: _status.text = "Ошибка записи " + path

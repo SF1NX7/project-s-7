@@ -48,6 +48,9 @@ func _ready() -> void:
 		push_error("FightScene: проверь пути Hero/Enemy Body в Inspector.")
 		return
 
+	var shadow_script := preload("res://script/battle/character_shadow.gd")
+	shadow_script.attach(_hero, load("res://data/heroes/hero_01_max.tres"))
+	shadow_script.attach(_enemy, load("res://scene/battle/enemies/goblin.tres"))
 	if hide_weapon_layer:
 		var weapon: CanvasItem = get_node_or_null(^"HeroAnchor/HeroVisual/Weapon") as CanvasItem
 		if weapon != null:

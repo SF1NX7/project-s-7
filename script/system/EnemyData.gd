@@ -98,3 +98,87 @@ func get_movement() -> int:
 @export_group("Audio - Weapon")
 @export var audio_weapon_swing: SoundCue
 @export var audio_weapon_impact: SoundCue
+
+@export_group("Fight Shadow", "fight_shadow_")
+## Включить тень.
+@export var fight_shadow_enabled := true
+## Auto измеряет непрозрачную часть первого кадра покоя. Manual использует ширину и высоту ниже.
+@export_enum("Auto", "Manual") var fight_shadow_size_mode := 0
+## Ширина в пикселях в режиме Manual.
+@export_range(1, 2048, 1) var fight_shadow_width := 80.0
+## Высота в пикселях в режиме Manual.
+@export_range(1, 512, 1) var fight_shadow_height := 14.0
+## Множитель ширины после расчёта размера.
+@export_range(0.05, 4, 0.05) var fight_shadow_width_multiplier := 1.0
+## Множитель высоты после расчёта размера.
+@export_range(0.05, 4, 0.05) var fight_shadow_height_multiplier := 1.0
+## Смещение от нижнего края видимого силуэта. Положительный Y опускает тень.
+@export var fight_shadow_offset := Vector2.ZERO
+## Учитывать масштаб персонажа при расчёте размера тени.
+@export var fight_shadow_follow_sprite_scale := true
+## Цвет тени. Прозрачность задаётся отдельно.
+@export_color_no_alpha var fight_shadow_color := Color("#211628")
+## Непрозрачность центра от 0 до 1.
+@export_range(0, 1, 0.01) var fight_shadow_opacity := 0.35
+## Ступенчатый контур вместо гладкого овала.
+@export var fight_shadow_pixelated := true
+## Шаг пиксельного контура.
+@export_range(1, 8, 1) var fight_shadow_pixel_size := 2
+## Постепенное ослабление тени к краям.
+@export var fight_shadow_soft_edges := true
+## Доля радиуса для перехода прозрачности.
+@export_range(0, 0.95, 0.01) var fight_shadow_softness := 0.48
+## Число градаций мягкого края.
+@export_range(1, 12, 1) var fight_shadow_layers := 3
+## Дополнительная тёмная область в центре.
+@export var fight_shadow_inner_shadow := false
+## Слегка менять форму при ходьбе и перемещении.
+@export var fight_shadow_dynamic_shadow := false
+## Расширять тень во время атаки.
+@export var fight_shadow_attack_reaction := false
+## Менять форму при уклонении.
+@export var fight_shadow_evasion_reaction := false
+## Слабая пульсация в покое.
+@export var fight_shadow_breathing := false
+
+@export_group("Tactical Shadow", "tactical_shadow_")
+## Включить тень.
+@export var tactical_shadow_enabled := true
+## Auto измеряет непрозрачную часть первого кадра покоя. Manual использует ширину и высоту ниже.
+@export_enum("Auto", "Manual") var tactical_shadow_size_mode := 0
+## Ширина в пикселях в режиме Manual.
+@export_range(1, 2048, 1) var tactical_shadow_width := 22.0
+## Высота в пикселях в режиме Manual.
+@export_range(1, 512, 1) var tactical_shadow_height := 6.0
+## Множитель ширины после расчёта размера.
+@export_range(0.05, 4, 0.05) var tactical_shadow_width_multiplier := 1.0
+## Множитель высоты после расчёта размера.
+@export_range(0.05, 4, 0.05) var tactical_shadow_height_multiplier := 1.0
+## Смещение от нижнего края видимого силуэта. Положительный Y опускает тень.
+@export var tactical_shadow_offset := Vector2.ZERO
+## Учитывать масштаб персонажа при расчёте размера тени.
+@export var tactical_shadow_follow_sprite_scale := true
+## Цвет тени. Прозрачность задаётся отдельно.
+@export_color_no_alpha var tactical_shadow_color := Color("#211628")
+## Непрозрачность центра от 0 до 1.
+@export_range(0, 1, 0.01) var tactical_shadow_opacity := 0.35
+## Ступенчатый контур вместо гладкого овала.
+@export var tactical_shadow_pixelated := true
+## Шаг пиксельного контура.
+@export_range(1, 8, 1) var tactical_shadow_pixel_size := 1
+## Постепенное ослабление тени к краям.
+@export var tactical_shadow_soft_edges := true
+## Доля радиуса для перехода прозрачности.
+@export_range(0, 0.95, 0.01) var tactical_shadow_softness := 0.48
+## Число градаций мягкого края.
+@export_range(1, 12, 1) var tactical_shadow_layers := 3
+## Дополнительная тёмная область в центре.
+@export var tactical_shadow_inner_shadow := false
+## Слегка менять форму при ходьбе и перемещении.
+@export var tactical_shadow_dynamic_shadow := false
+## Расширять тень во время атаки.
+@export var tactical_shadow_attack_reaction := false
+## Менять форму при уклонении.
+@export var tactical_shadow_evasion_reaction := false
+## Слабая пульсация в покое.
+@export var tactical_shadow_breathing := false

@@ -11,10 +11,12 @@ var _moving: bool = false
 @onready var _sprite: AnimatedSprite2D = get_node_or_null(sprite_path) as AnimatedSprite2D
 
 static func configure(unit: Node2D, card: Resource) -> void:
-    if not card or not card.get("tactical_sprite_frames"):
+    if not card:
         return
     var sprite := unit.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
     if sprite:
+        preload("res://script/battle/character_shadow.gd").attach(sprite, card, true)
+    if sprite and card.get("tactical_sprite_frames"):
         sprite.sprite_frames = card.tactical_sprite_frames.duplicate()
         sprite.offset = card.tactical_offset
         sprite.animation = &"Idle_down"
