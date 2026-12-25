@@ -1,17 +1,17 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dqomtrpoh2b5w"]
 
-[ext_resource type="AudioStream" path="res://audio/voice/goblin1_att.wav" id="1_gpyd6"]
-[ext_resource type="AudioStream" path="res://audio/voice/goblin_voice1.wav" id="1_qc0gg"]
-[ext_resource type="Script" path="res://script/system/EnemyData.gd" id="2_enemy"]
-[ext_resource type="Script" path="res://script/audio/sound_cue.gd" id="2_gpyd6"]
-[ext_resource type="SpriteFrames" path="res://data/battle_animations/goblin_battle.tres" id="2_o5mil"]
-[ext_resource type="Texture2D" path="res://art/Portrait/Enemies/goblin1/GoblinIdle.png" id="2_ohjnc"]
-[ext_resource type="Script" path="res://script/system/EnemyDropEntry.gd" id="3_4ciye"]
-[ext_resource type="Texture2D" path="res://art/Portrait/Enemies/goblin1/GoblinAttack.png" id="3_o5mil"]
-[ext_resource type="PackedScene" path="res://scene/battle/enemies/Goblin.tscn" id="3_scene"]
-[ext_resource type="Texture2D" path="res://art/Portrait/Enemies/goblin1/GoblinHit.png" id="4_4ciye"]
-[ext_resource type="Resource" path="res://data/items/Potions/hp_small.tres" id="4_rleaa"]
-[ext_resource type="SpriteFrames" path="res://scene/characters/goblin_walk.tres" id="s7walk"]
+[ext_resource type="AudioStream" uid="uid://j2i2sb0l45q0" path="res://audio/voice/goblin1_att.wav" id="1_gpyd6"]
+[ext_resource type="AudioStream" uid="uid://ynbh5m5a8ldo" path="res://audio/voice/goblin_voice1.wav" id="1_qc0gg"]
+[ext_resource type="Script" uid="uid://casjtwqr2hmuv" path="res://script/system/EnemyData.gd" id="2_enemy"]
+[ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="2_gpyd6"]
+[ext_resource type="SpriteFrames" uid="uid://bs1qof0yg4c36" path="res://data/battle_animations/goblin_battle.tres" id="2_o5mil"]
+[ext_resource type="Texture2D" uid="uid://bs45h2jkh2hdp" path="res://art/Portrait/Enemies/goblin1/GoblinIdle.png" id="2_ohjnc"]
+[ext_resource type="Script" uid="uid://dlhnouejnplyj" path="res://script/system/EnemyDropEntry.gd" id="3_4ciye"]
+[ext_resource type="Texture2D" uid="uid://gl1dfwljwjyn" path="res://art/Portrait/Enemies/goblin1/GoblinAttack.png" id="3_o5mil"]
+[ext_resource type="PackedScene" uid="uid://d2ftdwv0ucmem" path="res://scene/battle/enemies/Goblin.tscn" id="3_scene"]
+[ext_resource type="Texture2D" uid="uid://w2lk2805iv4" path="res://art/Portrait/Enemies/goblin1/GoblinHit.png" id="4_4ciye"]
+[ext_resource type="Resource" uid="uid://cy6n0261cs7eq" path="res://data/items/Potions/hp_small.tres" id="4_rleaa"]
+[ext_resource type="SpriteFrames" uid="uid://bqupamo05xuy3" path="res://scene/characters/goblin_walk.tres" id="s7walk"]
 
 [sub_resource type="Resource" id="Resource_6v5yo"]
 script = ExtResource("2_gpyd6")
@@ -53,13 +53,10 @@ audio_attack_voice = SubResource("Resource_6v5yo")
 audio_dialogue_voice = SubResource("Resource_ukdsh")
 fight_shadow_width = 0.0
 fight_shadow_height = 0.0
-fight_shadow_width_multiplier = 0.0
-fight_shadow_height_multiplier = 0.0
-fight_shadow_follow_sprite_scale = false
-fight_shadow_color = Color(0, 0, 0, 1)
+fight_shadow_width_multiplier = 1.12
+fight_shadow_height_multiplier = 1.25
+fight_shadow_color = Color(0.09019608, 0.05882353, 0.12941177, 1)
 fight_shadow_opacity = 0.6
-fight_shadow_pixel_size = 0
-fight_shadow_soft_edges = false
 fight_shadow_softness = 0.55
 tactical_shadow_enabled = false
 tactical_shadow_width = 0.0

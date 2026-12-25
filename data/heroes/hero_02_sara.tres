@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HeroData" format=3 uid="uid://p5q720spptl6"]
+[gd_resource type="Resource" script_class="HeroData" format=3 uid="uid://v2fseqea3jn7"]
 
 [ext_resource type="AudioStream" uid="uid://de7d3r5n0m3cj" path="res://audio/other/step1.wav" id="1_6t70l"]
 [ext_resource type="Script" uid="uid://crdx2krqtdpx" path="res://script/system/stats_bonus.gd" id="1_68yjj"]
@@ -59,4 +59,9 @@ talent_rule = ExtResource("8_fhh2c")
 magic_tree = ExtResource("2_m3bw5")
 audio_dialogue_voice = SubResource("Resource_6r8m2")
 audio_footstep = SubResource("Resource_ovwpv")
+fight_shadow_width_multiplier = 1.12
+fight_shadow_height_multiplier = 1.25
+fight_shadow_color = Color(0.09019608, 0.05882353, 0.12941177, 1)
+fight_shadow_opacity = 0.6
+fight_shadow_softness = 0.55
 metadata/_custom_type_script = "uid://drif5nqii2jwo"

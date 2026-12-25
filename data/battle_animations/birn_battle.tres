@@ -1,41 +1,38 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://dym4w5p3sw2x5"]
 
-[ext_resource type="Texture2D" uid="uid://6i20dp2e5gav" path="res://art/anim/fight_anim/Heroes/Birn/Birn_anim.png" id="1_h25hf"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_h25hf"]
-atlas = ExtResource("1_h25hf")
-region = Rect2(0, 160, 160, 160)
+[ext_resource type="Texture2D" uid="uid://du7o2xrns7p5k" path="res://art/anim/fight_anim/Heroes/Birn/Birn_anim_0.png" id="1_h25hf"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6f7pt"]
 atlas = ExtResource("1_h25hf")
-region = Rect2(160, 160, 160, 160)
+region = Rect2(0, 160, 160, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_80j8j"]
 atlas = ExtResource("1_h25hf")
-region = Rect2(320, 160, 160, 160)
+region = Rect2(160, 160, 160, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dyqy8"]
 atlas = ExtResource("1_h25hf")
-region = Rect2(480, 160, 160, 160)
+region = Rect2(320, 160, 160, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4arqf"]
 atlas = ExtResource("1_h25hf")
-region = Rect2(0, 320, 160, 160)
+region = Rect2(480, 160, 160, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lvq0j"]
 atlas = ExtResource("1_h25hf")
-region = Rect2(0, 0, 160, 160)
+region = Rect2(0, 320, 160, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gah80"]
+atlas = ExtResource("1_h25hf")
+region = Rect2(0, 0, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7chta"]
 atlas = ExtResource("1_h25hf")
 region = Rect2(160, 0, 160, 160)
 
 [resource]
 animations = [{
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_h25hf")
-}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_6f7pt")
 }, {
@@ -44,6 +41,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_dyqy8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4arqf")
 }],
 "loop": 0,
 "name": &"attack",
@@ -51,7 +51,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_4arqf")
+"texture": SubResource("AtlasTexture_lvq0j")
 }],
 "loop": 1,
 "name": &"evasion",
@@ -59,10 +59,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_lvq0j")
+"texture": SubResource("AtlasTexture_gah80")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_gah80")
+"texture": SubResource("AtlasTexture_7chta")
 }],
 "loop": 1,
 "name": &"idle",

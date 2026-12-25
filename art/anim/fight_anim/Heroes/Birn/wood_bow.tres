@@ -1,0 +1,58 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://bw3knbbme8grv"]
+
+[ext_resource type="Texture2D" uid="uid://dnddmawk1fqsh" path="res://art/anim/fight_anim/Heroes/Birn/wood_bow1.png" id="1_bqh0s"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2nrxw"]
+atlas = ExtResource("1_bqh0s")
+region = Rect2(0, 160, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x4agj"]
+atlas = ExtResource("1_bqh0s")
+region = Rect2(160, 160, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2nneg"]
+atlas = ExtResource("1_bqh0s")
+region = Rect2(320, 160, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lbpta"]
+atlas = ExtResource("1_bqh0s")
+region = Rect2(480, 160, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmw45"]
+atlas = ExtResource("1_bqh0s")
+region = Rect2(0, 0, 160, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ixagm"]
+atlas = ExtResource("1_bqh0s")
+region = Rect2(160, 0, 160, 160)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2nrxw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x4agj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2nneg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lbpta")
+}],
+"loop": 1,
+"name": &"attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dmw45")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ixagm")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]

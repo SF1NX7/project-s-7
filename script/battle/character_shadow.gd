@@ -1,4 +1,4 @@
-extends Node2D
+extends Sprite2D
 ## A shadow belongs to the body, so it inherits visibility and fade, never weapon frames.
 var body: AnimatedSprite2D
 var card: Resource
@@ -20,6 +20,7 @@ static func attach(sprite: AnimatedSprite2D, data: Resource, tactical := false) 
 		node.name = "S7Shadow"
 		node.show_behind_parent = true
 		sprite.add_child(node)
+	node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	node.configure(sprite, data, tactical)
 
 func configure(sprite: AnimatedSprite2D, data: Resource, tactical: bool) -> void:
@@ -32,6 +33,7 @@ func configure(sprite: AnimatedSprite2D, data: Resource, tactical: bool) -> void
 
 func measure() -> void:
 	bounds = Rect2()
+	frame_size = Vector2.ZERO
 	var frames := body.sprite_frames
 	if frames:
 		for anim: StringName in [&"idle", &"Idle_down", &"Idle_right", body.animation]:
@@ -44,6 +46,11 @@ func measure() -> void:
 				if img.is_compressed() and img.decompress() != OK: continue
 				_silhouette(img)
 			if bounds.has_area(): break
+	if not bounds.has_area() and frame_size.x > 0:
+		var base := Vector2(25,32) if prefix == "tactical_shadow_" else Vector2(90,96)
+		base = base.min(frame_size)
+		feet_x = frame_size.x * 0.5
+		bounds = Rect2(Vector2(feet_x-base.x*0.5,frame_size.y-base.y),base)
 	if is_inside_tree(): last_position = body.global_position
 	refresh()
 
@@ -82,7 +89,7 @@ func refresh() -> void:
 	set_process(visible)
 	if visible:
 		_process(0)
-		queue_redraw()
+		_build_texture()
 
 func _process(delta: float) -> void:
 	clock += delta
@@ -113,30 +120,27 @@ func _process(delta: float) -> void:
 	size_px *= Vector2(settings.width_multiplier,settings.height_multiplier)
 	if size_px != dimensions:
 		dimensions = size_px
-		queue_redraw()
+
 	scale = factor
 
-func _draw() -> void:
-	if not visible: return
-	var layers: int = settings.layers if settings.soft_edges and settings.softness > 0 else 1
+func _build_texture() -> void:
+	var w := clampi(roundi(dimensions.x), 1, 2048)
+	var h := clampi(roundi(dimensions.y), 1, 512)
+	var img := Image.create(w,h,false,Image.FORMAT_RGBA8)
+	var step := mini(int(settings.pixel_size),maxi(1,floori(h/3.0))) if settings.pixelated else 1
+	var layers: int = maxi(1,int(settings.layers))
 	var tint: Color = settings.color
-	tint.a = 1.0 - pow(1.0-settings.opacity,1.0/layers)
-	for i in layers:
-		var ratio := 1.0 - float(settings.softness)*i/maxi(1,layers-1)
-		_oval(dimensions*ratio,tint)
-	if settings.inner_shadow:
-		tint.a = settings.opacity*0.35
-		_oval(dimensions*Vector2(0.55,0.42),tint)
-
-func _oval(size_px: Vector2, tint: Color) -> void:
-	if not settings.pixelated:
-		draw_set_transform(Vector2.ZERO,0,Vector2(1,size_px.y/size_px.x))
-		draw_circle(Vector2.ZERO,size_px.x*0.5,tint,true,-1,true)
-		draw_set_transform(Vector2.ZERO)
-		return
-	var step := mini(int(settings.pixel_size),maxi(1,roundi(size_px.y/3)))
-	var rows := maxi(1,roundi(size_px.y/step))
-	for row in rows:
-		var y := (row+0.5)*2.0/rows-1.0
-		var width := maxi(1,roundi(size_px.x*sqrt(maxf(0.0,1-y*y))/step))*step
-		draw_rect(Rect2(floorf(-width*0.5),floorf(-rows*step*0.5)+row*step,width,step),tint)
+	var soft: float = settings.softness if settings.soft_edges and layers>1 else 0.0
+	for y in range(0,h,step):
+		var dy := (2.0*y+mini(step,h-y))/h-1.0
+		for x in range(0,w,step):
+			var dx := (2.0*x+mini(step,w-x))/w-1.0
+			var radius := sqrt(dx*dx+dy*dy)
+			if radius > 1.0: continue
+			var strength := 1.0
+			if soft > 0:
+				strength = ceilf(clampf((1.0-radius)/soft,0,1)*layers)/layers
+			if settings.inner_shadow and radius < 0.5: strength *= 1.32
+			tint.a = clampf(settings.opacity*strength,0,1)
+			img.fill_rect(Rect2i(x,y,mini(step,w-x),mini(step,h-y)),tint)
+	texture = ImageTexture.create_from_image(img)

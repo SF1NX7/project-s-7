@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HeroData" format=3 uid="uid://cf56nd8vbj86k"]
+[gd_resource type="Resource" script_class="HeroData" format=3 uid="uid://f65xcj5hhdb1"]
 
 [ext_resource type="AudioStream" uid="uid://kf66fvenxrcs" path="res://audio/voice/voice_sara.wav" id="1_j468k"]
 [ext_resource type="Script" uid="uid://dnw3tpu74d27n" path="res://script/audio/sound_cue.gd" id="2_0yh7j"]
@@ -59,4 +59,9 @@ talent_desc = "Первое заклинание в битве требует н
 talent_rule = ExtResource("12_pi2dy")
 audio_dialogue_voice = SubResource("Resource_6r8m2")
 audio_footstep = SubResource("Resource_ovwpv")
+fight_shadow_width_multiplier = 1.12
+fight_shadow_height_multiplier = 1.25
+fight_shadow_color = Color(0.09019608, 0.05882353, 0.12941177, 1)
+fight_shadow_opacity = 0.6
+fight_shadow_softness = 0.55
 metadata/_custom_type_script = "uid://drif5nqii2jwo"

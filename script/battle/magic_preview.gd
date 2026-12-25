@@ -1158,6 +1158,11 @@ func _rebuild_shadows() -> void:
 		else:
 			_status.text = "Нет тактических кадров Idle_down."
 	_shadow_options(["Пресеты…","Classic","Pixel","Soft","Pixel Soft","Dynamic","None"],0,_preset_shadow,_shadow_box)
+	var reset := Button.new()
+	reset.text = "Вернуть тень под ноги"
+	reset.add_theme_font_size_override("font_size",11)
+	reset.pressed.connect(_reset_shadow)
+	_shadow_box.add_child(reset)
 	var save := Button.new()
 	save.text = "Сохранить тень · " + str(data.get("hero_name" if data is HeroData else "display_name"))
 	save.clip_text = true
@@ -1213,10 +1218,20 @@ func _shadow_change(value: Variant, field: String) -> void:
 	body.get_node("S7Shadow").refresh()
 	if is_instance_valid(_sample): _sample.get_node("S7Shadow").refresh()
 
+func _reset_shadow() -> void:
+	var data := _shadow_card()
+	if not data: return
+	var defaults := {"enabled":true,"offset":Vector2.ZERO,"size_mode":0,
+		"width_multiplier":1.12,"height_multiplier":1.25,"follow_sprite_scale":true,
+		"color":Color("#170f21"),"pixel_size":1 if _shadow_map else 2}
+	for k in defaults: data.set(_prefix()+k,defaults[k])
+	_preset_shadow(4)
+
 func _preset_shadow(i: int) -> void:
 	if i == 0: return
 	_shadow_change(i != 6,"enabled")
 	if i != 6:
+		_shadow_change(0.60 if not _shadow_map else 0.52,"opacity")
 		_shadow_change(i in [2,4,5],"pixelated")
 		_shadow_change(i in [3,4,5],"soft_edges")
 		_shadow_change(8 if i==3 else 3,"layers")
@@ -1224,6 +1239,13 @@ func _preset_shadow(i: int) -> void:
 		for key in ["dynamic_shadow","attack_reaction","evasion_reaction","breathing","inner_shadow"]:
 			_shadow_change(i==5,key)
 	_rebuild_shadows()
+	var body := _sample if _shadow_map else (_hero if _shadow_side=="Caster" else _enemy)
+	if is_instance_valid(body):
+		var shadow := body.get_node("S7Shadow") as Sprite2D
+		var names := ["","Classic","Pixel","Soft","Pixel Soft","Dynamic","None"]
+		_status.text = "%s · %s · %s" % [_role_label(_shadow_side),"Карта" if _shadow_map else "Бой",names[i]]
+		if shadow.visible and shadow.texture:
+			_status.text += " · %d×%d" % [shadow.texture.get_width(),shadow.texture.get_height()]
 
 func _save_shadow() -> void:
 	var data := _shadow_card()
