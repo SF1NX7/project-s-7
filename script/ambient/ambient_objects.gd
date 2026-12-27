@@ -191,6 +191,74 @@ func _quantize(p: Vector2, pixel_size: float) -> Vector2:
 	return (p / block).round() * block
 
 
+var _projection := Transform2D.IDENTITY
+var _world := false
+var _visible_rect := Rect2()
+
+# Repeat a field of particles in world space. Panning never changes simulation state.
+func _positions(pos: Vector2, margin: float, extent: float) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	if not _world:
+		result.append(pos)
+		return result
+	var period := _size + Vector2.ONE * (2.0 * margin)
+	var region := _visible_rect.grow(extent)
+	var lo := ((region.position-pos)/period).ceil()
+	var hi := ((region.end-pos)/period).floor()
+	for y in range(int(lo.y),int(hi.y)+1):
+		for x in range(int(lo.x),int(hi.x)+1):
+			result.append(pos + Vector2(x,y)*period)
+	return result
+
+var _clip_tiles := false
+var _map_layers: Array[TileMapLayer] = []
+var _to_grid := Transform2D.IDENTITY
+var _from_grid := Transform2D.IDENTITY
+
+func _prepare_clip(canvas: Control, group: int) -> void:
+	_clip_tiles = group != 0 and _flag("limit_to_tiles", false)
+	_map_layers.clear()
+	if not _clip_tiles:
+		return
+	var paths: Array = _property("particle_layers", []).duplicate()
+	if paths.is_empty():
+		paths = [ambient_root.get_node_or_null("../Ground"), ambient_root.get_node_or_null("../Walls")]
+	for path in paths:
+		var layer := path as TileMapLayer
+		if not is_instance_valid(layer) or not layer.enabled or not layer.tile_set or not layer.is_visible_in_tree():
+			continue
+		if _map_layers.is_empty():
+			_from_grid = _projection.affine_inverse() * canvas.get_global_transform_with_canvas().affine_inverse() * layer.get_global_transform_with_canvas()
+			if is_zero_approx(_from_grid.determinant()):
+				return
+			_to_grid = _from_grid.affine_inverse()
+		_map_layers.append(layer)
+
+func _parts(rect: Rect2) -> Array[Rect2]:
+	var parts: Array[Rect2] = []
+	if not _clip_tiles:
+		parts.append(rect)
+		return parts
+	if _map_layers.is_empty():
+		return parts
+	var grid := _map_layers[0]
+	var local := _to_grid * rect
+	var start := grid.local_to_map(local.position)
+	var end := grid.local_to_map(local.end)
+	var size := Vector2(grid.tile_set.tile_size)
+	for y in range(start.y,end.y+1):
+		for x in range(start.x,end.x+1):
+			var cell := Vector2i(x,y)
+			for layer in _map_layers:
+				if layer.get_cell_source_id(cell) == -1:
+					continue
+				var box := Rect2(grid.map_to_local(cell)-size*0.5,size)
+				var part := rect.intersection(_from_grid * box)
+				if part.has_area():
+					parts.append(part)
+				break
+	return parts
+
 func _draw_textured(canvas: Control, tex: Texture2D, pos: Vector2, size_px: float, col: Color, pixel_size: float) -> void:
 	if tex == null:
 		return
@@ -199,12 +267,25 @@ func _draw_textured(canvas: Control, tex: Texture2D, pos: Vector2, size_px: floa
 	var ratio: float = float(tex.get_height()) / maxf(1.0, float(tex.get_width()))
 	var h: float = maxf(block, roundf((w * ratio) / block) * block)
 	var at: Vector2 = _quantize(pos, block)
-	canvas.draw_texture_rect(tex, Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h)), false, col)
+	var rect := Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h))
+	if not _clip_tiles:
+		canvas.draw_texture_rect(tex, rect, false, col)
+		return
+	for part in _parts(rect):
+		var ratio_px := tex.get_size() / rect.size
+		canvas.draw_texture_rect_region(tex, part, Rect2((part.position-rect.position)*ratio_px,part.size*ratio_px),col)
 
 
 func _draw_group(canvas: Control, group: int) -> void:
 	if ambient_root == null or not _flag("effects_enabled", true):
 		return
+	_world = _flag("world_space",true)
+	_projection = canvas.get_global_transform_with_canvas().affine_inverse() * get_viewport().get_canvas_transform() if _world else Transform2D.IDENTITY
+	if is_zero_approx(_projection.determinant()):
+		return
+	_visible_rect = _projection.affine_inverse() * get_viewport().get_visible_rect()
+	canvas.draw_set_transform_matrix(_projection)
+	_prepare_clip(canvas, group)
 	var amount: float = _number("intensity", 1.0)
 
 	if group == 2 and _flag("stars_enabled", false):
@@ -217,11 +298,13 @@ func _draw_group(canvas: Control, group: int) -> void:
 			var alpha: float = 0.55 + 0.45 * sin(_clock * twinkle * float(star["twinkle"]) + float(star["phase"]))
 			var col: Color = tint
 			col.a = clampf(tint.a * amount * (0.3 + 0.7 * alpha), 0.0, 1.0)
-			var pos: Vector2 = _quantize(star["pos"], pix)
-			if tex != null:
-				_draw_textured(canvas, tex, pos, star_size, col, pix)
-			else:
-				canvas.draw_rect(Rect2(pos, Vector2.ONE * maxf(pix, star_size)), col)
+			for projected in _positions(star["pos"], 20.0, maxf(pix, star_size)*4.0):
+				var pos: Vector2 = _quantize(projected, pix)
+				if tex != null:
+					_draw_textured(canvas, tex, pos, star_size, col, pix)
+				else:
+					for part in _parts(Rect2(pos, Vector2.ONE * maxf(pix, star_size))):
+						canvas.draw_rect(part, col)
 
 	if group == 1 and _flag("dust_enabled", false):
 		var tint: Color = _property("dust_color", Color(1.0, 0.95, 0.78, 0.35))
@@ -231,11 +314,13 @@ func _draw_group(canvas: Control, group: int) -> void:
 		for dust in _dust:
 			var col: Color = tint
 			col.a = clampf(tint.a * amount * float(dust["opacity"]), 0.0, 1.0)
-			var pos: Vector2 = _quantize(dust["pos"], pix)
-			if tex != null:
-				_draw_textured(canvas, tex, pos, dust_size * 3.0, col, pix)
-			else:
-				canvas.draw_rect(Rect2(pos, Vector2.ONE * maxf(pix, dust_size)), col)
+			for projected in _positions(dust["pos"], 20.0, maxf(pix, dust_size)*4.0):
+				var pos: Vector2 = _quantize(projected, pix)
+				if tex != null:
+					_draw_textured(canvas, tex, pos, dust_size * 3.0, col, pix)
+				else:
+					for part in _parts(Rect2(pos, Vector2.ONE * maxf(pix, dust_size))):
+						canvas.draw_rect(part, col)
 
 	if group == 0 and _flag("birds_enabled", false):
 		var tint: Color = _property("bird_color", Color(0.1, 0.13, 0.2, 0.62))
@@ -248,16 +333,17 @@ func _draw_group(canvas: Control, group: int) -> void:
 		var image_tex: Texture2D = _property("bird_texture", null)
 		var use_frames: bool = frames != null and frames.has_animation(animation) and frames.get_frame_count(animation) > 0
 		for bird in _birds:
-			var pos: Vector2 = _quantize(bird["pos"], pix)
-			if use_frames:
-				var count: int = frames.get_frame_count(animation)
-				var idx: int = int(floor(_clock * bird_fps + float(bird["wing"]))) % count
-				var frame: Texture2D = frames.get_frame_texture(animation, idx)
-				_draw_textured(canvas, frame, pos, bird_size, tint, pix)
-			elif image_tex != null:
-				_draw_textured(canvas, image_tex, pos, bird_size, tint, pix)
-			else:
-				var half: float = maxf(pix * 2.0, roundf(bird_size * 0.5 / pix) * pix)
-				var flap: float = roundf((sin(_clock * bird_fps + float(bird["wing"])) * half * 0.48) / pix) * pix
-				canvas.draw_line(pos + Vector2(-half, -flap), pos, tint, maxf(1.0, pix), false)
-				canvas.draw_line(pos, pos + Vector2(half, -flap), tint, maxf(1.0, pix), false)
+			for projected in _positions(bird["pos"], 40.0, maxf(pix, bird_size)*4.0):
+				var pos: Vector2 = _quantize(projected, pix)
+				if use_frames:
+					var count: int = frames.get_frame_count(animation)
+					var idx: int = int(floor(_clock * bird_fps + float(bird["wing"]))) % count
+					var frame: Texture2D = frames.get_frame_texture(animation, idx)
+					_draw_textured(canvas, frame, pos, bird_size, tint, pix)
+				elif image_tex != null:
+					_draw_textured(canvas, image_tex, pos, bird_size, tint, pix)
+				else:
+					var half: float = maxf(pix * 2.0, roundf(bird_size * 0.5 / pix) * pix)
+					var flap: float = roundf((sin(_clock * bird_fps + float(bird["wing"])) * half * 0.48) / pix) * pix
+					canvas.draw_line(pos + Vector2(-half, -flap), pos, tint, maxf(1.0, pix), false)
+					canvas.draw_line(pos, pos + Vector2(half, -flap), tint, maxf(1.0, pix), false)

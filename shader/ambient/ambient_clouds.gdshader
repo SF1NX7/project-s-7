@@ -82,15 +82,18 @@ vec2 drift() {
 	return o + cloud_offset;
 }
 
+uniform vec2 map_origin = vec2(0.0);
+uniform vec2 map_x = vec2(1.0,0.0);
+uniform vec2 map_y = vec2(0.0,1.0);
+
 void fragment() {
 	vec2 res = max(viewport_size, vec2(1.0));
-	vec2 uv = UV * vec2(res.x / res.y, 1.0);
+	vec2 screen_px = UV * res;
+	vec2 coord = map_origin + screen_px.x * map_x + screen_px.y * map_y;
 	float px = max(cloud_pixel_size, 1.0);
-	// The pixel grid is anchored to screen, not world, and can be softened.
-	vec2 snapped = (floor(UV * res / px) + 0.5) * px / res;
-	vec2 pixel_uv = mix(UV, snapped, clamp((px - 1.0) / 7.0, 0.0, 1.0));
-	vec2 motion = drift();
-	vec2 p = pixel_uv * vec2(res.x / res.y, 1.0);
+	vec2 snapped = (floor(coord / px) + 0.5) * px;
+	vec2 p = mix(coord, snapped, clamp((px - 1.0) / 7.0, 0.0, 1.0)) / res.y;
+	vec2 motion = -drift();
 	vec3 rgb = cloud_color.rgb;
 	float mask = 0.0;
 

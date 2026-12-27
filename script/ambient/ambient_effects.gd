@@ -4,9 +4,17 @@ extends CanvasLayer
 ## Every instance has independent Inspector values. Visual only.
 
 @export_group("General")
+## Привязать пыль, звёзды, птиц и облака к миру. Выключите для прежнего экранного режима.
+@export var world_space := true
 @export var effects_enabled: bool = true
 @export var preview_in_editor: bool = true
 @export_range(0.0, 2.0, 0.05) var intensity: float = 1.0
+
+@export_group("Particle Bounds")
+## Показывать пыль и светлячков только на занятых клетках выбранных слоёв.
+@export var limit_to_tiles := false
+## Пустой список использует Ground и Walls рядом с AmbientEffects. Для своего набора укажите слои с общей сеткой и одинаковым положением.
+@export var particle_layers: Array[TileMapLayer] = []
 
 @export_group("Layering / UI")
 ## Raise existing menu_ui / DialogueUI CanvasLayers above the atmosphere at runtime.
@@ -114,7 +122,8 @@ var _ui_scan_elapsed: float = 0.0
 
 
 func _ready() -> void:
-    # Always draw in fixed screen coordinates: ignore the world's Camera2D.
+    # Keep the overlay full-screen. Project world coordinates inside each effect.
+    process_priority = 100
     follow_viewport_enabled = false
     transform = Transform2D.IDENTITY
     process_mode = Node.PROCESS_MODE_ALWAYS
@@ -159,8 +168,6 @@ func _process(delta: float) -> void:
         _last_counts = current_counts
 
     _elapsed += delta
-    # The shader uses TIME for cloud motion. This works in the 2D editor viewport
-    # as well as at runtime, and cannot be affected by Camera2D movement.
     _update_cloud_blend()
     if _objects.has_method("sync_blend_modes"):
         _objects.call("sync_blend_modes")
@@ -178,6 +185,10 @@ func _process(delta: float) -> void:
     _shader_material.set_shader_parameter("cloud_random_frequency", cloud_random_frequency)
     _shader_material.set_shader_parameter("cloud_edge_blur", cloud_edge_blur)
     _shader_material.set_shader_parameter("cloud_warp_strength", cloud_warp_strength)
+    var camera_inverse := get_viewport().get_canvas_transform().affine_inverse() if world_space else Transform2D.IDENTITY
+    _shader_material.set_shader_parameter("map_origin", camera_inverse.origin)
+    _shader_material.set_shader_parameter("map_x", camera_inverse.x)
+    _shader_material.set_shader_parameter("map_y", camera_inverse.y)
     _shader_material.set_shader_parameter("viewport_size", view_size)
     _shader_material.set_shader_parameter("cloud_texture_enabled", cloud_texture != null)
     _shader_material.set_shader_parameter("cloud_texture", cloud_texture)

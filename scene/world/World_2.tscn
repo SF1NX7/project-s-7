@@ -1925,6 +1925,7 @@ tile_set = SubResource("TileSet_gdht7")
 tile_set = SubResource("TileSet_gdht7")
 
 [node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("2_rdyk4")]
+process_priority = 100
 cloud_color = Color(1, 1, 1, 0.933)
 cloud_opacity = 0.63
 cloud_coverage = 0.14
