@@ -42,6 +42,18 @@ class_name HeroData
 )
 var allowed_profs_mask: int = 0
 
+@export_group("Starting Equipment", "starting_")
+## Оружие при новой игре и прямом запуске сцены. Перетащите карточку ItemData. Пустое поле оставляет слот свободным.
+@export var starting_weapon: ItemData
+## Головной убор героя при старте.
+@export var starting_head: ItemData
+## Броня или одежда героя при старте.
+@export var starting_armor: ItemData
+## Обувь героя при старте.
+@export var starting_boots: ItemData
+## Кольцо героя при старте. Загруженное сохранение имеет приоритет над всем стартовым комплектом.
+@export var starting_ring: ItemData
+
 @export_group("Tactical Animations")
 ## Ходьба и ожидание в четырёх направлениях. При пустом поле используется старая сцена.
 @export var tactical_sprite_frames: SpriteFrames

@@ -10,7 +10,7 @@ const PRE_BATTLE_SCENE: String = "res://scene/battle/PreBattleDialogue.tscn"
 @export var trigger_sound: AudioStream = preload("res://audio/encounters/trigger.wav")
 ## Резерв для будущих случайных встреч. Сейчас не воспроизводится.
 @export var random_sound: AudioStream = preload("res://audio/encounters/random.wav")
-@export_range(-60.0, 6.0, 0.5) var encounter_volume_db := -7.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var encounter_volume_db := -7.0
 @export_range(0.5, 2.0, 0.01) var encounter_pitch := 1.0
 
 @export_group("Перед боем")

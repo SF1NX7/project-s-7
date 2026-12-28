@@ -158,6 +158,8 @@ func _collect_buttons_recursive(n: Node, out_arr: Array[BaseButton]) -> void:
 			_collect_buttons_recursive(ch, out_arr)
 
 func _ready() -> void:
+	starting_items = starting_items.duplicate()
+	Inventory_Service.remove_starter_copies(starting_items)
 	# Extra safety: if you moved nodes / changed where the script is attached.
 	if grid == null:
 		grid = _find_by_name(self, "Grid") as Control

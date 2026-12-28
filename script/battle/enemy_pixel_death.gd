@@ -2,6 +2,7 @@ extends Node2D
 ## Visual-only snapshot of the current AnimatedSprite2D frame.
 ## One instance per death; no changes to combat state or shared resources.
 
+var _shadow: Node
 var _texture: ImageTexture
 var _flash_texture: ImageTexture
 var _parts: Array[Dictionary] = []
@@ -76,6 +77,11 @@ func play(sprite: AnimatedSprite2D, settings: Dictionary) -> bool:
 	var hidden: Color = sprite.self_modulate
 	self_modulate = hidden
 	hidden.a = 0.0
+	_shadow = sprite.get_node_or_null("S7Shadow")
+	if is_instance_valid(_shadow) and _shadow.has_method("sync_dissolve"):
+		_shadow.call("sync_dissolve",self,0.0)
+	else:
+		_shadow = null
 	sprite.self_modulate = hidden
 	if bool(settings.get("flash", true)):
 		var mask: Image = Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
@@ -107,6 +113,8 @@ func _set_flash(value: float) -> void:
 
 func _set_progress(value: float) -> void:
 	_progress = value
+	if is_instance_valid(_shadow):
+		_shadow.call("sync_dissolve",self,value)
 	queue_redraw()
 
 

@@ -58,6 +58,90 @@ extends Node2D
 		track_runtime_changes = v
 		refresh()
 
+@export_group("Light Blocking")
+## Создавать препятствия для источников с включённым Shadows.
+@export var block_light := true:
+	set(value):
+		block_light = value
+		refresh()
+## Solid — вся стена. Top Edge — только верхняя кромка каждого вертикального ряда, для факелов на фасаде.
+@export_enum("Solid", "Top Edge") var blocker_mode := 0:
+	set(value):
+		blocker_mode = value
+		refresh()
+## Толщина верхней кромки в пикселях. Источник должен находиться ниже этой полосы.
+@export_range(1,32,1) var edge_depth := 4:
+	set(value):
+		edge_depth = value
+		refresh()
+## Маска должна пересекаться с Shadow Item Cull Mask источника.
+@export_flags_2d_render var blocker_mask := 1:
+	set(value):
+		blocker_mask = value
+		refresh()
+## Подсветить границы препятствий в редакторе. В игре не отображается.
+@export var show_blockers := false:
+	set(value):
+		show_blockers = value
+		refresh()
+
+var _blockers: Node2D
+var _boxes: Array[Rect2] = []
+
+func _clear_blockers() -> void:
+	_boxes.clear()
+	if is_instance_valid(_blockers):
+		_blockers.hide()
+		_blockers.queue_free()
+	_blockers = null
+
+func _build_blockers() -> void:
+	if not block_light or blocker_mask == 0:
+		return
+	var cells := {}
+	for cell in wall_layer.get_used_cells():
+		if blocker_mode == 0 or wall_layer.get_cell_source_id(cell + Vector2i.UP) == -1:
+			cells[cell] = true
+	if cells.is_empty():
+		return
+	_blockers = Node2D.new()
+	add_child(_blockers, false, Node.INTERNAL_MODE_BACK)
+	if Engine.is_editor_hint() and show_blockers:
+		_blockers.z_index = 100
+		_blockers.draw.connect(_debug_boxes)
+	_blockers.transform = global_transform.affine_inverse() * wall_layer.global_transform
+	# Merge horizontal runs and stack runs with the same endpoints.
+	var runs := {}
+	for cell: Vector2i in cells:
+		if cells.has(cell + Vector2i.LEFT):
+			continue
+		var width := 1
+		while cells.has(cell + Vector2i(width,0)):
+			width += 1
+		runs[cell] = width
+	var unit := Vector2(_size)
+	for start: Vector2i in runs:
+		var width: int = runs[start]
+		if runs.get(start + Vector2i.UP,0) == width:
+			continue
+		var height := 1
+		while runs.get(start + Vector2i(0,height),0) == width:
+			height += 1
+		var extent := unit * Vector2(width,height)
+		if blocker_mode == 1:
+			extent.y = minf(edge_depth,unit.y)
+		var origin := wall_layer.map_to_local(start) - unit * 0.5
+		_boxes.append(Rect2(origin,extent))
+		var poly := OccluderPolygon2D.new()
+		poly.closed = true
+		poly.cull_mode = OccluderPolygon2D.CULL_DISABLED
+		poly.polygon = PackedVector2Array([Vector2.ZERO,Vector2(extent.x,0),extent,Vector2(0,extent.y)])
+		var obstacle := LightOccluder2D.new()
+		obstacle.occluder = poly
+		obstacle.occluder_light_mask = blocker_mask
+		obstacle.position = origin
+		_blockers.add_child(obstacle)
+
 var _signature := 0
 var _elapsed := 0.0
 
@@ -103,6 +187,7 @@ func refresh() -> void:
 		_rebuild.call_deferred()
 
 func _rebuild() -> void:
+	_clear_blockers()
 	set_process(false)
 	_pending = false
 	_disconnect_layers()
@@ -128,6 +213,7 @@ func _rebuild() -> void:
 	_size = floor_layer.tile_set.tile_size
 	if _size != wall_layer.tile_set.tile_size:
 		return
+	_build_blockers()
 	var shift := floor_layer.local_to_map(floor_layer.to_local(wall_layer.to_global(wall_layer.map_to_local(Vector2i.ZERO))))
 	for cell in wall_layer.get_used_cells():
 		for i in range(1 if bottom_only else 4):
@@ -155,8 +241,12 @@ func _make_texture(mask: int) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 func _draw() -> void:
-	if _tiles.is_empty() or not is_instance_valid(floor_layer):
+	if not is_instance_valid(floor_layer):
 		return
 	draw_set_transform_matrix(global_transform.affine_inverse()*floor_layer.global_transform)
 	for pos in _tiles:
 		draw_texture(_textures[_tiles[pos]],floor_layer.map_to_local(pos)-Vector2(_size)*0.5)
+
+func _debug_boxes() -> void:
+	for box in _boxes:
+		_blockers.draw_rect(box,Color(0.2,1,0.85,0.85),false,1.0)

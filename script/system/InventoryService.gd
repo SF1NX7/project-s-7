@@ -29,6 +29,51 @@ var gold: int = 0
 # Equipment belongs to the session, not to a disposable menu scene.
 var _equipment_by_hero: Dictionary = {}
 
+# Scene defaults are recreated on every map. Subtract the same initial
+# copies before the live inventory is merged, even after an unequip.
+var _starter_ids: Array[String] = []
+
+func _ready() -> void:
+	# Direct scene runs (F6) have no main menu or equipment UI.
+	begin_starting_equipment()
+
+func begin_starting_equipment() -> void:
+	clear_equipment()
+	_starter_ids.clear()
+	var party := load("res://data/items/party_data.tres") as PartyData
+	if party == null:
+		return
+	for hero in party.heroes:
+		if hero == null:
+			continue
+		var gear := {
+			ItemData.EquipSlot.WEAPON: hero.starting_weapon,
+			ItemData.EquipSlot.HEAD: hero.starting_head,
+			ItemData.EquipSlot.ARMOR: hero.starting_armor,
+			ItemData.EquipSlot.BOOTS: hero.starting_boots,
+			ItemData.EquipSlot.RING: hero.starting_ring,
+		}
+		for slot: int in gear:
+			var item := gear[slot] as ItemData
+			if item == null:
+				continue
+			if item.equip_slot != slot or (item.required_profs_mask != 0 and (hero.allowed_profs_mask & item.required_profs_mask) == 0):
+				push_warning("Starting Equipment: %s — несовместимый слот или допуск для %s" % [hero.hero_name, item.id])
+				continue
+			var key := _get_item_id(item)
+			if key.is_empty():
+				push_warning("Starting Equipment: нужен ID предмета для " + hero.hero_name)
+				continue
+			set_equipped_item(hero.hero_name,slot,item)
+			_starter_ids.append(key)
+
+func remove_starter_copies(defaults: Array[ItemData]) -> void:
+	for key in _starter_ids:
+		for i in range(defaults.size()):
+			if _get_item_id(defaults[i]) == key:
+				defaults.remove_at(i)
+				break
+
 func set_equipped_item(hero_name: String, slot: int, item: ItemData) -> void:
 	if not _equipment_by_hero.has(hero_name):
 		_equipment_by_hero[hero_name] = {}

@@ -91,7 +91,17 @@ func refresh() -> void:
 		_process(0)
 		_build_texture()
 
+# Parent modulate is inherited automatically. Only copy local alpha.
+var _dissolve: Node
+
+func sync_dissolve(effect: Node, progress: float) -> void:
+	_dissolve = effect
+	self_modulate.a = clampf(1.0 - progress, 0.0, 1.0)
+
 func _process(delta: float) -> void:
+	if not is_instance_valid(_dissolve) or body.self_modulate.a > 0.0:
+		_dissolve = null
+		self_modulate.a = body.self_modulate.a
 	clock += delta
 	var dir := Vector2(-1 if body.flip_h else 1, -1 if body.flip_v else 1)
 	var point := bounds.get_center()

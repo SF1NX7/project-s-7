@@ -42,7 +42,7 @@ var _bridge := preload("res://script/battle/FightPreviewBridge.gd").new()
 var _magic_fields: Array[Node] = []
 var _shot_fields: Array[Node] = []
 var _reaction_busy := false
-var _preview_hold: float = 1.5
+
 
 func _ready() -> void:
 	get_window().title = "Battle Preview"
@@ -178,7 +178,7 @@ func _ready() -> void:
 	_number("Lingering Start Delay", "lingering_start_delay", 0, 2, 0.05)
 	_spell_toggle("Play Main Effect Once", "play_main_effect_once")
 	_spell_toggle("Keep Between Targets", "keep_effect_between_targets")
-	_number("Preview Fire Hold", "preview_hold", 0.1, 10, 0.1)
+	_number("Мин. след, с", "preview_hold", 0.0, 10, 0.1)
 	_magic_fields = _fields.get_children().slice(first)
 	_magic_fields.append(_controls["Spell"])
 	_dialog = FileDialog.new()
@@ -542,7 +542,7 @@ func _sync() -> void:
 			"siy": spin.value = _spell.impact_offset.y
 			"lingering_x": spin.value = _spell.lingering_offset.x
 			"lingering_y": spin.value = _spell.lingering_offset.y
-			"preview_hold": spin.value = _preview_hold
+			"preview_hold": spin.value = _spell.lingering_min_hold
 			_: spin.value = float(_spell.get(key))
 		var enabled: bool = not _playing
 		spin.editable = enabled
@@ -595,7 +595,7 @@ func _changed(value: float, key: String) -> void:
 	elif key == "lingering_y":
 		_spell.lingering_offset.y = value
 	elif key == "preview_hold":
-		_preview_hold = value
+		_spell.lingering_min_hold = value
 	else:
 		_spell.set(key, value)
 	_markers.queue_redraw()
@@ -736,7 +736,7 @@ func _save() -> void:
 			"Target":
 				card.set("magic_impact_point", _target.get("magic_impact_point"))
 			"Spell":
-				for key: String in ["id", "title", "description", "icon", "element", "effect_type", "mp_cost", "damage_min", "damage_max", "heal_min", "heal_max", "accuracy", "range_tiles", "area_radius", "visual_mode", "projectile_sheet", "projectile_frames", "projectile_fps", "projectile_speed", "projectile_scale", "projectile_rotation_degrees", "rotate_along_path", "cast_offset", "impact_offset", "arc_height", "wave_amplitude", "wave_count", "impact_sheet", "impact_frames", "impact_fps", "impact_scale", "screen_darkness", "darken_duration", "target_slide_duration", "has_lingering_effect", "lingering_sheet", "lingering_frames", "lingering_fps", "lingering_offset", "lingering_scale", "lingering_start_delay", "play_main_effect_once", "keep_effect_between_targets"]:
+				for key: String in ["id", "title", "description", "icon", "element", "effect_type", "mp_cost", "damage_min", "damage_max", "heal_min", "heal_max", "accuracy", "range_tiles", "area_radius", "visual_mode", "projectile_sheet", "projectile_frames", "projectile_fps", "projectile_speed", "projectile_scale", "projectile_rotation_degrees", "rotate_along_path", "cast_offset", "impact_offset", "arc_height", "wave_amplitude", "wave_count", "impact_sheet", "impact_frames", "impact_fps", "impact_scale", "screen_darkness", "darken_duration", "target_slide_duration", "has_lingering_effect", "lingering_sheet", "lingering_frames", "lingering_fps", "lingering_offset", "lingering_scale", "lingering_start_delay", "lingering_min_hold", "play_main_effect_once", "keep_effect_between_targets"]:
 					card.set(key, _spell.get(key))
 	for path: String in loaded:
 		var root: Resource = loaded[path] as Resource
@@ -872,59 +872,16 @@ func _save_weapon() -> void:
 	_status.text = "Сохранено · " + path.get_file() if ResourceSaver.save(fresh, path) == OK else "Ошибка записи оружия."
 
 func _arc(a: Vector2, b: Vector2, t: float) -> Vector2:
-	return a.lerp(b,t) + Vector2.UP * (4.0 * _weapon.arc_height * t * (1.0-t))
-
-func _move_arrow(t: float, arrow: Node2D, a: Vector2, b: Vector2) -> void:
-	arrow.position = _arc(a,b,t)
-	arrow.rotation = (b-a + Vector2.UP * (4.0 * _weapon.arc_height * (1.0-2.0*t))).angle()
+	return _bridge.arrow_point(a,b,t,_weapon.arc_height)
 
 func _shot(actor: AnimatedSprite2D, victim: AnimatedSprite2D) -> void:
-	var frames := actor.sprite_frames
-	var count := frames.get_frame_count(&"attack") if frames.has_animation(&"attack") else 0
-	if count > 0:
-		actor.stop()
-		actor.play(&"attack")
-		var frame := mini(count-1, _weapon.release_frame)
-		var delay := 0.0
-		for i in frame: delay += frames.get_frame_duration(&"attack",i)
-		if delay > 0:
-			await get_tree().create_timer(delay / maxf(0.1,frames.get_animation_speed(&"attack") * actor.speed_scale)).timeout
-		actor.pause()
-		actor.frame = frame
-	_sound(actor, "swing")
-	var arrow := Sprite2D.new()
-	arrow.texture = _weapon.projectile_texture
-	arrow.scale = Vector2.ONE * _weapon.projectile_scale
-	arrow.z_index = 90
-	if arrow.texture == null:
-		arrow.draw.connect(func():
-			arrow.draw_rect(Rect2(-13,-1,24,2),Color("eab976"))
-			arrow.draw_colored_polygon(PackedVector2Array([Vector2(15,0),Vector2(8,-4),Vector2(8,4)]),Color.WHITE)
-			for y in [-3,2]: arrow.draw_rect(Rect2(-14,y,6,2),Color("fb7347"))
-		)
-	_fight.add_child(arrow)
-	var a := _fight.to_local(_start())
-	var b := _fight.to_local(_end())
-	_move_arrow(0,arrow,a,b)
-	var move := arrow.create_tween()
-	move.tween_method(_move_arrow.bind(arrow,a,b),0.0,1.0,_weapon.flight_duration)
-	if _result == 1:
-		await get_tree().create_timer(maxf(0.001,_weapon.flight_duration - 0.13)).timeout
+	await _bridge._fire_weapon(_fight,null,actor,victim,_weapon,_result == 1,get_tree(),_reverse,_sound.bind(actor,"swing"),_react.bind(victim))
+	if _result != 1:
+		_sound(actor,"impact")
 		_react(victim)
-		if move.is_running(): await move.finished
-		var pass_by := arrow.create_tween()
-		pass_by.tween_property(arrow,"position",b+Vector2.RIGHT.rotated(arrow.rotation)*180,0.17)
-		await pass_by.finished
-	else:
-		await move.finished
-		_sound(actor, "impact")
-		_react(victim)
-	arrow.queue_free()
-	if count > 0:
-		actor.play(&"attack")
-		var remaining := 0.0
-		for i in range(actor.frame,count): remaining += frames.get_frame_duration(&"attack",i)
-		await get_tree().create_timer(remaining / maxf(0.1,frames.get_animation_speed(&"attack") * actor.speed_scale)).timeout
+	if actor.has_meta("s7_shot_timer"):
+		var timer := actor.get_meta("s7_shot_timer") as SceneTreeTimer
+		if timer and timer.time_left > 0: await timer.timeout
 	_idle(actor)
 
 func _react(victim: AnimatedSprite2D) -> void:
@@ -955,7 +912,7 @@ func _strike(actor: AnimatedSprite2D, victim: AnimatedSprite2D, mode: int) -> vo
 		_visual.setup(_fight)
 		await _visual.darken(_spell.screen_darkness, _spell.darken_duration)
 		if _spell.audio_cast != null: _spell.audio_cast.play_one_shot(get_tree().root)
-		await _bridge._play_attack(actor,get_tree())
+		await _bridge._magic_cast_to_release(actor,null,get_tree())
 		if _spell.effect_type == SpellData.EffectType.DAMAGE:
 			_visual.contact.connect(_react.bind(victim), CONNECT_ONE_SHOT)
 		var hit := _end()
@@ -964,7 +921,9 @@ func _strike(actor: AnimatedSprite2D, victim: AnimatedSprite2D, mode: int) -> vo
 		await _visual.play_spell(_spell,_start(),hit,not missed)
 		if _spell.has_lingering_effect and not missed:
 			await _visual.start_lingering(_spell,hit)
-			await get_tree().create_timer(_preview_hold).timeout
+			if _spell.lingering_min_hold > 0:
+				await get_tree().create_timer(_spell.lingering_min_hold).timeout
+			while _reaction_busy: await get_tree().process_frame
 			_visual.stop_lingering()
 		await _visual.darken(0.0,_spell.darken_duration)
 		_visual.queue_free()

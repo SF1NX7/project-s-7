@@ -3,7 +3,7 @@ extends Node
 ## No changes to BattleTurn/FightScene or existing project.godot required.
 
 @export_group("Music")
-@export_range(-60.0, 6.0, 0.5) var default_volume_db: float = -8.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var default_volume_db: float = -8.0
 @export_range(0.0, 5.0, 0.05) var default_fade_seconds: float = 1.0
 
 var _players: Array[AudioStreamPlayer] = []

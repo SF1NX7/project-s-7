@@ -2,9 +2,9 @@ extends Resource
 class_name MenuSounds
 
 @export var move_sound: AudioStream
-@export_range(-60, 6, 0.5) var move_volume_db := -10.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var move_volume_db := -10.0
 @export var confirm_sound: AudioStream
-@export_range(-60, 6, 0.5) var confirm_volume_db := -7.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var confirm_volume_db := -7.0
 @export var bus: StringName = &"Master"
 
 func move(host: Node) -> void:

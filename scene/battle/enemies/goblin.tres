@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://gl1dfwljwjyn" path="res://art/Portrait/Enemies/goblin1/GoblinAttack.png" id="3_o5mil"]
 [ext_resource type="PackedScene" uid="uid://d2ftdwv0ucmem" path="res://scene/battle/enemies/Goblin.tscn" id="3_scene"]
 [ext_resource type="AudioStream" uid="uid://c6k8h7os0yvo8" path="res://audio/voice/blip_02.wav" id="3_xq7j4"]
+[ext_resource type="AudioStream" uid="uid://ctxbx8e55w8n6" path="res://audio/other/hit_1.wav" id="4_0qkvy"]
 [ext_resource type="Texture2D" uid="uid://w2lk2805iv4" path="res://art/Portrait/Enemies/goblin1/GoblinHit.png" id="4_4ciye"]
 [ext_resource type="Resource" uid="uid://cy6n0261cs7eq" path="res://data/items/Potions/hp_small.tres" id="4_rleaa"]
 [ext_resource type="SpriteFrames" uid="uid://bqupamo05xuy3" path="res://scene/characters/goblin_walk.tres" id="s7walk"]
@@ -21,7 +22,13 @@ metadata/_custom_type_script = "uid://dnw3tpu74d27n"
 [sub_resource type="Resource" id="Resource_ukdsh"]
 script = ExtResource("2_gpyd6")
 clips = Array[AudioStream]([ExtResource("3_xq7j4")])
-cooldown_seconds = 0.44
+volume_db = 6.0
+cooldown_seconds = 0.08
+metadata/_custom_type_script = "uid://dnw3tpu74d27n"
+
+[sub_resource type="Resource" id="Resource_hc50d"]
+script = ExtResource("2_gpyd6")
+clips = Array[AudioStream]([ExtResource("4_0qkvy")])
 metadata/_custom_type_script = "uid://dnw3tpu74d27n"
 
 [sub_resource type="Resource" id="Resource_fmrba"]
@@ -50,6 +57,7 @@ detection_range = 6
 gold = 5
 item_drops = Array[ExtResource("3_4ciye")]([SubResource("Resource_fmrba")])
 audio_attack_voice = SubResource("Resource_6v5yo")
+audio_hit_voice = SubResource("Resource_hc50d")
 audio_dialogue_voice = SubResource("Resource_ukdsh")
 fight_shadow_width = 0.0
 fight_shadow_height = 0.0

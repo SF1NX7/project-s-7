@@ -118,7 +118,7 @@ func _play_cue_locally(cue: SoundCue) -> bool:
         _sound_players.append(output)
 
     output.stream = available[_rng.randi_range(0, available.size() - 1)]
-    output.volume_db = cue.volume_db
+    output.volume_db = cue.level_for(output.stream)
     output.pitch_scale = maxf(0.1, 1.0 + _rng.randf_range(-cue.random_pitch, cue.random_pitch))
     output.bus = cue.bus if AudioServer.get_bus_index(cue.bus) >= 0 else &"Master"
     output.play()

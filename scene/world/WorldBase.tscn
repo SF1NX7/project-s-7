@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://u2161w2yhy2i" path="res://art/house two doors.png" id="5_72b4w"]
 [ext_resource type="Texture2D" uid="uid://b8lvk3dvn43xm" path="res://art/Tiles/WaterTiles/water_animatiom_1.png" id="6_ffgyb"]
 [ext_resource type="Texture2D" uid="uid://ph1guqkfagb" path="res://art/Grass_and_trails_2 .png" id="7_tkhj7"]
+[ext_resource type="Script" uid="uid://bbwei2yduxs3b" path="res://script/world/environment_shadows.gd" id="8_ppmb1"]
 [ext_resource type="PackedScene" uid="uid://dqi3adlgday0w" path="res://scene/characters/player.tscn" id="12_maw4k"]
 [ext_resource type="PackedScene" uid="uid://c257qt5bqo264" path="res://scene/ambient/AmbientEffects.tscn" id="13_hhisb"]
 [ext_resource type="Texture2D" uid="uid://cm83cdgj7mvry" path="res://art/Tiles/Other/Clouds2.png" id="14_g5nx3"]
@@ -1888,8 +1889,18 @@ tile_set = SubResource("TileSet_ennxi")
 position = Vector2(16, -16)
 tile_set = SubResource("TileSet_lxuvu")
 
+[node name="EnvironmentShadows" type="Node2D" parent="." unique_id=1320082140 node_paths=PackedStringArray("wall_layer", "floor_layer")]
+texture_filter = 1
+script = ExtResource("8_ppmb1")
+wall_layer = NodePath("../Walls")
+floor_layer = NodePath("../Ground")
+
 [node name="GroundDecor" type="TileMapLayer" parent="." unique_id=1251862857]
 tile_set = SubResource("TileSet_gdht7")
+
+[node name="Walls" type="TileMapLayer" parent="." unique_id=1252272453]
+position = Vector2(16, -16)
+tile_set = SubResource("TileSet_lxuvu")
 
 [node name="Blocked" type="TileMapLayer" parent="." unique_id=1715345316]
 tile_set = SubResource("TileSet_s5aen")
@@ -1907,6 +1918,7 @@ tile_set = SubResource("TileSet_gdht7")
 tile_set = SubResource("TileSet_gdht7")
 
 [node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("13_hhisb")]
+process_priority = 100
 visible = false
 cloud_color = Color(1, 1, 1, 0.933)
 cloud_opacity = 0.63

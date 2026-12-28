@@ -193,6 +193,8 @@ func start_new_game(slot: int, scene_path: String = "") -> void:
 	Game_State.flags.clear()
 	Game_State.quests.clear()
 	_clear_runtime_inventory_before_new_game()
+	Inventory_Service.items.clear()
+	Inventory_Service.begin_starting_equipment()
 
 	var path: String = scene_path
 	if path.strip_edges() == "":
@@ -219,6 +221,8 @@ func load_slot_and_enter_game(slot: int) -> void:
 		emit_signal("load_failed", s, "Cannot change scene to: %s" % scene_path)
 		return
 
+	# The new map must never briefly inherit a new-game loadout.
+	Inventory_Service.clear_equipment()
 	# Wait until the new scene is actually installed, then give it a few frames.
 	await get_tree().tree_changed
 	await get_tree().process_frame

@@ -3,7 +3,7 @@ extends Node
 
 @export_group("Scene Music")
 @export var music: AudioStream
-@export_range(-60.0, 6.0, 0.5) var volume_db: float = -8.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var volume_db: float = -8.0
 @export_range(0.0, 5.0, 0.05) var fade_seconds: float = 1.2
 
 

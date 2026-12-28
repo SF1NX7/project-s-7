@@ -2328,6 +2328,9 @@ shadow_color = Color(0.005332333, 0.0066674417, 0.015386927, 1)
 shadow_opacity = 0.8
 shadow_length = 10
 corner_darkening = 0.8
+block_light = false
+edge_depth = 0
+blocker_mask = 0
 
 [node name="GroundDecor" type="TileMapLayer" parent="." unique_id=1251862857]
 tile_set = SubResource("TileSet_gdht7")
@@ -2346,6 +2349,7 @@ position = Vector2(-176, -256)
 animation_speed = 0.7
 energy = 1.25
 radius = 83.0
+shadows = true
 flicker_enabled = false
 sound_enabled = true
 volume_db = -20.5

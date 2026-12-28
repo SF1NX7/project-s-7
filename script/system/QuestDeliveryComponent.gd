@@ -34,6 +34,8 @@ class_name QuestDeliveryComponent
 @export var reward_items: Array[ItemData] = []
 @export var reward_gold: int = 100
 @export var completion_sfx: AudioStream
+## Громкость звука завершения задания.
+@export_range(-60.0,12.0,0.5,"suffix:dB") var completion_volume_db := 0.0
 
 @export_group("Dialogue")
 @export var portrait: Texture2D
@@ -267,6 +269,7 @@ func _give_rewards() -> void:
 	if completion_sfx != null:
 		var player := AudioStreamPlayer.new()
 		player.stream = completion_sfx
+		player.volume_db = completion_volume_db
 		var parent_scene: Node = get_tree().current_scene
 		if parent_scene == null:
 			parent_scene = get_tree().root

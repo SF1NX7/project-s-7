@@ -5,7 +5,7 @@ extends Node
 @export_group("Sound Output")
 @export var enabled: bool = true
 @export_range(1, 64, 1) var max_voices: int = 24
-@export_range(-30.0, 6.0, 0.5) var volume_offset_db: float = 0.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var volume_offset_db: float = 0.0
 
 var _players: Array[AudioStreamPlayer] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -36,7 +36,7 @@ func play_cue(cue: SoundCue) -> bool:
         return false
     _last_ms[key] = now_ms
     player.stream = usable[_rng.randi_range(0, usable.size() - 1)]
-    player.volume_db = cue.volume_db + volume_offset_db
+    player.volume_db = minf(12.0, cue.level_for(player.stream) + volume_offset_db)
     player.pitch_scale = maxf(0.1, 1.0 + _rng.randf_range(-cue.random_pitch, cue.random_pitch))
     player.bus = cue.bus if AudioServer.get_bus_index(cue.bus) >= 0 else &"Master"
     player.play()

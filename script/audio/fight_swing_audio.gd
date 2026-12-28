@@ -10,13 +10,13 @@ extends Node
 @export var hero_swing: AudioStream
 @export var hero_attack_animation: StringName = &"attack"
 @export_range(0, 60, 1) var hero_sound_frame: int = 1
-@export_range(-60.0, 6.0, 0.5) var hero_volume_db: float = -7.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var hero_volume_db: float = -7.0
 
 @export_group("Enemy Sword")
 @export var enemy_swing: AudioStream
 @export var enemy_attack_animation: StringName = &"attack"
 @export_range(0, 60, 1) var enemy_sound_frame: int = 1
-@export_range(-60.0, 6.0, 0.5) var enemy_volume_db: float = -7.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var enemy_volume_db: float = -7.0
 
 @export_group("Variation")
 @export_range(0.0, 0.3, 0.01) var pitch_variation: float = 0.06

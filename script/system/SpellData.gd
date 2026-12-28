@@ -60,6 +60,8 @@ enum EffectType {
 @export_range(1.0, 60.0, 0.5) var projectile_fps: float = 12.0
 # Meteor / area spell presentation. These fields are independent for each spell card.
 @export_group("Lingering Magic Effect")
+## Минимальная длительность остаточного эффекта в секундах. Ноль оставляет длительность по ходу боя.
+@export_range(0.0,10.0,0.1) var lingering_min_hold: float = 0.0
 @export var has_lingering_effect: bool = false
 @export var lingering_sheet: Texture2D
 @export_range(1, 64, 1) var lingering_frames: int = 4

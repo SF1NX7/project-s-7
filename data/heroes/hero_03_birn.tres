@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://bnogjuyqsfakh" path="res://art/Portrait/Heroes/Birn/BirnHit.png" id="9_gemlq"]
 [ext_resource type="Script" uid="uid://drif5nqii2jwo" path="res://script/player/HeroData.gd" id="10_h2knk"]
 [ext_resource type="Texture2D" uid="uid://cxv1fgl57c132" path="res://art/Portrait/Heroes/Birn/BirnVictory.png" id="10_ph5cj"]
+[ext_resource type="Resource" uid="uid://buci0kc55hy2y" path="res://data/items/wooden_bow.tres" id="11_5rtmt"]
 [ext_resource type="Texture2D" uid="uid://430que0m5sf5" path="res://art/talents/talentResonance.png" id="11_u7yai"]
 [ext_resource type="SpriteFrames" uid="uid://clmq8bio25r2d" path="res://scene/characters/birn_walk.tres" id="12_77jnb"]
 [ext_resource type="Resource" uid="uid://b068ia6id3mas" path="res://data/talents/talent_resonance.tres" id="12_pi2dy"]
@@ -47,6 +48,7 @@ portrait_attack = ExtResource("8_lnarj")
 portrait_hit = ExtResource("9_gemlq")
 portrait_victory = ExtResource("10_ph5cj")
 allowed_profs_mask = 136
+starting_weapon = ExtResource("11_5rtmt")
 tactical_sprite_frames = ExtResource("12_77jnb")
 battle_sprite_frames = ExtResource("5_j468k")
 base_stats = SubResource("Resource_wsnol")

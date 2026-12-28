@@ -44,13 +44,13 @@ extends Node
 @export_group("Звук боевого текста")
 ## Короткий звук на букву или цифру. Очистите поле для отключения.
 @export var typing_sound: AudioStream = preload("res://audio/battle/text_tick.wav")
-@export_range(-60.0, 6.0, 0.5) var typing_volume_db := -15.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var typing_volume_db := -15.0
 @export_range(0.5, 2.0, 0.01) var typing_pitch := 1.0
 @export_range(0.0, 0.4, 0.01) var typing_pitch_variation := 0.04
 @export_group("LEVEL UP")
 ## Один сигнал на каждый новый уровень. На страницах прибавок не повторяется.
 @export var level_up_sound: AudioStream = preload("res://audio/battle/level_up.wav")
-@export_range(-60.0, 6.0, 0.5) var level_up_volume_db := -7.0
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var level_up_volume_db := -7.0
 @export_range(0.5, 2.0, 0.01) var level_up_pitch := 1.0
 
 @export_group("LEVEL UP Animation")
@@ -471,11 +471,17 @@ func _show_one_preview(entry: Dictionary) -> void:
 		var source_unit: Node2D = _audio_attack_unit(entry, attacking_enemy)
 		var victim_unit: Node2D = _audio_target_unit(entry, attacking_enemy)
 		_audio_from_card(source_unit, "audio_attack_voice")
-		_audio_weapon(source_unit, "audio_weapon_swing", "audio_default_swing")
-		await _play_attack(attacker_sprite, tree)
+		var weapon := _equipped_weapon_for_unit(source_unit)
+		var shooting := weapon != null and weapon.projectile_texture != null and fight is Node2D
+		if shooting:
+			await _fire_weapon(fight as Node2D, source_unit, attacker_sprite, target_sprite, weapon, bool(action.get("dodged",false)), tree)
+		else:
+			_audio_weapon(source_unit, "audio_weapon_swing", "audio_default_swing")
+			await _play_attack(attacker_sprite, tree)
 		_set_portrait_emotion(portraits, &"trigger_idle", not attacking_enemy)
 		if bool(action.get("dodged", false)):
-			await _play_dodge(target_sprite, tree)
+			if not shooting:
+				await _play_dodge(target_sprite, tree)
 			await _show_message(output, _battle_text(battle_text_rules.dodge, {"target": victim_name}), tree, result_hold_seconds)
 		else:
 			# Реакция Hit не вызывается при уклонении.
@@ -495,6 +501,10 @@ func _show_one_preview(entry: Dictionary) -> void:
 			await _show_message(output, message, tree, result_hold_seconds)
 			if not bool(action.get("defeated", false)):
 				_set_portrait_emotion(portraits, &"trigger_idle", attacking_enemy)
+		if shooting and attacker_sprite.has_meta("s7_shot_timer"):
+			var finish := attacker_sprite.get_meta("s7_shot_timer") as SceneTreeTimer
+			if finish and finish.time_left > 0.0:
+				await finish.timeout
 		if bool(action.get("defeated", false)):
 			_audio_from_card(victim_unit, "audio_death_voice")
 			_set_portrait_emotion(portraits, &"trigger_defeat", attacking_enemy)
@@ -1006,6 +1016,80 @@ func _cleanup_preview() -> void:
 	_cleanup_fade()
 	_cleanup_critical_effect()
 
+func arrow_point(a: Vector2, b: Vector2, t: float, height: float) -> Vector2:
+	return a.lerp(b,t) + Vector2.UP * (4.0 * height * t * (1.0-t))
+
+func _arrow_step(t: float, arrow: Sprite2D, a: Vector2, b: Vector2, height: float) -> void:
+	arrow.position = arrow_point(a,b,t,height)
+	arrow.rotation = (b-a + Vector2.UP * (4.0 * height * (1.0-2.0*t))).angle()
+
+
+# Physical attacks use the equipped item's preview coordinates in FightScene space.
+func _fire_weapon(stage: Node2D, source: Node2D, actor: AnimatedSprite2D, victim: AnimatedSprite2D, weapon: ItemData, missed: bool, tree: SceneTree, mirrored := false, swing := Callable(), dodge := Callable()) -> void:
+	var frames := actor.sprite_frames
+	var count := frames.get_frame_count(&"attack") if frames and frames.has_animation(&"attack") else 0
+	if count > 0:
+		var release := clampi(weapon.release_frame,0,count-1)
+		actor.stop()
+		actor.play(&"attack")
+		var delay := 0.0
+		for i in range(release):
+			delay += frames.get_frame_duration(&"attack",i)
+		if delay > 0:
+			await tree.create_timer(delay / maxf(0.1,frames.get_animation_speed(&"attack") * actor.speed_scale),true).timeout
+		if not is_instance_valid(actor): return
+		actor.pause()
+		actor.set_frame_and_progress(release,0.0)
+	if swing.is_valid(): swing.call()
+	else: _audio_weapon(source, "audio_weapon_swing", "audio_default_swing")
+	var arrow := Sprite2D.new()
+	arrow.name = "WeaponProjectile"
+	arrow.texture = weapon.projectile_texture
+	arrow.scale = Vector2.ONE * weapon.projectile_scale
+	arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	arrow.z_index = 90
+	if arrow.texture == null:
+		arrow.draw.connect(func():
+			arrow.draw_rect(Rect2(-13,-1,24,2),Color("eab976"))
+			arrow.draw_colored_polygon(PackedVector2Array([Vector2(15,0),Vector2(8,-4),Vector2(8,4)]),Color.WHITE)
+			for y in [-3,2]: arrow.draw_rect(Rect2(-14,y,6,2),Color("fb7347"))
+		)
+	stage.add_child(arrow)
+	var direction := Vector2(-1,1) if mirrored else Vector2.ONE
+	var a := stage.to_local(actor.to_global(actor.offset + direction * weapon.spawn_offset))
+	var b := stage.to_local(victim.to_global(victim.offset + direction * weapon.target_offset))
+	_arrow_step(0,arrow,a,b,weapon.arc_height)
+	var flight := arrow.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	flight.tween_method(_arrow_step.bind(arrow,a,b,weapon.arc_height),0.0,1.0,weapon.flight_duration)
+	if missed:
+		await tree.create_timer(maxf(0.001,weapon.flight_duration-0.13),true).timeout
+		if dodge.is_valid(): dodge.call()
+		else: _play_dodge(victim,tree)
+	if flight.is_running(): await flight.finished
+	if not is_instance_valid(arrow): return
+	if missed:
+		var flyby := arrow.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		flyby.tween_property(arrow,"position",b+Vector2.RIGHT.rotated(arrow.rotation)*180.0,0.17)
+		await flyby.finished
+	arrow.queue_free()
+	if count > 0 and is_instance_valid(actor):
+		_finish_shot(actor,frames,count,tree)
+
+
+func _finish_shot(actor: AnimatedSprite2D, frames: SpriteFrames, count: int, tree: SceneTree) -> void:
+	var remaining := 0.0
+	for i in range(actor.frame,count):
+		remaining += frames.get_frame_duration(&"attack",i)
+	actor.play(&"attack")
+	var timer := tree.create_timer(remaining/maxf(0.1,frames.get_animation_speed(&"attack")*actor.speed_scale),true)
+	actor.set_meta("s7_shot_timer",timer)
+	await timer.timeout
+	if is_instance_valid(actor) and actor.get_meta("s7_shot_timer",null) == timer:
+		actor.remove_meta("s7_shot_timer")
+		if actor.animation == &"attack" and frames.has_animation(&"idle"):
+			actor.play(&"idle")
+
+
 func _play_attack(sprite: AnimatedSprite2D, tree: SceneTree) -> void:
 	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(&"attack"):
 		await tree.create_timer(0.45, true).timeout
@@ -1093,6 +1177,15 @@ func _show_magic_mp_cost_in_fight(panel: Node, caster: Node2D, result: Dictionar
 
 
 ## Stage 4: visual-only presentation. BattleTurn commits the plan afterwards.
+func _magic_contact(enemy: AnimatedSprite2D, panel: Node, target: Node2D, dodged: bool, state: Dictionary) -> void:
+	if dodged:
+		await _play_dodge(enemy,get_tree())
+	else:
+		_set_portrait_emotion(panel, &"trigger_hit", false)
+		_audio_from_card(target, "audio_hit_voice")
+		await _play_hit(enemy,get_tree())
+	state.done = true
+
 func present_magic(caster: Node2D, spell: SpellData, result: Dictionary) -> void:
 	if not preview_enabled or fight_scene == null or _showing or not is_instance_valid(caster):
 		return
@@ -1196,24 +1289,31 @@ func present_magic(caster: Node2D, spell: SpellData, result: Dictionary) -> void
 		# independently calculated damage and defeat animations.
 		var dodged: bool = bool(action.get("dodged", false))
 		var play_primary: bool = (not spell.play_main_effect_once) or (not primary_effect_played)
+		var reaction := {"done":false}
+		var contact := _magic_contact.bind(enemy,panel,target,dodged,reaction)
 		if play_primary:
-			await visual.play_spell(spell, cast_point, hit_point, not dodged)
+			visual.contact.connect(contact,CONNECT_ONE_SHOT)
+			var destination := hit_point + Vector2(110,-24) if dodged else hit_point
+			await visual.play_spell(spell, cast_point, destination, not dodged)
 			primary_effect_played = true
-			if spell.has_lingering_effect:
-				await visual.start_lingering(spell, hit_point)
-		elif spell.has_lingering_effect and not spell.keep_effect_between_targets:
-			await visual.start_lingering(spell, hit_point)
+		else:
+			contact.call()
+		var hold: SceneTreeTimer
+		if not dodged and spell.has_lingering_effect and (play_primary or not spell.keep_effect_between_targets or not is_instance_valid(visual._lingering_sprite)):
+			await visual.start_lingering(spell,hit_point)
+			if spell.lingering_min_hold > 0 and spell.lingering_sheet != null:
+				hold = tree.create_timer(spell.lingering_min_hold,true)
+		while not reaction.done:
+			await tree.process_frame
 		var victim: String = str(action.get("target_name", target.name))
 		if dodged:
-			await _play_dodge(enemy, tree)
 			await _show_message(output, _battle_text(battle_text_rules.magic_dodge, {"target": victim}), tree, result_hold_seconds)
 		else:
-			_set_portrait_emotion(panel, &"trigger_hit", false)
-			_audio_from_card(target, "audio_hit_voice")
-			await _play_hit(enemy, tree)
 			if panel != null and panel.has_method("animate_damage"):
 				await panel.call("animate_damage", false, int(action.get("damage", 0)))
 			await _show_message(output, _battle_text(battle_text_rules.magic_damage, {"target": victim, "damage": int(action.get("damage", 0))}), tree, result_hold_seconds)
+		if hold != null and hold.time_left > 0:
+			await hold.timeout
 		if bool(action.get("defeated", false)):
 			_audio_from_card(target, "audio_death_voice")
 			_set_portrait_emotion(panel, &"trigger_defeat", false)

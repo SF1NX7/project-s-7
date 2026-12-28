@@ -8,7 +8,7 @@ class_name DialogueVoice
 
 var _letters := RegEx.create_from_string("\\p{L}")
 var _clips: Array[AudioStream] = []
-var _volume_db: float
+var _levels: Array[float] = []
 var _pitch: float
 var _pitch_variation: float
 var _bus: StringName
@@ -19,30 +19,32 @@ var _playback: AudioStreamPlaybackPolyphonic
 func set_speaker(cue: SoundCue, use_default_profile: bool, voice_profile: CharacterAudioProfile = null) -> void:
     stop_voice()
     _clips.clear()
+    _levels.clear()
     _previous_index = -1
     _bus = &"Master"
     _pitch = 1.0
 
     var clips: Array[AudioStream] = []
+    var profile: CharacterAudioProfile
     if cue != null and cue.clips.any(func(clip: AudioStream) -> bool: return clip != null):
         clips = cue.clips
-        _volume_db = cue.volume_db
         _pitch_variation = cue.random_pitch
         if AudioServer.get_bus_index(cue.bus) >= 0:
             _bus = cue.bus
     else:
-        var profile := voice_profile
+        profile = voice_profile
         if profile == null and use_default_profile:
             profile = speaker_profile
         if profile != null:
             clips = profile.voice_sounds
-            _volume_db = profile.voice_volume_db
             _pitch = profile.voice_pitch
             _pitch_variation = profile.voice_pitch_variation
 
-    for clip in clips:
+    for i in clips.size():
+        var clip := clips[i]
         if clip != null:
             _clips.append(clip)
+            _levels.append(profile.clip_db("voice",clip,profile.voice_volume_db,i) if profile != null else cue.level_for(clip))
 
 
 func play_character(character: String) -> void:
@@ -65,7 +67,7 @@ func play_character(character: String) -> void:
                 index += 1
     _previous_index = index
     var pitch := maxf(0.1, _pitch + randf_range(-_pitch_variation, _pitch_variation))
-    _playback.play_stream(_clips[index], 0.0, _volume_db, pitch, AudioServer.PLAYBACK_TYPE_DEFAULT, _bus)
+    _playback.play_stream(_clips[index], 0.0, _levels[index], pitch, AudioServer.PLAYBACK_TYPE_DEFAULT, _bus)
 
 
 func stop_voice() -> void:

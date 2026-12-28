@@ -963,6 +963,7 @@ gizmo_extents = 16.0
 position = Vector2(-368, 48)
 target_scene = "res://scene/world/World_2.tscn"
 target_spawn_id = "spawn_1"
+player_fade_ratio = 0.7000000000000001
 
 [node name="Portal2" parent="." unique_id=625714238 instance=ExtResource("11_heg0q")]
 position = Vector2(176, -48)
@@ -980,7 +981,6 @@ already_opened_text = "Здесь ничего нет."
 [node name="DialogueUI" parent="." unique_id=203183458 groups=["dialogue_ui"] instance=ExtResource("21_by30h")]
 
 [node name="FadeLayer" parent="." unique_id=3859083 instance=ExtResource("22_kuyyy")]
-visible = false
 
 [node name="WanderArea_NPC1" type="Area2D" parent="." unique_id=419219353]
 
@@ -1014,12 +1014,13 @@ volume_db = -3.0
 fade_seconds = 0.2
 
 [node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("34_b45s4")]
-visible = false
+process_priority = 100
+limit_to_tiles = true
 cloud_opacity = 0.76
 cloud_coverage = 1.0
 cloud_scale = 1.0
 cloud_softness = 0.5
-cloud_pixel_size = 4.0
+cloud_pixel_size = 2.0
 cloud_edge_blur = 1.0
 cloud_warp_strength = 1.0
 cloud_speed = 0.13
@@ -1029,3 +1030,4 @@ cloud_random_frequency = 0.26
 cloud_texture = ExtResource("35_l5lw1")
 cloud_texture_tiles = 1.0
 cloud_texture_alpha_cutoff = 0.1
+birds_enabled = true

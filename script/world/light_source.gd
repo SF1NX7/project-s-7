@@ -70,7 +70,7 @@ extends Node2D
 	set(v):
 		sound = v
 		_refresh()
-@export_range(-60.0, 6.0, 0.5) var volume_db := -15.0:
+@export_range(-60.0, 12.0, 0.5, "suffix:dB") var volume_db := -15.0:
 	set(v):
 		volume_db = v
 		_refresh()
