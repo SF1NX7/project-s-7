@@ -2365,6 +2365,7 @@ tile_set = SubResource("TileSet_gdht7")
 tile_set = SubResource("TileSet_gdht7")
 
 [node name="AmbientEffects" parent="." unique_id=300506837 instance=ExtResource("9_jtxje")]
+process_priority = 100
 limit_to_tiles = true
 clouds_enabled = false
 cloud_color = Color(1, 1, 1, 0.933)
