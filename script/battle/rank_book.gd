@@ -14,6 +14,7 @@ const REQUEST := "res://.godot/s7_rank_request"
 const DATA := "res://.godot/s7_rank_values"
 const SLOTS := ["rank_e","rank_d","rank_c","rank_b","rank_a","rank_s"]
 var _sent := PackedByteArray()
+var _heartbeat := 0
 
 func _init() -> void:
 	if Engine.is_editor_hint():
@@ -27,14 +28,17 @@ func _publish() -> void:
 	if not FileAccess.file_exists(REQUEST): return
 	var session := FileAccess.get_file_as_string(REQUEST)
 	if session.is_empty(): return
-	var bytes := var_to_bytes([session, snapshot()])
-	if bytes == _sent: return
+	var values := snapshot()
+	var bytes := var_to_bytes([session,values])
+	var now := Time.get_ticks_msec()
+	if bytes == _sent and now - _heartbeat < 1400: return
 	var stream := FileAccess.open(DATA+".tmp",FileAccess.WRITE)
 	if not stream: return
-	stream.store_buffer(bytes)
+	stream.store_buffer(var_to_bytes([session,values,now]))
 	stream.close()
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(DATA+".tmp"),ProjectSettings.globalize_path(DATA)) == OK:
 		_sent = bytes
+		_heartbeat = now
 
 func snapshot() -> Dictionary:
 	var result := {}

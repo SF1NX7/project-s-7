@@ -48,6 +48,29 @@ const RankFX = preload("res://script/battle/rank_effects.gd")
 var _rank_choice := -1
 
 var _rank_row := HBoxContainer.new()
+var _rank_info := Label.new()
+var _live_count := 0
+var _last_packet := 0
+
+func _rank_status() -> void:
+	var messages := PackedStringArray()
+	for card in [_caster,_target]:
+		if not card is EnemyData: continue
+		var r := RankFX.settings(card,_rank_choice)
+		if r == null:
+			messages.append("Use Rank Visuals выключен")
+			continue
+		var letter := RankFX.LETTERS[_rank_choice if _rank_choice >= 0 else card.default_rank]
+		var active := PackedStringArray()
+		for key in ["glow","ground_glow","aura","particles","outline","pulse","tint","palette_shift","selective_color"]:
+			if int(r.get(key)) & 2: active.append(key.capitalize())
+		messages.append("%s · Бой · %s" % [letter,", ".join(active) if active.size() else "эффекты выключены"])
+	_rank_info.visible = not messages.is_empty()
+	var connected := _last_packet > 0 and Time.get_ticks_msec()-_last_packet < 3500
+	var status := "Инспектор · %d" % _live_count if connected else "Из файла · сохраните изменения"
+	_rank_info.text = status+"\n"+"\n".join(messages)
+	_rank_info.self_modulate = Color("#9de9b4") if connected else Color("#f3cc80")
+
 
 func _rank_portraits() -> void:
 	for child in _rank_row.get_children():
@@ -67,6 +90,7 @@ func _rank_portraits() -> void:
 		_rank_row.add_child(caption)
 		RankFX.portrait(pic,caption,card,2,_rank_choice)
 	_rank_row.visible = _rank_row.get_child_count()>0
+	_rank_status()
 
 func _preview_rank(index: int) -> void:
 	_rank_choice = index-1
@@ -137,6 +161,10 @@ func _ready() -> void:
 		_controls[key] = b
 	_choice("Ранг врагов", ["Из карточки","E","D","C","B","A","S"], _preview_rank)
 	_fields.add_child(_rank_row)
+	_rank_info.add_theme_font_size_override("font_size",11)
+	_rank_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rank_info.hide()
+	_fields.add_child(_rank_info)
 	_button("Тени персонажей", _toggle_shadows)
 	_shadow_box = VBoxContainer.new()
 	_shadow_box.hide()
@@ -1270,10 +1298,12 @@ var _rank_session := ""
 var _rank_bytes := PackedByteArray()
 var _rank_disk := ""
 var _rank_pending := false
+var _current_snapshot := {}
 
 func _start_live_ranks() -> void:
 	if not OS.has_feature("editor"): return
 	var book := RankFX.BOOK
+	_current_snapshot = book.snapshot()
 	_rank_disk = FileAccess.get_md5(book.BOOK_PATH)
 	var request := FileAccess.open(book.REQUEST,FileAccess.WRITE)
 	if request:
@@ -1301,10 +1331,17 @@ func _poll_live_ranks() -> void:
 		if bytes != _rank_bytes and not bytes.is_empty():
 			_rank_bytes = bytes
 			var packet: Variant = bytes_to_var(bytes)
-			if packet is Array and packet.size()==2 and packet[0]==_rank_session and packet[1] is Dictionary:
-				book.apply_snapshot(packet[1])
-				_rank_pending = true
-	if not _rank_pending or _playing: return
+			if packet is Array and packet.size()>=2 and packet[0]==_rank_session and packet[1] is Dictionary:
+				_last_packet = Time.get_ticks_msec()
+				if packet[1] != _current_snapshot:
+					book.apply_snapshot(packet[1])
+					_rank_pending = true
+	var actual := book.snapshot()
+	if not _rank_pending and actual == _current_snapshot:
+		_rank_status()
+		return
+	_current_snapshot = actual
+	_live_count += 1
 	_rank_pending = false
 	_rank_portraits()
 	RankFX.attach(_hero,_caster,2,_rank_choice)
