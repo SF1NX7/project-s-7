@@ -76,6 +76,7 @@ func _preview_rank(index: int) -> void:
 	_rebuild_shadows()
 
 func _ready() -> void:
+	_start_live_ranks()
 	get_window().title = "Battle Preview"
 	var root := HBoxContainer.new()
 	add_child(root)
@@ -1007,6 +1008,7 @@ func _play() -> void:
 	_status.text = "Просмотр завершён."
 
 func _exit_tree() -> void:
+	_stop_live_ranks()
 	if _playing: Engine.time_scale = _original_rate
 	_bridge.free()
 
@@ -1264,3 +1266,55 @@ func _save_shadow() -> void:
 	if ResourceSaver.save(root,path) == OK:
 		_status.text = ("Тень карты" if _shadow_map else "Тень боя") + " сохранена · " + path.get_file()
 	else: _status.text = "Ошибка записи " + path
+var _rank_session := ""
+var _rank_bytes := PackedByteArray()
+var _rank_disk := ""
+var _rank_pending := false
+
+func _start_live_ranks() -> void:
+	if not OS.has_feature("editor"): return
+	var book := RankFX.BOOK
+	_rank_disk = FileAccess.get_md5(book.BOOK_PATH)
+	var request := FileAccess.open(book.REQUEST,FileAccess.WRITE)
+	if request:
+		_rank_session = "%s-%s" % [OS.get_process_id(), Time.get_unix_time_from_system()]
+		request.store_string(_rank_session)
+		request.close()
+	var poll := Timer.new()
+	poll.ignore_time_scale = true
+	poll.wait_time = 0.12
+	poll.timeout.connect(_poll_live_ranks)
+	add_child(poll)
+	poll.start()
+
+func _poll_live_ranks() -> void:
+	var book := RankFX.BOOK
+	var digest := FileAccess.get_md5(book.BOOK_PATH)
+	if not digest.is_empty() and digest != _rank_disk:
+		var disk := ResourceLoader.load(book.BOOK_PATH,"",ResourceLoader.CACHE_MODE_IGNORE)
+		if disk and disk.has_method("snapshot"):
+			book.apply_snapshot(disk.snapshot())
+			_rank_disk = digest
+			_rank_pending = true
+	if not _rank_session.is_empty() and FileAccess.file_exists(book.DATA):
+		var bytes := FileAccess.get_file_as_bytes(book.DATA)
+		if bytes != _rank_bytes and not bytes.is_empty():
+			_rank_bytes = bytes
+			var packet: Variant = bytes_to_var(bytes)
+			if packet is Array and packet.size()==2 and packet[0]==_rank_session and packet[1] is Dictionary:
+				book.apply_snapshot(packet[1])
+				_rank_pending = true
+	if not _rank_pending or _playing: return
+	_rank_pending = false
+	_rank_portraits()
+	RankFX.attach(_hero,_caster,2,_rank_choice)
+	RankFX.attach(_enemy,_target,2,_rank_choice)
+	if is_instance_valid(_sample):
+		RankFX.attach(_sample,_shadow_card(),1,_rank_choice)
+
+func _stop_live_ranks() -> void:
+	var book := RankFX.BOOK
+	if _rank_session.is_empty() or not FileAccess.file_exists(book.REQUEST): return
+	if FileAccess.get_file_as_string(book.REQUEST) == _rank_session:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(book.REQUEST))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(book.DATA))
