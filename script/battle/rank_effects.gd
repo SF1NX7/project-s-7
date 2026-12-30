@@ -8,6 +8,7 @@ var mode: int
 var program: ShaderMaterial
 var old_material: Material
 var old_scale: Vector2
+var old_position: Vector2
 var badge: Label
 var feet: Vector2
 var dims: Vector2
@@ -16,12 +17,15 @@ var elapsed := 0.0
 static func settings(card: Resource, override_id: int = -1) -> Resource:
 	if not card is EnemyData or not card.use_rank_visuals:
 		return null
-	return BOOK.get("rank_" + LETTERS[override_id if override_id >= 0 else card.default_rank].to_lower())
+	var id: int = card.default_rank if override_id == -1 else override_id
+	if id < 0: return null
+	return BOOK.get("rank_" + LETTERS[id].to_lower())
 
 static func ranked(card: EnemyData, override_id: int) -> EnemyData:
 	var copy := card.duplicate(false) as EnemyData
-	if override_id >= 0:
+	if override_id != -1:
 		copy.default_rank = override_id
+	if copy.default_rank < 0: return copy
 	var r: Resource = BOOK.get("rank_" + LETTERS[copy.default_rank].to_lower())
 	if r == null: return copy
 	if copy.use_rank_stats:
@@ -81,11 +85,22 @@ static func portrait(pic: TextureRect, title: Label, card: Resource, view: int, 
 		l.position = Vector2(3,0)
 		l.show()
 
+static func _stance(actor: AnimatedSprite2D) -> Vector2:
+	var shadow := actor.get_node_or_null("S7Shadow")
+	if shadow and shadow.bounds.has_area():
+		var pivot := Vector2(shadow.feet_x,shadow.bounds.position.y if actor.flip_v else shadow.bounds.end.y)
+		if actor.centered: pivot -= shadow.frame_size * 0.5
+		if actor.flip_h: pivot.x = -pivot.x
+		if actor.flip_v: pivot.y = -pivot.y
+		return actor.offset + pivot
+	return actor.offset
+
 static func attach(actor: AnimatedSprite2D, card: Resource, view: int, choice: int = -1) -> void:
 	if not actor: return
 	var old := actor.get_node_or_null("RankEffects")
 	if old:
 		actor.scale = old.old_scale
+		actor.position = old.old_position
 		if actor.material == old.program: actor.material = old.old_material
 		old.free()
 	var r := settings(card,choice)
@@ -96,8 +111,13 @@ static func attach(actor: AnimatedSprite2D, card: Resource, view: int, choice: i
 	fx.style = r
 	fx.mode = view
 	fx.old_scale = actor.scale
+	fx.old_position = actor.position
 	fx.old_material = actor.material
+	# Keep the idle stance fixed, including transparent padding and mirrored art.
+	var pivot := _stance(actor)
+	var anchor := actor.transform * pivot
 	actor.scale *= r.tactical_scale if view == 1 else r.fight_scale
+	actor.position += anchor - actor.transform * pivot
 	actor.add_child(fx)
 	fx.setup(LETTERS[choice if choice >= 0 else card.default_rank])
 
@@ -140,7 +160,7 @@ func sync() -> void:
 	feet = mid + Vector2(0,dims.y*0.5)
 	if shadow and shadow.bounds.has_area():
 		var origin: Vector2 = mid - shadow.frame_size*0.5
-		feet = origin + Vector2(shadow.feet_x,shadow.bounds.end.y)
+		feet = _stance(sprite)
 		top.y = origin.y + shadow.bounds.position.y
 		dims = shadow.bounds.size
 	feet += style.ground_offset

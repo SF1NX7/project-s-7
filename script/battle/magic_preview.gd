@@ -58,7 +58,7 @@ func _rank_status() -> void:
 		if not card is EnemyData: continue
 		var r := RankFX.settings(card,_rank_choice)
 		if r == null:
-			messages.append("Use Rank Visuals выключен")
+			messages.append("Без ранга" if _rank_choice == -2 or (_rank_choice == -1 and card.default_rank < 0) else "Use Rank Visuals выключен")
 			continue
 		var letter := RankFX.LETTERS[_rank_choice if _rank_choice >= 0 else card.default_rank]
 		var active := PackedStringArray()
@@ -93,7 +93,7 @@ func _rank_portraits() -> void:
 	_rank_status()
 
 func _preview_rank(index: int) -> void:
-	_rank_choice = index-1
+	_rank_choice = -1 if index == 0 else index-2 if index >= 2 else -2
 	_rank_portraits()
 	RankFX.attach(_hero,_caster,2,_rank_choice)
 	RankFX.attach(_enemy,_target,2,_rank_choice)
@@ -159,7 +159,7 @@ func _ready() -> void:
 		b.about_to_popup.connect(_fill_menu.bind(key))
 		b.get_popup().index_pressed.connect(_choose_card.bind(key))
 		_controls[key] = b
-	_choice("Ранг врагов", ["Из карточки","E","D","C","B","A","S"], _preview_rank)
+	_choice("Ранг врагов", ["Из карточки","Без ранга","E","D","C","B","A","S"], _preview_rank)
 	_fields.add_child(_rank_row)
 	_rank_info.add_theme_font_size_override("font_size",11)
 	_rank_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

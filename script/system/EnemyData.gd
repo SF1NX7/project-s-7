@@ -5,7 +5,7 @@ class_name EnemyData
 
 @export_group("Enemy Rank")
 ## Базовый ранг. У отдельного маркера можно задать другой.
-@export_enum("E","D","C","B","A","S") var default_rank := 0
+@export_enum("Без ранга:-2","E:0","D:1","C:2","B:3","A:4","S:5") var default_rank := -2
 ## Применять множители характеристик и бонусы шансов.
 @export var use_rank_stats := true
 ## Применять настройку интеллекта из таблицы рангов.

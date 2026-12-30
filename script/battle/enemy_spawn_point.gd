@@ -9,4 +9,4 @@ class_name EnemySpawnPoint
 ## Optional direct enemy card. When empty, Enemy ID is resolved in the catalog.
 @export var enemy_data: EnemyData
 ## Default сохраняет ранг из карточки врага.
-@export_enum("Default:-1","E:0","D:1","C:2","B:3","A:4","S:5") var rank_override := -1
+@export_enum("Из карточки:-1","Без ранга:-2","E:0","D:1","C:2","B:3","A:4","S:5") var rank_override := -1
