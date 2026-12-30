@@ -3,6 +3,19 @@ extends Resource
 class_name EnemyData
 ## One enemy archetype. Set everything in Inspector.
 
+@export_group("Enemy Rank")
+## Базовый ранг. У отдельного маркера можно задать другой.
+@export_enum("E","D","C","B","A","S") var default_rank := 0
+## Применять множители характеристик и бонусы шансов.
+@export var use_rank_stats := true
+## Применять настройку интеллекта из таблицы рангов.
+@export var use_rank_ai := true
+## Отображать эффекты и рамку ранга.
+@export var use_rank_visuals := true
+## Менять золото и опыт за убийство.
+@export var use_rank_rewards := true
+@export_group("")
+
 enum AIStyle { AGGRESSIVE, DEFENSIVE, PASSIVE, RANGED, SUPPORT }
 
 @export_group("Identity")

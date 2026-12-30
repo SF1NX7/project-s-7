@@ -1,11 +1,16 @@
 [gd_scene format=3 uid="uid://cx3nmx6yasdoo"]
 
 [ext_resource type="Script" uid="uid://bmdwvgujiscce" path="res://script/battle/battle_enemy_spawns.gd" id="1_enemy_spawns"]
+[ext_resource type="Script" path="res://script/battle/enemy_spawn_point.gd" id="2_point"]
 
 [node name="EnemySpawns" type="Node2D" unique_id=242179112]
 script = ExtResource("1_enemy_spawns")
 
 [node name="EnemySpawn1" type="Marker2D" parent="." unique_id=208487325]
+script = ExtResource("2_point")
+enemy_id = &""
 
 [node name="EnemySpawn2" type="Marker2D" parent="." unique_id=957468975]
+script = ExtResource("2_point")
+enemy_id = &""
 position = Vector2(-208, -144)

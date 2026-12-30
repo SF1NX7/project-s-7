@@ -347,8 +347,8 @@ func _plan_strike(source: Node2D, victim: Node2D, kind: String, virtual_hp: Dict
 	var before: int = int(virtual_hp.get(victim_id, 0))
 	if before <= 0:
 		return
-	var missed: bool = _roll_percent(_effective_chance(dodge_chance, victim, dodge_per_luck))
-	var critical: bool = not missed and _roll_percent(_effective_chance(critical_chance, source, critical_per_luck))
+	var missed: bool = _roll_percent(clampf(_effective_chance(dodge_chance, victim, dodge_per_luck) + _rank_bonus(victim,"dodge_bonus"),0.0,100.0))
+	var critical: bool = not missed and _roll_percent(clampf(_effective_chance(critical_chance, source, critical_per_luck) + _rank_bonus(source,"critical_bonus"),0.0,100.0))
 	var damage: int = 0
 	if not missed:
 		var attack_value: int = _stat(source, "attack")
@@ -752,6 +752,10 @@ func _debug_talent_owner(unit: Node2D) -> void:
 				" distance=", (maxi(absi(oc.x-c.x), absi(oc.y-c.y)) if talent.count_diagonals else absi(oc.x-c.x)+absi(oc.y-c.y)),
 				" enemy=", other.is_in_group("battle_enemies"))
 
+
+func _rank_bonus(unit: Node2D, key: String) -> float:
+	var card := unit.get_meta("enemy_data",null) as Resource if _is_enemy(unit) else null
+	return float(card.get_meta(key,0.0)) if card else 0.0
 
 func _stat(unit: Node2D, key: String) -> int:
 	if _is_enemy(unit):

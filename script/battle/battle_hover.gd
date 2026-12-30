@@ -208,13 +208,14 @@ func _fill_enemy(unit: Node2D, panel: Control) -> void:
 	panel.set("character_name", data.display_name if not data.display_name.is_empty() else String(data.enemy_id))
 	panel.set("character_level", enemy_level)
 	panel.call("set_stats", hp_now, hp_max, mp_now, mp_max)
-	_set_portrait(panel, data.portrait)
+	_set_portrait(panel, data.portrait,data)
 
 
-func _set_portrait(panel: Control, texture: Texture2D) -> void:
+func _set_portrait(panel: Control, texture: Texture2D, card: Resource = null) -> void:
 	var picture := panel.get_node_or_null("Panel/MainRow/PortraitFrame/Portrait") as TextureRect
 	if picture != null:
 		picture.texture = texture
+	preload("res://script/battle/rank_effects.gd").portrait(picture,panel.get_node_or_null("Panel/MainRow/StatusFrame/Name"),card,1)
 
 
 func _update_panel() -> void:

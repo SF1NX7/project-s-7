@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dsge62bkc3ku2"]
+
+[ext_resource type="Script" uid="uid://l0rdjpo37ece" path="res://script/ui/screen_filter.gd" id="1"]
+
+[node name="ScreenFilter" type="Node" unique_id=733294463]
+process_mode = 3
+script = ExtResource("1")
+preset = 2
+include_interface = true
+other_scenes = true

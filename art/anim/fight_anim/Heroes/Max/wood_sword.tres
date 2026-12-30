@@ -41,7 +41,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_71sqs")
 }],
-"loop": 1,
+"loop": true,
 "name": &"attack",
 "speed": 6.0
 }, {
@@ -52,7 +52,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_d0jhq")
 }],
-"loop": 1,
+"loop": true,
 "name": &"idle",
 "speed": 3.0
 }]

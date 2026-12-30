@@ -162,6 +162,13 @@ func _memory_target(state: Dictionary) -> Node2D:
 
 func _profile_for(unit: Node2D, data: Resource = null) -> EnemyAIProfile:
 	if not data: data = unit.get_meta("enemy_data",null)
+	var profile := _base_profile(data)
+	if data and data.has_meta("rank_ai"):
+		profile = profile.duplicate(false) as EnemyAIProfile
+		profile.intelligence_level = data.get_meta("rank_ai")
+	return profile
+
+func _base_profile(data: Resource) -> EnemyAIProfile:
 	if data and data.get("ai_profile"): return data.ai_profile
 	if fallback_profile: return fallback_profile
 	var p := EnemyAIProfile.new()

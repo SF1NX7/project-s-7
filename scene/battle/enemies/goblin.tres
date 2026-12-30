@@ -39,6 +39,11 @@ metadata/_custom_type_script = "uid://dlhnouejnplyj"
 
 [resource]
 script = ExtResource("2_enemy")
+default_rank = null
+use_rank_stats = null
+use_rank_ai = null
+use_rank_visuals = null
+use_rank_rewards = null
 display_name = "Гоблин "
 scene = ExtResource("3_scene")
 portrait = ExtResource("2_ohjnc")

@@ -320,6 +320,7 @@ func _refresh_side(
     # Если портрет задан непосредственно в TextureRect, он сохраняется.
     if portrait != null and portrait_texture != null:
         portrait.texture = portrait_texture
+    preload("res://script/battle/rank_effects.gd").portrait(portrait,name_label,_resolve_portrait_data(hero_portrait_data if side_path == "HeroSide" else enemy_portrait_data),2)
 
     var safe_max_hp: int = maxi(1, maximum_hp)
     var safe_hp: int = clampi(current_hp, 0, safe_max_hp)

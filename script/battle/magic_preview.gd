@@ -44,6 +44,37 @@ var _shot_fields: Array[Node] = []
 var _reaction_busy := false
 
 
+const RankFX = preload("res://script/battle/rank_effects.gd")
+var _rank_choice := -1
+
+var _rank_row := HBoxContainer.new()
+
+func _rank_portraits() -> void:
+	for child in _rank_row.get_children():
+		child.free()
+	for card in [_caster,_target]:
+		if not card is EnemyData: continue
+		var pic := TextureRect.new()
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.custom_minimum_size = Vector2(64,64)
+		pic.texture = card.portrait
+		_rank_row.add_child(pic)
+		var caption := Label.new()
+		caption.add_theme_font_size_override("font_size",12)
+		caption.text = card.display_name
+		caption.clip_text = true
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_rank_row.add_child(caption)
+		RankFX.portrait(pic,caption,card,2,_rank_choice)
+	_rank_row.visible = _rank_row.get_child_count()>0
+
+func _preview_rank(index: int) -> void:
+	_rank_choice = index-1
+	_rank_portraits()
+	RankFX.attach(_hero,_caster,2,_rank_choice)
+	RankFX.attach(_enemy,_target,2,_rank_choice)
+	_rebuild_shadows()
+
 func _ready() -> void:
 	get_window().title = "Battle Preview"
 	var root := HBoxContainer.new()
@@ -103,6 +134,8 @@ func _ready() -> void:
 		b.about_to_popup.connect(_fill_menu.bind(key))
 		b.get_popup().index_pressed.connect(_choose_card.bind(key))
 		_controls[key] = b
+	_choice("Ранг врагов", ["Из карточки","E","D","C","B","A","S"], _preview_rank)
+	_fields.add_child(_rank_row)
 	_button("Тени персонажей", _toggle_shadows)
 	_shadow_box = VBoxContainer.new()
 	_shadow_box.hide()
@@ -493,9 +526,11 @@ func _accept_character(data: Resource, path: String, role: String, catalog_index
 	else:
 		_target = data
 	_paths[role] = path
+	_rank_portraits()
 	_activate_weapon()
 	_catalog_indices[role] = catalog_index
 	ShadowFx.attach(sprite, data)
+	RankFX.attach(sprite,data,2,_rank_choice)
 	_shadow_side = role
 	_rebuild_shadows()
 	var button: Button = _controls[role]
@@ -1107,6 +1142,7 @@ func _rebuild_shadows() -> void:
 			bg.add_child(_sample)
 			_sample.play(&"Idle_down")
 			ShadowFx.attach(_sample,data,true)
+			RankFX.attach(_sample,data,1,_rank_choice)
 			if frames.has_animation(&"Down"):
 				var walk := CheckButton.new()
 				walk.text = "Проверить ходьбу"

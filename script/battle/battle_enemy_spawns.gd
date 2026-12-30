@@ -66,7 +66,7 @@ func _spawn_from_marker(
 		if not point.spawn_enabled:
 			return
 		enemy_entry = point.enemy_data
-		selected_id = point.enemy_id
+		if not point.enemy_id.is_empty(): selected_id = point.enemy_id
 
 	if enemy_entry == null:
 		if enemy_catalog == null:
@@ -83,7 +83,8 @@ func _spawn_from_marker(
 		push_error("EnemySpawns: Scene is missing for enemy at %s." % marker.name)
 		return
 
-	_spawn_enemy_at(units, marker, enemy_entry, number)
+	var rank_id: int = marker.rank_override if marker is EnemySpawnPoint else -1
+	_spawn_enemy_at(units, marker, preload("res://script/battle/rank_effects.gd").ranked(enemy_entry,rank_id), number)
 
 
 func _spawn_enemy_at(
@@ -108,6 +109,7 @@ func _spawn_enemy_at(
 	instance.name = "Enemy_%s_%d" % [String(enemy_entry.enemy_id), number]
 	preload("res://script/battle/battle_hero_animation.gd").configure(instance,enemy_entry)
 	units.add_child(instance)
+	preload("res://script/battle/rank_effects.gd").attach(instance.get_node_or_null("AnimatedSprite2D"),enemy_entry,1)
 	instance.global_position = marker.global_position
 	instance.set_meta("enemy_id", String(enemy_entry.enemy_id))
 	instance.set_meta("enemy_data", enemy_entry)

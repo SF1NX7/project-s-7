@@ -97,7 +97,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_0f5wt")
 }],
-"loop": 1,
+"loop": true,
 "name": &"Down",
 "speed": 6.0
 }, {
@@ -105,7 +105,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_844ld")
 }],
-"loop": 1,
+"loop": true,
 "name": &"Idle_down",
 "speed": 1.0
 }, {
@@ -113,7 +113,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_qej18")
 }],
-"loop": 1,
+"loop": true,
 "name": &"Idle_left",
 "speed": 1.0
 }, {
@@ -121,7 +121,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_y5qsg")
 }],
-"loop": 1,
+"loop": true,
 "name": &"Idle_right",
 "speed": 1.0
 }, {
@@ -129,7 +129,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_fynws")
 }],
-"loop": 1,
+"loop": true,
 "name": &"Idle_up",
 "speed": 1.0
 }, {
@@ -146,7 +146,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ysw4p")
 }],
-"loop": 1,
+"loop": true,
 "name": &"Left",
 "speed": 6.0
 }, {
@@ -163,7 +163,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_7pgmq")
 }],
-"loop": 1,
+"loop": true,
 "name": &"Right",
 "speed": 6.0
 }, {
@@ -180,7 +180,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_flpnw")
 }],
-"loop": 1,
+"loop": true,
 "name": &"Up",
 "speed": 6.0
 }]
