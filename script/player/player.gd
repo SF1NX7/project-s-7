@@ -17,10 +17,17 @@ var reserved_cell: Vector2i = Vector2i.ZERO
 @onready var blocked_layer = get_node_or_null("../../Blocked")
 @onready var anim = $AnimatedSprite2D
 
+var walls_layer: TileMapLayer
+
 func _ready() -> void:
 	add_to_group("player")
 	if blocked_layer == null:
 		blocked_layer = _find_blocked_layer()
+	walls_layer = get_node_or_null("../../Walls") as TileMapLayer
+	if blocked_layer:
+		walls_layer = blocked_layer.get_node_or_null("../Walls") as TileMapLayer
+	elif not walls_layer and get_tree().current_scene:
+		walls_layer = get_tree().current_scene.find_child("Walls",true,false) as TileMapLayer
 	target_position = global_position
 	play_idle_animation()
 
@@ -113,7 +120,7 @@ func start_move(direction: Vector2) -> void:
 		play_idle_animation()
 		return
 
-	if blocked_layer != null and blocked_layer.get_cell_source_id(cell) != -1:
+	if is_terrain_blocked(next_feet_position):
 		play_idle_animation()
 		return
 		
@@ -197,6 +204,14 @@ func _call_interact_safely(node: Node) -> void:
 
 func get_feet_world_pos(node: Node2D) -> Vector2:
 	return node.get_node("CollisionShape2D").global_position
+
+func is_terrain_blocked(feet: Vector2) -> bool:
+	if blocked_layer and blocked_layer.get_cell_source_id(world_to_cell(feet)) != -1:
+		return true
+	if is_instance_valid(walls_layer):
+		var point := walls_layer.local_to_map(walls_layer.to_local(feet))
+		return walls_layer.get_cell_source_id(point) != -1
+	return false
 
 func world_to_cell(world_pos: Vector2) -> Vector2i:
 	if blocked_layer != null:

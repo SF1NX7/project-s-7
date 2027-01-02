@@ -2,21 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://beta7puqxlgck"
-path="res://.godot/imported/different_floor_tiles.png-d84e7b47cd5c6e8aaa4e03a5c094c363.ctex"
+uid="uid://2dq0g6y4k8l0"
+path="res://.godot/imported/stone_floor_32.png-42438eefb84fad927388c8b00ef9c9a7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/different_floor_tiles.png"
-dest_files=["res://.godot/imported/different_floor_tiles.png-d84e7b47cd5c6e8aaa4e03a5c094c363.ctex"]
+source_file="res://art/Tiles/stone_floor_32.png"
+dest_files=["res://.godot/imported/stone_floor_32.png-42438eefb84fad927388c8b00ef9c9a7.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

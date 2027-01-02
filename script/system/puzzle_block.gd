@@ -26,7 +26,7 @@ func push(p: Node2D, direction: Vector2) -> bool:
 	if not enabled or not host.get("enabled") or host.get("opened") or host.get("pending"): return false
 	var feet: Vector2 = p.get_node("CollisionShape2D").global_position + direction*64
 	var cell: Vector2i = p.world_to_cell(feet)
-	if p.blocked_layer and p.blocked_layer.get_cell_source_id(cell) != -1: return false
+	if p.is_terrain_blocked(feet): return false
 	if p.is_chest_on_tile(feet) or p.is_npc_on_tile(feet) or p.is_closed_door_on_tile(feet): return false
 	for other in get_tree().get_nodes_in_group("puzzle_blocks"):
 		if p.world_to_cell(other.global_position) == cell: return false

@@ -62,12 +62,19 @@ var _pending_player: Node2D = null
 var _quest_component: Node = null
 
 
+var walls_layer: TileMapLayer
+
 func _ready() -> void:
 	_rng.randomize()
 	add_to_group("npcs")
 	_quest_component = get_node_or_null(quest_component_path)
 	if blocked_layer == null:
 		blocked_layer = _find_blocked_layer()
+	walls_layer = get_node_or_null("../../Walls") as TileMapLayer
+	if blocked_layer:
+		walls_layer = blocked_layer.get_node_or_null("../Walls") as TileMapLayer
+	elif not walls_layer and get_tree().current_scene:
+		walls_layer = get_tree().current_scene.find_child("Walls",true,false) as TileMapLayer
 
 	# Find animation node
 	if anim_path != NodePath(""):
@@ -350,6 +357,11 @@ func _can_step_to_cell(cell: Vector2i) -> bool:
 	# Blocked tile?
 	if blocked_layer != null and blocked_layer.get_cell_source_id(cell) != -1:
 		return false
+
+	if is_instance_valid(walls_layer):
+		var point := walls_layer.local_to_map(walls_layer.to_local(_cell_to_world_center(cell)))
+		if walls_layer.get_cell_source_id(point) != -1:
+			return false
 
 	# Player current/reserved cell?
 	if block_player_cell:
