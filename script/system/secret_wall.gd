@@ -8,6 +8,21 @@ class_name SecretWall
 ## Начальное состояние. Включённый одноразовый тайник считается уже открытым.
 @export var opened: bool = false
 
+@export_group("Hidden Room")
+## Убрать стену даже без маски. При наличии нарисованной маски проход открывается автоматически.
+@export var remove_wall_tile := false
+## Эффект при первом открытии. После загрузки открытый проход появляется сразу.
+@export_enum("Без эффекта", "Дрожание", "Распад", "Дрожание и распад") var wall_effect: int = 3
+## Длительность всего эффекта в секундах.
+@export_range(0.1, 1.5, 0.05) var wall_effect_time := 0.45
+## Клетки относительно центра стены. Рисуйте кнопкой «Маска комнаты» на панели 2D.
+@export var hidden_cells: Array[Vector2i] = []
+@export_storage var mask_16 := false
+## Отдельный TileMapLayer с разметкой комнаты. Любой занятый тайл закрывается сплошным цветом до открытия. Не назначайте рабочие слои карты.
+@export_node_path("TileMapLayer") var room_mask: NodePath
+## Непрозрачный цвет скрытых клеток. По умолчанию совпадает с фоном подземелья.
+@export_color_no_alpha var cover_color := Color("060606")
+
 @export_group("Reward")
 ## Основной предмет награды. Оставьте пустым для секрета без предмета.
 @export var item_data: ItemData
@@ -137,6 +152,7 @@ func _ready() -> void:
 	if visits_required > 1 and not opened:
 		var visit_key := "@visits:"+_key
 		Save_Manager.puzzle_state[visit_key] = int(Save_Manager.puzzle_state.get(visit_key,0))+1
+	_setup_room()
 	_bind.call_deferred()
 
 func _bind() -> void:
@@ -205,7 +221,7 @@ func _process(delta: float) -> void:
 			activate()
 
 func accepts_interaction(_p: Node) -> bool:
-	return enabled and (activation_mode in [Mode.INTERACT, Mode.HOLD] or pending)
+	return not (_passage_open and one_time) and enabled and (activation_mode in [Mode.INTERACT, Mode.HOLD] or pending)
 
 func interact(p: Node = null) -> void:
 	if p is Node2D: player = p
@@ -300,7 +316,7 @@ func _claim() -> void:
 	Inventory_Service.add_items(loot)
 	if gold: Inventory_Service.add_gold(gold)
 	var lines: Array[String] = []
-	if opened_text != "": lines.append(_center_size_bold(opened_text,header_font_size))
+	if opened_text != "" and not (_is_door() and opened_text.strip_edges() == "Вы нашли тайник."): lines.append(_center_size_bold(opened_text,header_font_size))
 	for item in loot:
 		lines.append(_center_size(item_line_template.replace("%s",item.title),loot_font_size))
 	if gold: lines.append(_center_size("Золото +%d" % gold,loot_font_size))
@@ -317,6 +333,9 @@ func _claim() -> void:
 		opened = true
 		Save_Manager.mark_secret_opened(_key)
 		set_process(false)
+	if not _passage_open and wall_effect != 0 and not _door_layers.is_empty():
+		await _animate_wall()
+	_reveal_room()
 	for a in actions: a.apply(self)
 	if success_sound: success_sound.play_one_shot(self)
 	solved.emit()
@@ -366,3 +385,124 @@ func _center_size_bold(text: String, px: int) -> String:
 	if px <= 0:
 		return "[center][b]%s[/b][/center]" % text
 	return "[center][font_size=%d][b]%s[/b][/font_size][/center]" % [px, text]
+
+var _room_cover: Node2D
+var _door_layers: Array[TileMapLayer] = []
+var _passage_open := false
+
+func _is_door() -> bool:
+	return remove_wall_tile or not hidden_cells.is_empty()
+
+func _setup_room() -> void:
+	if _is_door():
+		var ancestor := get_parent()
+		while ancestor and not (ancestor.get_node_or_null("Walls") is TileMapLayer):
+			ancestor = ancestor.get_parent()
+		if ancestor:
+			_door_layers.append(ancestor.get_node("Walls"))
+			var blocks := ancestor.get_node_or_null("Blocked") as TileMapLayer
+			if blocks: _door_layers.append(blocks)
+		else:
+			push_error("SecretWall: отсутствует слой Walls для " + _key)
+	var mask := get_node_or_null(room_mask) as TileMapLayer if not room_mask.is_empty() else null
+	if mask and mask.name in ["Walls","Ground","Blocked","Roof","Roof2","Water","Rocks","GroundDecor"]:
+		push_error("SecretWall: нужен отдельный слой разметки для " + _key)
+		mask = null
+	if mask:
+		mask.enabled = false
+		mask.hide()
+	if opened and one_time:
+		_reveal_room()
+		return
+	if hidden_cells.is_empty() and not (mask and mask.tile_set): return
+	_room_cover = Node2D.new()
+	add_child(_room_cover)
+	_room_cover.z_as_relative = false
+	_room_cover.z_index = 4095
+	var mat := CanvasItemMaterial.new()
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_room_cover.material = mat
+	_room_cover.draw.connect(_draw_room.bind(mask))
+	_room_cover.queue_redraw()
+
+func _draw_room(mask: TileMapLayer) -> void:
+	if not is_instance_valid(_room_cover): return
+	var step := 16.0 if mask_16 else 32.0
+	for cell in hidden_cells:
+		_room_cover.draw_rect(Rect2(Vector2(cell)*step - Vector2(16,16),Vector2(step,step)),cover_color)
+	if is_instance_valid(mask) and mask.tile_set:
+		_room_cover.draw_set_transform_matrix(global_transform.affine_inverse() * mask.global_transform)
+		var size := Vector2(mask.tile_set.tile_size)
+		for cell in mask.get_used_cells():
+			_room_cover.draw_rect(Rect2(mask.map_to_local(cell) - size * 0.5, size), cover_color)
+
+func _reveal_room() -> void:
+	if is_instance_valid(_room_cover):
+		_room_cover.hide()
+		_room_cover.queue_free()
+		_room_cover = null
+	for layer in _door_layers:
+		layer.erase_cell(layer.local_to_map(layer.to_local(global_position)))
+	_passage_open = _is_door() and not _door_layers.is_empty()
+
+# The original tile stays solid until the last frame.
+var _wall_progress := 0.0
+
+func _animate_wall() -> void:
+	var layer := _door_layers[0]
+	var cell := layer.local_to_map(layer.to_local(global_position))
+	var source := layer.get_cell_source_id(cell)
+	if source < 0 or not layer.tile_set.has_source(source): return
+	var atlas := layer.tile_set.get_source(source) as TileSetAtlasSource
+	if not atlas or not atlas.texture: return
+	var region := atlas.get_tile_texture_region(layer.get_cell_atlas_coords(cell))
+	if region.size != Vector2i(32,32): return
+	var data := layer.get_cell_tile_data(cell)
+	var fx := Node2D.new()
+	fx.name = "WallOpening"
+	add_child(fx)
+	fx.global_transform = layer.global_transform * Transform2D(0.0,layer.map_to_local(cell))
+	fx.z_as_relative = false
+	fx.z_index = 4095
+	fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var alt := layer.get_cell_alternative_tile(cell)
+	var flip_x := data.flip_h != bool(alt & TileSetAtlasSource.TRANSFORM_FLIP_H)
+	var flip_y := data.flip_v != bool(alt & TileSetAtlasSource.TRANSFORM_FLIP_V)
+	var trans := data.transpose != bool(alt & TileSetAtlasSource.TRANSFORM_TRANSPOSE)
+	var basis := Transform2D.IDENTITY
+	if trans:
+		basis = Transform2D(Vector2.DOWN,Vector2.RIGHT,Vector2.ZERO)
+	if flip_x: basis = basis.scaled(Vector2(-1,1))
+	if flip_y: basis = basis.scaled(Vector2(1,-1))
+	_wall_progress = 0.0
+	fx.draw.connect(_draw_opening.bind(fx,atlas.texture,Vector2(region.position),basis,data.modulate * layer.self_modulate))
+	var tween := create_tween()
+	tween.tween_method(func(t: float):
+		_wall_progress = t
+		fx.queue_redraw()
+	,0.0,1.0,wall_effect_time)
+	await tween.finished
+	fx.hide()
+	fx.queue_free()
+
+func _draw_opening(fx: Node2D, tex: Texture2D, origin: Vector2, basis: Transform2D, tint: Color) -> void:
+	var t := _wall_progress
+	var split := 0.36 if wall_effect == 3 else (1.0 if wall_effect == 1 else 0.0)
+	var shake := Vector2.ZERO
+	if t < split:
+		var offsets := [0,-1,1,-2,2,-1,1,0]
+		shake.x = offsets[mini(7,int(t / split * 8))]
+	fx.draw_rect(Rect2(-16,-16,32,32), Color.BLACK)
+	var collapse := clampf((t-split)/maxf(0.001,1.0-split),0.0,1.0)
+	for i in 64:
+		var src := Vector2(i%8, i>>3)*4.0
+		var center := basis * (src - Vector2(14,14))
+		var delay := (center.y+14.0)*0.009 + float((i*37+11)%61)*0.005
+		var k := clampf((collapse-delay)/0.44,0.0,1.0)
+		if k >= 1.0: continue
+		var fall := Vector2(((i*13)%9-4)*k, 10.0*k*k).round()
+		var half := 2.0 if k < 0.52 else 1.0
+		var transform := basis
+		transform.origin = center + shake + fall
+		fx.draw_set_transform_matrix(transform)
+		fx.draw_texture_rect_region(tex,Rect2(-half,-half,2*half,2*half),Rect2(origin+src,Vector2(4,4)),tint)

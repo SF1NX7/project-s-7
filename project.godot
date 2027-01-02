@@ -45,7 +45,7 @@ window/size/width=800
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/s7_characters/plugin.cfg")
+enabled=PackedStringArray("res://addons/s7_characters/plugin.cfg", "res://addons/s7_room/plugin.cfg")
 
 [input]
 
